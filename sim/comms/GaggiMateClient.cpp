@@ -18,7 +18,19 @@ GaggiMateClient::GaggiMateClient() {
 
 void GaggiMateClient::init(const String &) { _initialized = true; }
 
+void GaggiMateClient::setLinkAvailable(bool available) {
+    _linkAvailable = available;
+    if (!available && _connected) {
+        _pendingConnect = false;
+        disconnect();
+        if (_connCb)
+            _connCb(false);
+    }
+}
+
 bool GaggiMateClient::connectToServer() {
+    if (!_linkAvailable)
+        return false;
     if (_connected)
         return true;
     _connected = true;

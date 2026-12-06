@@ -3,12 +3,12 @@
 
 #define ELEGANTOTA_USE_ASYNC_WEBSERVER 1
 
-#include <DNSServer.h>
-#include <memory>
-
 #include "GitHubOTA.h"
 #include <ArduinoJson.h>
+#include <DNSServer.h>
 #include <ESPAsyncWebServer.h>
+#include <atomic>
+#include <memory>
 #include <display/core/Plugin.h>
 #include <display/plugins/WebSocketHandler.h>
 #include <display/util/PsramAllocator.h>
@@ -17,14 +17,13 @@ constexpr size_t UPDATE_CHECK_INTERVAL = 30 * 60 * 1000;
 constexpr size_t DNS_PERIOD = 50;
 
 const String LOCAL_URL = "http://4.4.4.1/";
-const String RELEASE_URL = "https://github.com/jniebuhr/gaggimate/releases/";
-// Headless builds must pull their own release assets; the screen firmware would not boot on them.
-#ifdef GAGGIMATE_HEADLESS
-constexpr char OTA_DISPLAY_FIRMWARE[] = "display-headless-firmware.bin";
-constexpr char OTA_DISPLAY_FILESYSTEM[] = "display-headless-filesystem.bin";
+// Each display variant uses its own OTA asset from the GemilaiMate release.
+#if defined(GAGGIMATE_HEADLESS_8M)
+constexpr char OTA_DISPLAY_FIRMWARE[] = "gemilaimate-headless-8m-firmware.bin";
+#elif defined(GAGGIMATE_HEADLESS)
+constexpr char OTA_DISPLAY_FIRMWARE[] = "gemilaimate-headless-firmware.bin";
 #else
-constexpr char OTA_DISPLAY_FIRMWARE[] = "display-firmware.bin";
-constexpr char OTA_DISPLAY_FILESYSTEM[] = "display-filesystem.bin";
+constexpr char OTA_DISPLAY_FIRMWARE[] = "gemilaimate-display-firmware.bin";
 #endif
 
 class ProfileManager;
@@ -56,7 +55,7 @@ class WebUIPlugin : public Plugin {
     void handleBLEScaleConnect(AsyncWebServerRequest *request);
     void handleBLEScaleInfo(AsyncWebServerRequest *request);
     void handleBLEScaleForget(AsyncWebServerRequest *request);
-    void updateOTAStatus(const String &version);
+    void updateOTAStatus();
     void updateOTAProgress(uint8_t phase, int progress);
 
     // Core dump download
@@ -75,13 +74,14 @@ class WebUIPlugin : public Plugin {
     ProfileManager *profileManager = nullptr;
     MachineProfileStore *machineProfiles = nullptr;
 
-    long lastUpdateCheck = 0;
+    unsigned long lastUpdateCheck = 0;
+    std::atomic<bool> otaRefreshRequested{false};
     long lastDns = 0;
-    bool updating = false;
+    enum class UpdateComponent { None, Display, Controller };
+    std::atomic<UpdateComponent> updateComponent{UpdateComponent::None};
     bool apMode = false;
     bool serverRunning = false;
     bool pluginHooksRegistered = false;
-    String updateComponent = "";
 
     // One upload at a time; a new upload takes over a stale one whose client went away.
     AsyncWebServerRequest *imageUploadRequest = nullptr;

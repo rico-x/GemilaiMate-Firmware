@@ -2397,7 +2397,9 @@ void tick_screen_brew_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 9, 3, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 9, 3, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.weight_label);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.weight_label;
@@ -2550,7 +2552,9 @@ void tick_screen_brew_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 31, 3, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 31, 3, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.target_weight_1);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.target_weight_1;
@@ -3206,7 +3210,9 @@ void tick_screen_status_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 5, 4, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 5, 4, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.process_volume);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.process_volume;
@@ -3272,7 +3278,9 @@ void tick_screen_status_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 9, 4, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 9, 4, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.target_weight_2);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.target_weight_2;
@@ -3347,7 +3355,9 @@ void tick_screen_status_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 16, 4, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 16, 4, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.phase_progress);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.phase_progress;
@@ -3422,7 +3432,9 @@ void tick_screen_status_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 22, 4, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 22, 4, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.phase_progress_chart);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.phase_progress_chart;
@@ -3444,7 +3456,9 @@ void tick_screen_status_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 24, 4, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 24, 4, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.process_volume_1);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.process_volume_1;
@@ -3488,7 +3502,9 @@ void tick_screen_status_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 27, 3, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 27, 3, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.chart_legend_pressure);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.chart_legend_pressure;
@@ -3497,7 +3513,9 @@ void tick_screen_status_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 28, 3, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 28, 3, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.chart_legend_flow);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.chart_legend_flow;
@@ -3506,7 +3524,9 @@ void tick_screen_status_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 29, 4, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 29, 4, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.chart_legend_weight);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.chart_legend_weight;
@@ -4833,7 +4853,9 @@ void tick_screen_grind_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 7, 4, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 7, 4, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.obj17);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.obj17;
@@ -4868,7 +4890,9 @@ void tick_screen_grind_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 9, 3, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 9, 3, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.target_duration3_1);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.target_duration3_1;
@@ -6552,7 +6576,9 @@ void tick_screen_new_profile_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 12, 3, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 12, 3, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.obj29);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.obj29;
@@ -6596,7 +6622,9 @@ void tick_screen_new_profile_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 20, 3, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 20, 3, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.obj33);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.obj33;
@@ -7427,7 +7455,9 @@ void tick_user_widget_dials(void *flowState, int startWidgetIndex, user_widget_d
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 7, 4, "Failed to evaluate Text in Label widget");
+        static char localized[64];
+        const char *new_val = gm_display_tr_units(
+            evalTextProperty(flowState, 7, 4, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(((lv_obj_t **)&objects)[startWidgetIndex + 7]);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = ((lv_obj_t **)&objects)[startWidgetIndex + 7];

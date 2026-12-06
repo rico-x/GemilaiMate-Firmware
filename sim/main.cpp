@@ -2,11 +2,13 @@
 // cooperative loop on the main thread (LVGL/SDL must stay on the main thread on
 // macOS), driving the firmware's loop methods directly since the FreeRTOS tasks
 // are no-ops in the simulator.
+#include "DisplayQa.h"
 #include "ESPAsyncWebServer.h"
 #include "SdlDriver.h"
 #include <Arduino.h>
 #include <cmath>
 #include <cstdlib>
+#include <cstdio>
 #include <cstring>
 #include <display/core/Controller.h>
 #include <display/plugins/ShotHistoryPlugin.h>
@@ -19,8 +21,21 @@ int main(int argc, char **argv) {
     // Optional: `--screenshot <path> [delayMs]` renders for a bit, saves a BMP, exits.
     const char *shotPath = nullptr;
     unsigned long shotDelayMs = 4000;
+    const char *qaDir = nullptr;
+    const char *qaLocale = nullptr;
+    bool verifyQaRestart = false;
     bool apMode = false; // `--ap`: no Wi-Fi credentials, so setupWifi() falls back to the access point
     for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--qa-screens") == 0) {
+            if (i + 2 >= argc || (strcmp(argv[i + 2], "ru") && strcmp(argv[i + 2], "en"))) {
+                std::fprintf(stderr, "Usage: --qa-screens <directory> <en|ru>\n");
+                return 2;
+            }
+            qaDir = argv[++i];
+            qaLocale = argv[++i];
+        }
+        if (strcmp(argv[i], "--verify-qa-restart") == 0)
+            verifyQaRestart = true;
         if (strcmp(argv[i], "--ap") == 0)
             apMode = true;
         if (strcmp(argv[i], "--screenshot") == 0 && i + 1 < argc) {
@@ -30,6 +45,10 @@ int main(int argc, char **argv) {
         }
     }
 
+    if (qaDir && !verifyQaRestart) {
+        controller.getSettings().setSetupDone(true);
+        controller.getSettings().setRussianDisplay(strcmp(qaLocale, "ru") == 0);
+    }
     controller.setup(); // builds the UI, installs the SDL driver, marks screen ready
 
     // The sim has a real network (the WebUI is reachable), so present as Wi-Fi
@@ -52,7 +71,7 @@ int main(int argc, char **argv) {
     const unsigned long start = millis();
     bool shotTaken = false;
 
-    while (!drv->shouldQuit()) {
+    const auto pump = [&] {
         controller.loop();      // connection lifecycle, comms pump, plugins
         controller.loopLogic(); // process + control logic (normally a FreeRTOS task)
 
@@ -104,13 +123,18 @@ int main(int argc, char **argv) {
         }
 
         drv->pumpAndRender();
+        delay(5);
+    };
+    if (qaDir)
+        return runDisplayQa(controller, *drv, pump, qaDir, strcmp(qaLocale, "ru") == 0, verifyQaRestart);
 
+    while (!drv->shouldQuit()) {
+        pump();
         if (shotPath && !shotTaken && millis() - start >= shotDelayMs) {
             drv->screenshot(shotPath);
             shotTaken = true;
             break;
         }
-        delay(5);
     }
     return 0;
 }
