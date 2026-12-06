@@ -3,7 +3,8 @@ import { formatter } from '@lingui/format-po';
 
 export default defineConfig({
   sourceLocale: 'en',
-  locales: ['en', 'de', 'it', 'fr', 'es', 'pt', 'ja', 'zh'],
+  locales: ['en', 'de', 'it', 'fr', 'es', 'pt', 'ja', 'zh', 'ru'],
+  fallbackLocales: { ru: 'en' },
   catalogs: [
     {
       path: '<rootDir>/src/locales/{locale}/messages',

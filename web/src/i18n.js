@@ -10,6 +10,7 @@ export const LOCALES = [
   { code: 'pt', label: 'Português' },
   { code: 'ja', label: '日本語' },
   { code: 'zh', label: '中文' },
+  { code: 'ru', label: 'Русский' },
 ];
 
 const STORAGE_KEY = 'gaggimate.locale';
@@ -34,7 +35,7 @@ function detectLocale() {
 }
 
 function resolveLocale(preference) {
-  return preference && preference !== AUTO_LOCALE ? preference : detectLocale();
+  return LOCALES.some(({ code }) => code === preference) ? preference : detectLocale();
 }
 
 // Catalogs are separate chunks, so a browser only downloads its own language.
