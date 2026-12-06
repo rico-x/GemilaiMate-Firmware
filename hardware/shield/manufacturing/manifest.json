@@ -1,0 +1,14 @@
+{
+  "variant": "shield-v0.2.4-prototype",
+  "size_mm": [
+    90,
+    75
+  ],
+  "pcb_sha256": "cbc22d08cb2d2ff43125234939215797cb939e6b9ccc194dcb19dbb36b40de8b",
+  "archive_sha256": "09ee244d7e6e7252300b77b1a50b3d97cfbf210fc41377a6fba1188927b9b29b",
+  "physical_assembly_verified": false,
+  "module_clone_geometry_verified": false,
+  "external_controls": "J5 four wires; J6 three wires; no direct power-module docking",
+  "nominal_markings_and_plug_clearance_checked": true,
+  "external_power_module_placement_verified": false
+}
