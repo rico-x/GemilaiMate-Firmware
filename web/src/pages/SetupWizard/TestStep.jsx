@@ -4,6 +4,7 @@ import { msg } from '@lingui/core/macro';
 import { ApiServiceContext, machine } from '../../services/ApiService.js';
 import { Spinner } from '../../components/Spinner.jsx';
 import { InfoNote } from './InfoNote.jsx';
+import { formatUnit } from '../../utils/units.js';
 
 const REASONS = {
   sensor: msg`The temperature sensor returned an invalid reading. Check the thermocouple and its wiring.`,
@@ -156,7 +157,9 @@ function PressureTest() {
         <span className='text-xl font-medium'>
           <Trans>Pressure test</Trans>
         </span>
-        <span className='font-mono text-lg'>{Number(pressure || 0).toFixed(1)} bar</span>
+        <span className='font-mono text-lg'>
+          {formatUnit(Number(pressure || 0).toFixed(1), 'bar')}
+        </span>
       </div>
       <p className='text-sm opacity-70'>
         <Trans>

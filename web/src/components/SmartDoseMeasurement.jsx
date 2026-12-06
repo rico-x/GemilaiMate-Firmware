@@ -1,12 +1,15 @@
 import PropTypes from 'prop-types';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { formatUnit } from '../utils/units.js';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMugHot } from '@fortawesome/free-solid-svg-icons/faMugHot';
 import { faScaleBalanced } from '@fortawesome/free-solid-svg-icons/faScaleBalanced';
 import { faWeightScale } from '@fortawesome/free-solid-svg-icons/faWeightScale';
 
-const formatWeight = value => (Number.isFinite(value) ? `${value.toFixed(1)} g` : '—');
+const formatWeight = value => (Number.isFinite(value) ? formatUnit(value.toFixed(1), 'g') : '—');
 
 export default function SmartDoseMeasurement({ accessory, measurement, active, phase }) {
+  const { t } = useLingui();
   const portafilter = accessory === 'portafilter';
   const shared = accessory === 'shared';
   const connected = !!measurement?.connected;
@@ -29,12 +32,12 @@ export default function SmartDoseMeasurement({ accessory, measurement, active, p
     <section
       aria-label={
         portafilter
-          ? 'Portafilter measurement'
+          ? t`Portafilter measurement`
           : shared
-            ? 'Shared scale measurement'
+            ? t`Shared scale measurement`
             : manual
-              ? 'Manual dosing measurement'
-              : 'Dosing cup measurement'
+              ? t`Manual dosing measurement`
+              : t`Dosing cup measurement`
       }
       className={`min-w-0 rounded-xl border p-3 ${active ? 'border-primary/50 bg-primary/5' : 'border-base-content/10'}`}
     >
@@ -45,40 +48,50 @@ export default function SmartDoseMeasurement({ accessory, measurement, active, p
             icon={portafilter ? faScaleBalanced : shared ? faWeightScale : faMugHot}
           />
           {portafilter
-            ? 'Portafilter'
+            ? t`Portafilter`
             : shared
-              ? 'Dosing Scale'
+              ? t`Dosing Scale`
               : manual
-                ? 'Manual Dosing'
-                : 'Dosing Cup'}
+                ? t`Manual Dosing`
+                : t`Dosing Cup`}
         </span>
-        {active && <span className='text-primary text-xs'>Active</span>}
+        {active && (
+          <span className='text-primary text-xs'>
+            {t({ message: 'Active', context: 'dosing accessory' })}
+          </span>
+        )}
       </div>
       <div className={`mt-2 text-2xl font-bold tabular-nums ${calculated ? 'text-primary' : ''}`}>
         {formatWeight(weight)}
       </div>
       <div className='text-base-content/60 mt-1 text-xs'>
-        {measurement?.source === 'hardware' ? 'Hardware' : 'Bluetooth'}
+        {measurement?.source === 'hardware'
+          ? t({ message: 'Hardware', context: 'scale source' })
+          : 'Bluetooth'}
         {' · '}
         {!connected
-          ? 'Unavailable'
+          ? t`Unavailable`
           : detectingCup
-            ? 'Taring…'
+            ? t`Taring…`
             : calculated
-              ? 'Calculated Dose'
+              ? t`Calculated Dose`
               : active && !portafilter && !shared
-                ? 'Net Weight'
-                : 'Gross Weight'}
-        {measurement?.manual && !manual && ' · Manual dosing'}
+                ? t`Net Weight`
+                : t`Gross Weight`}
+        {measurement?.manual && !manual && ` · ${t`Manual dosing`}`}
       </div>
       {portafilter && (
         <dl className='border-base-content/10 text-base-content/60 mt-3 space-y-1 border-t pt-2 text-xs'>
           <div className='flex justify-between gap-2'>
-            <dt>Gross weight</dt>
+            <dt>
+              <Trans>Gross weight</Trans>
+            </dt>
             <dd className='tabular-nums'>{formatWeight(connected ? measurement?.gross : null)}</dd>
           </div>
           <div className='flex justify-between gap-2'>
-            <dt>Portafilter tare</dt>
+            <dt>
+              <Trans>Portafilter tare</Trans>
+            </dt>
             <dd className='tabular-nums'>{formatWeight(measurement?.calibration)}</dd>
           </div>
         </dl>

@@ -13,7 +13,7 @@ import { useMachinePeeks } from './machineConnections.js';
 import { FirmwareWarning } from './FirmwareWarning.jsx';
 import { Notice } from './Notice.jsx';
 import { formatMachineStatus } from './machineStatus.js';
-import { GmLogoIcon } from '../components/GmLogoIcon.jsx';
+import { SamovarIcon } from '../components/SamovarIcon.jsx';
 import {
   activeMachineId,
   addMachine,
@@ -96,7 +96,7 @@ export function MachineSetup({ mandatory = false }) {
           </button>
         )}
         <div className='flex flex-col items-center gap-3 text-center'>
-          <GmLogoIcon width={72} height={72} />
+          <SamovarIcon width={72} height={72} />
           <h1 className='text-2xl font-semibold'>
             <Trans>Connect to your GaggiMate</Trans>
           </h1>

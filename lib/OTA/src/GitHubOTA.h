@@ -23,7 +23,8 @@ class GitHubOTA {
         bool available = false;
     };
 
-    GitHubOTA(const String &displayVersion, bool controllerNightly, const String &displayAsset,
+    // vanillaAsset: the official GaggiMate image for this display variant, empty when GaggiMate has none.
+    GitHubOTA(const String &displayVersion, bool nightly, const String &displayAsset, const String &vanillaAsset,
               const phase_callback_t &phaseCallback, const progress_callback_t &progressCallback);
 
     void init();
@@ -31,20 +32,28 @@ class GitHubOTA {
     Release getRelease(bool controller) const;
     bool isUpdateAvailable(bool controller = false) const;
     void update(bool controller, bool display, OtaSender *controllerLink);
-    void setControllerNightly(bool nightly);
+    // Official GaggiMate display firmware to roll back to; version is empty when there is none for this variant.
+    Release getVanillaRelease() const;
+    // Flashes the official GaggiMate display firmware. Coming back to GemilaiMate then needs a USB flash.
+    void installVanillaDisplay();
+    // One channel for both: Nightly follows the GemilaiMate display nightly and the GaggiMate controller nightly.
+    void setNightly(bool nightly);
     void setControllerVersion(const String &version);
 
   private:
     bool flashDisplayFirmware(const String &url);
+    void finishDisplayFlash(bool ok);
     Release checkRelease(bool controller, bool nightly);
     void setPhase(uint8_t phase);
 
     String displayVersion;
     String controllerVersion;
     String displayAsset;
+    String vanillaAsset;
     Release displayRelease;
+    Release vanillaRelease;
     Release controllerRelease;
-    bool controllerNightly;
+    bool nightly;
     mutable std::mutex releaseMutex;
     WiFiClientSecure _wifi_client;
     ControllerOTA _controller_ota;

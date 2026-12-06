@@ -5,6 +5,7 @@
 #include "ca_bundle.h"
 #include "common.h"
 #include "semver.h"
+#include <Protocol.h>
 #include <esp_ota_ops.h>
 #include <esp_task_wdt.h>
 #include <sdkconfig.h>
@@ -18,6 +19,9 @@ struct OtaWatchdogRelax {
     ~OtaWatchdogRelax() { esp_task_wdt_init(CONFIG_ESP_TASK_WDT_TIMEOUT_S, true); }
 };
 
+static_assert(gm_proto::PROTOCOL_VERSION == gm_ota::controllerProtocol,
+              "Set gm_ota::controllerSeries and controllerProtocol to the GaggiMate release this display speaks to");
+
 namespace {
 bool newerRelease(const String &candidate, const String &installed) {
     const char *current = installed.c_str();
@@ -30,13 +34,25 @@ bool newerRelease(const String &candidate, const String &installed) {
     semver_free(&running);
     return newer;
 }
+
+bool controllerUpdate(const String &candidate, const String &installed) {
+    if (candidate.length() && !gm_ota::compatibleController(candidate.c_str())) {
+        ESP_LOGI("GitHubOTA", "Controller %s is outside the supported %.*s series", candidate.c_str(),
+                 static_cast<int>(gm_ota::controllerSeries.size()), gm_ota::controllerSeries.data());
+        return false;
+    }
+    return newerRelease(candidate, installed);
+}
 } // namespace
 
-GitHubOTA::GitHubOTA(const String &displayVersion, bool controllerNightly, const String &displayAsset,
+GitHubOTA::GitHubOTA(const String &displayVersion, bool nightly, const String &displayAsset, const String &vanillaAsset,
                      const phase_callback_t &phaseCallback, const progress_callback_t &progressCallback)
-    : displayVersion(displayVersion), displayAsset(displayAsset), controllerNightly(controllerNightly),
+    : displayVersion(displayVersion), displayAsset(displayAsset), vanillaAsset(vanillaAsset), nightly(nightly),
       _phase_callback(phaseCallback), _progress_callback(progressCallback) {
     _wifi_client.setCACertBundle(gm_ca_bundle);
+    if (vanillaAsset.length())
+        vanillaRelease = Release{gm_ota::vanillaBaseVersion.data(),
+                                 gm_ota::releaseDirectory(true, gm_ota::vanillaBaseVersion).c_str(), true};
 }
 
 void GitHubOTA::init() {
@@ -44,8 +60,8 @@ void GitHubOTA::init() {
 }
 
 GitHubOTA::Release GitHubOTA::checkRelease(bool controller, bool nightly) {
-    if (controller && nightly) {
-        String directory = String(gm_ota::controllerReleases.data()) + "download/nightly/";
+    if (nightly) {
+        String directory = gm_ota::nightlyDirectory(controller).c_str();
         String version = get_updated_version_via_txt_file(_wifi_client, directory);
         return version.startsWith("v") ? Release{version.substring(1), directory} : Release{};
     }
@@ -57,20 +73,25 @@ GitHubOTA::Release GitHubOTA::checkRelease(bool controller, bool nightly) {
 }
 
 void GitHubOTA::checkForUpdates() {
-    bool nightly;
+    bool channel;
     {
         std::lock_guard<std::mutex> lock(releaseMutex);
-        nightly = controllerNightly;
+        channel = nightly;
     }
-    auto display = checkRelease(false, false);
-    auto controller = checkRelease(true, nightly);
+    auto display = checkRelease(false, channel);
+    auto controller = checkRelease(true, channel);
+    auto vanilla = channel ? checkRelease(true, false) : controller;
     std::lock_guard<std::mutex> lock(releaseMutex);
+    if (vanillaAsset.length() && vanilla.version.length() && gm_ota::compatibleController(vanilla.version.c_str())) {
+        vanilla.available = true;
+        vanillaRelease = std::move(vanilla);
+    }
+    if (channel != nightly)
+        return; // the channel changed during the check; the next check uses the new one
     display.available = newerRelease(display.version, displayVersion);
     displayRelease = std::move(display);
-    if (nightly == controllerNightly) {
-        controller.available = newerRelease(controller.version, controllerVersion);
-        controllerRelease = std::move(controller);
-    }
+    controller.available = controllerUpdate(controller.version, controllerVersion);
+    controllerRelease = std::move(controller);
 }
 
 GitHubOTA::Release GitHubOTA::getRelease(bool controller) const {
@@ -97,6 +118,26 @@ void GitHubOTA::update(bool controller, bool display, OtaSender *controllerLink)
     setPhase(controller ? PHASE_CONTROLLER_FW : PHASE_DISPLAY_FW);
     const bool ok = controller ? _controller_ota.update(controllerLink, release.directory + "board-firmware.bin")
                                : flashDisplayFirmware(release.directory + displayAsset);
+    finishDisplayFlash(ok);
+}
+
+GitHubOTA::Release GitHubOTA::getVanillaRelease() const {
+    std::lock_guard<std::mutex> lock(releaseMutex);
+    return vanillaRelease;
+}
+
+void GitHubOTA::installVanillaDisplay() {
+    const auto release = getVanillaRelease();
+    if (!release.available || !release.directory.startsWith("https://")) {
+        setPhase(PHASE_FAILED);
+        return;
+    }
+    OtaWatchdogRelax watchdogRelax;
+    setPhase(PHASE_DISPLAY_FW);
+    finishDisplayFlash(flashDisplayFirmware(release.directory + vanillaAsset));
+}
+
+void GitHubOTA::finishDisplayFlash(bool ok) {
     setPhase(ok ? PHASE_FINISHED : PHASE_FAILED);
     if (ok) {
         // App-only OTA leaves the settings, profiles and shot history on their existing partitions.
@@ -105,10 +146,11 @@ void GitHubOTA::update(bool controller, bool display, OtaSender *controllerLink)
     }
 }
 
-void GitHubOTA::setControllerNightly(bool nightly) {
+void GitHubOTA::setNightly(bool enabled) {
     std::lock_guard<std::mutex> lock(releaseMutex);
-    if (nightly != controllerNightly) {
-        controllerNightly = nightly;
+    if (enabled != nightly) {
+        nightly = enabled;
+        displayRelease = {};
         controllerRelease = {};
     }
 }
@@ -186,5 +228,5 @@ bool GitHubOTA::flashDisplayFirmware(const String &url) {
 void GitHubOTA::setControllerVersion(const String &version) {
     std::lock_guard<std::mutex> lock(releaseMutex);
     controllerVersion = version;
-    controllerRelease.available = newerRelease(controllerRelease.version, controllerVersion);
+    controllerRelease.available = controllerUpdate(controllerRelease.version, controllerVersion);
 }

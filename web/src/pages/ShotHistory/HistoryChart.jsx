@@ -1,6 +1,7 @@
 import { Chart } from 'chart.js';
 import { ChartComponent } from '../../components/Chart.jsx';
 import { t } from '@lingui/core/macro';
+import { formatUnit, unitLabel } from '../../utils/units.js';
 
 // Helper function to get phase name from shot data (v5+) or fallback to profile/generic
 function getPhaseName(shot, phaseNumber) {
@@ -281,7 +282,7 @@ function getChartData(shot) {
           max: 16,
           position: 'right',
           ticks: {
-            callback: value => `${value.toFixed()} bar / g/s`,
+            callback: value => `${formatUnit(value.toFixed(), 'bar')} / ${unitLabel('ml/s')}`,
             font: {
               size: window.innerWidth < 640 ? 10 : 12,
             },
@@ -296,7 +297,7 @@ function getChartData(shot) {
                 position: 'right',
                 offset: true,
                 ticks: {
-                  callback: value => `${value.toFixed()} g`,
+                  callback: value => formatUnit(value.toFixed(), 'g'),
                   font: {
                     size: window.innerWidth < 640 ? 10 : 12,
                   },

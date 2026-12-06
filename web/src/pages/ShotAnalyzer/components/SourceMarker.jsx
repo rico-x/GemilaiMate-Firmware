@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLaptopFile } from '@fortawesome/free-solid-svg-icons/faLaptopFile';
 import { analyzerUiColors } from '../utils/analyzerUtils';
-import { GmLogoIcon } from '../../../components/GmLogoIcon.jsx';
+import { SamovarIcon } from '../../../components/SamovarIcon.jsx';
 
 const SOURCE_MARKER_VARIANTS = {
   compact: {
@@ -41,7 +41,7 @@ export function SourceMarker({ source, variant = 'compact' }) {
     >
       <span className='sr-only'>{isGaggiMate ? 'GM' : 'WEB'}</span>
       {isGaggiMate ? (
-        <GmLogoIcon width={resolvedVariant.gmWidth} height={resolvedVariant.gmHeight} />
+        <SamovarIcon width={resolvedVariant.gmWidth} height={resolvedVariant.gmHeight} />
       ) : (
         <FontAwesomeIcon
           icon={faLaptopFile}

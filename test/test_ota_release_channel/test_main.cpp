@@ -31,10 +31,33 @@ void rejects_missing_or_malformed_versions() {
     }
 }
 
+void limits_controller_to_supported_series() {
+    for (const char *version : {"1.10.0", "1.10.2", "v1.10.3", "1.10.0-12-gabc1234"})
+        TEST_ASSERT_TRUE_MESSAGE(gm_ota::compatibleController(version), version);
+    for (const char *version : {"", "v", "1.11.0", "1.100.0", "2.10.0", "11.10.0", "1.1"})
+        TEST_ASSERT_FALSE_MESSAGE(gm_ota::compatibleController(version), version);
+}
+
+void nightly_follows_each_repository() {
+    TEST_ASSERT_EQUAL_STRING("https://github.com/rico-x/GemilaiMate-Firmware/releases/download/gemilaimate-nightly/",
+                             gm_ota::nightlyDirectory(false).c_str());
+    TEST_ASSERT_EQUAL_STRING("https://github.com/jniebuhr/gaggimate/releases/download/nightly/",
+                             gm_ota::nightlyDirectory(true).c_str());
+}
+
+void vanilla_rollback_targets_supported_gaggimate_release() {
+    TEST_ASSERT_TRUE(gm_ota::compatibleController(gm_ota::vanillaBaseVersion));
+    TEST_ASSERT_EQUAL_STRING("https://github.com/jniebuhr/gaggimate/releases/download/v1.10.0/",
+                             gm_ota::releaseDirectory(true, gm_ota::vanillaBaseVersion).c_str());
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(builds_asset_directory_for_each_channel);
     RUN_TEST(rejects_wrong_repository_or_display_namespace);
     RUN_TEST(rejects_missing_or_malformed_versions);
+    RUN_TEST(limits_controller_to_supported_series);
+    RUN_TEST(nightly_follows_each_repository);
+    RUN_TEST(vanilla_rollback_targets_supported_gaggimate_release);
     return UNITY_END();
 }

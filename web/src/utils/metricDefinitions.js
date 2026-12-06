@@ -173,7 +173,8 @@ export const METRIC_DEFINITIONS = [
     labelMsg: msg`Weight`,
     required: false,
     available: () => true, // always configurable; getValue shows '—' when scale not connected
-    getValue: ds => (ds.volumetricAvailable ? formatUnit((ds.currentWeight ?? 0).toFixed(1), 'g') : '—'),
+    getValue: ds =>
+      ds.volumetricAvailable ? formatUnit((ds.currentWeight ?? 0).toFixed(1), 'g') : '—',
     getTarget: ds => (ds.brewTarget && ds.targetWeight != null ? ds.targetWeight.toFixed(0) : null),
     unit: 'g',
     adjustable: ds => ds.volumetricAvailable,

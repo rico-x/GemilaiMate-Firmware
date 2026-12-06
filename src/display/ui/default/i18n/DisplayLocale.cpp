@@ -32,6 +32,7 @@ constexpr Translation translations[] = {
     {"Network", "Сеть"},
     {"Version", "Версия"},
     {"Welcome to", "Добро пожаловать в"},
+    {"fork of GaggiMate", "форк GaggiMate"},
     {"Scan the QR Code to start setting up your machine", "Отсканируйте QR-код для настройки кофеварки"},
     {"Adjust Profile", "Правка профиля"},
     {"Brew", "Пролив"},
@@ -219,6 +220,17 @@ void gm_display_set_localized_label(lv_obj_t *label, const char *text) {
     } else {
         lv_label_set_text_static(label, text);
     }
+}
+
+lv_obj_t *gm_display_add_fork_note(lv_obj_t *logo) {
+    // Centred under the wordmark rather than aligned to it, so a relabelled note stays centred.
+    const auto *image = static_cast<const lv_img_dsc_t *>(lv_img_get_src(logo));
+    lv_obj_t *label = lv_label_create(lv_obj_get_parent(logo));
+    lv_obj_set_style_text_font(label, gm_display_localized_font(&lv_font_montserrat_16), LV_PART_MAIN);
+    lv_obj_set_style_text_opa(label, LV_OPA_60, LV_PART_MAIN);
+    lv_obj_align(label, LV_ALIGN_CENTER, 0, lv_obj_get_style_y(logo, LV_PART_MAIN) + image->header.h / 2 + 16);
+    gm_display_set_localized_label(label, "fork of GaggiMate");
+    return label;
 }
 
 void gm_display_add_language_button(lv_obj_t *screen) {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Trans } from '@lingui/react/macro';
-import { GmLogoIcon } from '../components/GmLogoIcon.jsx';
+import { SamovarIcon } from '../components/SamovarIcon.jsx';
 import { activeMachine, showMachineSetup } from './machines.js';
 
 const SLOW_CONNECT_MS = 8000;
@@ -20,7 +20,7 @@ export function ConnectionGate() {
   return (
     <div className='bg-base-300 fixed inset-0 flex items-center justify-center pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]'>
       <div className='flex max-w-sm flex-col items-center gap-4 p-6 text-center'>
-        <GmLogoIcon width={72} height={72} />
+        <SamovarIcon width={72} height={72} />
         {slow ? (
           <>
             <h1 className='text-xl font-semibold'>

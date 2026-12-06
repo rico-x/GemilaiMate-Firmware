@@ -11,6 +11,7 @@ import {
   STATISTICS_SMALL_LABEL_CLASS,
   STATISTICS_TABLE_NUMBER_CLASS,
 } from './statisticsUi';
+import { formatUnit } from '../../../utils/units.js';
 
 const DELTA_COLOR = 'var(--analyzer-pred-info-blue)';
 const EXIT_REASON_UNKNOWN_STYLE = {
@@ -98,7 +99,7 @@ function PhaseSection({ phase, hideExitReasons = false }) {
                 <Trans>Avg Duration:</Trans>
               </span>
               <span className={`text-xs ${STATISTICS_DENSE_VALUE_CLASS}`}>
-                {fmt(phase.avgDuration)}s
+                {formatUnit(fmt(phase.avgDuration), 's')}
               </span>
               {td.duration && (
                 <span
@@ -116,7 +117,7 @@ function PhaseSection({ phase, hideExitReasons = false }) {
                 <Trans>Avg Pumped Water:</Trans>
               </span>
               <span className={`text-xs ${STATISTICS_DENSE_VALUE_CLASS}`}>
-                {fmt(td.water ? td.water.actual : phase.avgWater)}ml
+                {formatUnit(fmt(td.water ? td.water.actual : phase.avgWater), 'ml')}
               </span>
               {td.water && (
                 <span

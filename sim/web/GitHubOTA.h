@@ -19,13 +19,15 @@ class GitHubOTA {
         bool available = false;
     };
 
-    GitHubOTA(const String &, bool, const String &, phase_callback_t, progress_callback_t) {}
+    GitHubOTA(const String &, bool, const String &, const String &, phase_callback_t, progress_callback_t) {}
 
     void init() {}
     void checkForUpdates() {}
     bool isUpdateAvailable(bool = false) const { return false; }
     Release getRelease(bool) const { return {}; }
     void update(bool, bool, OtaSender *) {}
-    void setControllerNightly(bool) {}
+    void setNightly(bool) {}
+    Release getVanillaRelease() const { return {}; }
+    void installVanillaDisplay() {}
     void setControllerVersion(const String &) {}
 };

@@ -128,7 +128,7 @@ int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<
             const char *marker;
         };
         const Screen screens[] = {
-            {SCREEN_ID_STANDBY_SCREEN, "standby", nullptr},
+            {SCREEN_ID_STANDBY_SCREEN, "standby", "fork of GaggiMate"},
             {SCREEN_ID_MENU_SCREEN_NEW, "menu", nullptr},
             {SCREEN_ID_BREW_SCREEN, "brew", "Selected profile"},
             {SCREEN_ID_STATUS_SCREEN, "brew-status", nullptr},
@@ -162,9 +162,11 @@ int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<
             mouseEdge(SDL_MOUSEBUTTONDOWN, (coords.x1 + coords.x2) / 2, (coords.y1 + coords.y2) / 2);
             wait(100);
             mouseEdge(SDL_MOUSEBUTTONUP, (coords.x1 + coords.x2) / 2, (coords.y1 + coords.y2) / 2);
+            // Relabelling every screen can outlast a fixed delay on a busy runner: wait for the setting instead.
+            const bool expected = click == 0 ? !russian : russian;
+            await([&] { return controller.getSettings().isRussianDisplay() == expected; },
+                  "Language touch did not update settings");
             wait(150);
-            require(controller.getSettings().isRussianDisplay() == (click == 0 ? !russian : russian),
-                    "Language touch did not update settings");
         }
 
         show(SCREEN_ID_BREW_SCREEN);

@@ -3,12 +3,15 @@ import { faMinus } from '@fortawesome/free-solid-svg-icons/faMinus';
 import { faPlus } from '@fortawesome/free-solid-svg-icons/faPlus';
 import { useContext, useState } from 'preact/hooks';
 import PropTypes from 'prop-types';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { formatUnit } from '../utils/units.js';
 import SmartDoseModeSelector from './SmartDoseModeSelector.jsx';
 import SmartDoseMeasurement from './SmartDoseMeasurement.jsx';
 import { saveSmartDoseSetting } from '../utils/smartDoseSettings.js';
 import { ApiServiceContext, updateSettingsCache } from '../services/ApiService.js';
 
 export default function SmartDoseControl({ dose, inCard = false }) {
+  const { t } = useLingui();
   const api = useContext(ApiServiceContext);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -17,9 +20,9 @@ export default function SmartDoseControl({ dose, inCard = false }) {
     setBusy(true);
     try {
       const res = await api.request({ tp: 'req:smart-dose:set' });
-      setError(res.ok ? '' : 'Weight changed. Wait for a stable dose and try again.');
+      setError(res.ok ? '' : t`Weight changed. Wait for a stable dose and try again.`);
     } catch {
-      setError('Could not set dose. Check the connection.');
+      setError(t`Could not set dose. Check the connection.`);
     } finally {
       setBusy(false);
     }
@@ -29,9 +32,12 @@ export default function SmartDoseControl({ dose, inCard = false }) {
     setError('');
     try {
       const res = await api.request({ tp: 'req:smart-dose:adjust', direction });
-      if (!res.ok) setError('Dose can be adjusted from 5 to 40 g while idle in brew mode.');
+      if (!res.ok)
+        setError(
+          t`Dose can be adjusted from ${formatUnit(5, 'g')} to ${formatUnit(40, 'g')} while idle in brew mode.`,
+        );
     } catch {
-      setError('Could not adjust dose. Check the connection.');
+      setError(t`Could not adjust dose. Check the connection.`);
     } finally {
       setBusy(false);
     }
@@ -42,7 +48,7 @@ export default function SmartDoseControl({ dose, inCard = false }) {
       updateSettingsCache(await saveSmartDoseSetting('smartDoseMode', mode));
       setError('');
     } catch {
-      setError('Could not change dosing mode.');
+      setError(t`Could not change dosing mode.`);
     } finally {
       setBusy(false);
     }
@@ -80,21 +86,23 @@ export default function SmartDoseControl({ dose, inCard = false }) {
   }
   const cycleStatus =
     dose.phase === 'taring'
-      ? 'Taring dosing cup…'
+      ? t`Taring dosing cup…`
       : dose.phase === 'removing'
-        ? 'Recording dose…'
+        ? t`Recording dose…`
         : owner === 'cup'
-          ? 'Dosing cup — Filling'
-          : `Portafilter — ${dose.stable ? 'Dose ready' : 'Measuring'}`;
+          ? t`Dosing cup — Filling`
+          : dose.stable
+            ? t`Portafilter — Dose ready`
+            : t`Portafilter — Measuring`;
   const status = active
     ? cycleStatus
     : dose.available
-      ? 'Accept dose'
+      ? t`Accept dose`
       : !measurements.some(([, m]) => m?.connected)
-        ? 'Scale unavailable'
+        ? t`Scale unavailable`
         : !dose.automagic
-          ? 'Manual dosing'
-          : 'Ready to measure';
+          ? t`Manual dosing`
+          : t`Ready to measure`;
   return (
     <div
       className={
@@ -105,13 +113,13 @@ export default function SmartDoseControl({ dose, inCard = false }) {
     >
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <div className='text-base-content/50 text-[0.6rem] font-semibold tracking-wider uppercase'>
-          Smart Dosing
+          <Trans>Smart Dosing</Trans>
         </div>
         {dose.automagic && (
           <span
             className={`rounded-full px-2 py-0.5 text-[0.65rem] ${active ? 'bg-primary/10 text-primary motion-safe:animate-pulse' : 'bg-base-200 text-base-content/60'}`}
           >
-            {active ? 'Automagic active' : 'Automagic enabled'}
+            {active ? t`Automagic active` : t`Automagic enabled`}
           </span>
         )}
       </div>
@@ -126,7 +134,9 @@ export default function SmartDoseControl({ dose, inCard = false }) {
         />
       )}
       {dose.automagic && !dose.cupConfigured && !dose.portafilterConfigured && (
-        <p className='text-sm'>Calibrate an accessory to use Automagic.</p>
+        <p className='text-sm'>
+          <Trans>Calibrate an accessory to use Automagic.</Trans>
+        </p>
       )}
       <div
         className={`grid gap-2 ${measurements.length === 2 ? '@min-[360px]:grid-cols-2' : 'grid-cols-1'}`}
@@ -148,19 +158,19 @@ export default function SmartDoseControl({ dose, inCard = false }) {
             <button
               type='button'
               className='btn btn-ghost btn-sm flex min-h-11 min-w-11 items-center justify-center rounded-full p-0'
-              aria-label='Decrease dose by half a gram'
+              aria-label={t`Decrease dose by half a gram`}
               onClick={() => adjust(-1)}
               disabled={busy || !dose.adjustable || dose.doseIn === 5}
             >
               <FontAwesomeIcon icon={faMinus} className='h-2.5 w-2.5' />
             </button>
             <strong className='flex-1 text-center text-lg tabular-nums'>
-              {dose.doseIn > 0 ? `${dose.doseIn.toFixed(1)} g` : '—'}
+              {dose.doseIn > 0 ? formatUnit(dose.doseIn.toFixed(1), 'g') : '—'}
             </strong>
             <button
               type='button'
               className='btn btn-ghost btn-sm flex min-h-11 min-w-11 items-center justify-center rounded-full p-0'
-              aria-label='Increase dose by half a gram'
+              aria-label={t`Increase dose by half a gram`}
               onClick={() => adjust(1)}
               disabled={busy || !dose.adjustable || dose.doseIn === 40}
             >
@@ -168,7 +178,7 @@ export default function SmartDoseControl({ dose, inCard = false }) {
             </button>
           </div>
           <span className='text-base-content/50 text-[0.6rem] font-semibold tracking-wider uppercase'>
-            Current Profile Dose
+            <Trans>Current Profile Dose</Trans>
           </span>
         </div>
       </div>
@@ -177,12 +187,12 @@ export default function SmartDoseControl({ dose, inCard = false }) {
         onClick={capture}
         disabled={!dose.available || busy}
         className={`btn btn-sm h-auto min-h-11 w-full flex-col items-start justify-between gap-1 py-2 text-left @min-[360px]:flex-row @min-[360px]:items-center ${dose.available ? 'btn-primary' : 'btn-ghost bg-base-200/70 disabled:opacity-100'} ${active ? 'border-primary/30' : ''}`}
-        aria-label='Accept current scale weight as dose'
+        aria-label={t`Accept current scale weight as dose`}
       >
-        <span>{busy ? 'Saving…' : status}</span>
+        <span>{busy ? t`Saving…` : status}</span>
         {active && (
           <span className='text-xs font-normal opacity-70'>
-            {dose.available ? 'Tap to accept · Captures on removal' : 'Captures on removal'}
+            {dose.available ? t`Tap to accept · Captures on removal` : t`Captures on removal`}
           </span>
         )}
       </button>

@@ -18,12 +18,16 @@ constexpr size_t DNS_PERIOD = 50;
 
 const String LOCAL_URL = "http://4.4.4.1/";
 // Each display variant uses its own OTA asset from the GemilaiMate release.
+// The vanilla asset is the official GaggiMate image for a rollback; GaggiMate publishes none for the 8 MB headless.
 #if defined(GAGGIMATE_HEADLESS_8M)
 constexpr char OTA_DISPLAY_FIRMWARE[] = "gemilaimate-headless-8m-firmware.bin";
+constexpr char OTA_VANILLA_DISPLAY_FIRMWARE[] = "";
 #elif defined(GAGGIMATE_HEADLESS)
 constexpr char OTA_DISPLAY_FIRMWARE[] = "gemilaimate-headless-firmware.bin";
+constexpr char OTA_VANILLA_DISPLAY_FIRMWARE[] = "display-headless-firmware.bin";
 #else
 constexpr char OTA_DISPLAY_FIRMWARE[] = "gemilaimate-display-firmware.bin";
+constexpr char OTA_VANILLA_DISPLAY_FIRMWARE[] = "display-firmware.bin";
 #endif
 
 class ProfileManager;
@@ -77,7 +81,7 @@ class WebUIPlugin : public Plugin {
     unsigned long lastUpdateCheck = 0;
     std::atomic<bool> otaRefreshRequested{false};
     long lastDns = 0;
-    enum class UpdateComponent { None, Display, Controller };
+    enum class UpdateComponent { None, Display, Controller, VanillaDisplay };
     std::atomic<UpdateComponent> updateComponent{UpdateComponent::None};
     bool apMode = false;
     bool serverRunning = false;

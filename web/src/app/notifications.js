@@ -5,6 +5,7 @@ import { appSettings } from './appSettings.js';
 import { acquireConnection } from './machineConnections.js';
 import { activeMachine, machines } from './machines.js';
 import { nativePlatform } from './platform.js';
+import { formatUnit } from '../utils/units.js';
 
 // Must match CHANNEL_EVENTS in MachineMonitorService.java.
 const EVENTS_CHANNEL = 'machine-events';
@@ -63,8 +64,8 @@ export class MachineMonitor {
     if (!current.shotActive && previous.shotActive) {
       // The finished frame carries the final duration; fall back to the last running frame.
       const seconds = Math.round(((current.process ?? previous.process)?.e ?? 0) / 1000);
-      const weight = current.weight > 0 ? `, ${current.weight.toFixed(1)} g` : '';
-      this.emit('shotFinished', t`Shot finished`, `${seconds} s${weight}`);
+      const weight = current.weight > 0 ? `, ${formatUnit(current.weight.toFixed(1), 'g')}` : '';
+      this.emit('shotFinished', t`Shot finished`, `${formatUnit(seconds, 's')}${weight}`);
     }
     if (current.systemError && !previous.systemError) {
       this.emit(

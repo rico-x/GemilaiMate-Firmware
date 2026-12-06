@@ -8,20 +8,33 @@ import { Spinner } from '../../components/Spinner.jsx';
 import { Markdown } from '../../components/Markdown.jsx';
 import TabBar from '../../components/TabBar.jsx';
 
-const API = 'https://api.github.com/repos/jniebuhr/gaggimate';
-
-// `git describe` strings look like v1.8.0-12-gabc1234[-dirty]; a plain tag has no -g part. The device
-// reports the latest version without its leading v (1.9.0), but the GitHub tag is v1.9.0.
-const refOf = version => {
-  const v = version?.replace(/-dirty$/, '');
-  return v?.match(/-g([0-9a-f]+)$/)?.[1] ?? (/^\d/.test(v ?? '') ? `v${v}` : v);
+// Where each firmware is released: the GemilaiMate display and the GaggiMate controller live in different repositories.
+export const RELEASE_SOURCES = {
+  display: {
+    repo: 'rico-x/GemilaiMate-Firmware',
+    tagPrefix: 'gemilaimate-v',
+    nightlyTag: 'gemilaimate-nightly',
+  },
+  controller: { repo: 'jniebuhr/gaggimate', tagPrefix: 'v', nightlyTag: 'nightly' },
 };
 
-async function gh(path) {
-  const res = await fetch(`${API}/${path}`, {
+// `git describe` strings look like v1.8.0-12-gabc1234[-dirty]; a plain tag has no -g part. The device
+// reports the latest version without its leading v (1.9.0); the GitHub tag carries the source's prefix.
+const refOf = (version, tagPrefix) => {
+  const v = version?.replace(/-dirty$/, '');
+  const hash = v?.match(/-g([0-9a-f]+)$/)?.[1];
+  if (hash) return hash;
+  const plain = v?.replace(/^v/, '');
+  return /^\d+\.\d+\.\d+$/.test(plain ?? '') ? `${tagPrefix}${plain}` : v;
+};
+
+async function gh(repo, path) {
+  const res = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
     headers: { Accept: 'application/vnd.github+json' },
     signal: AbortSignal.timeout(20000), // a stalled request would otherwise keep the spinner forever
   });
+  if (res.status === 404 && path.startsWith('releases/'))
+    throw Object.assign(new Error(t`No release has been published yet`), { noRelease: true });
   if (!res.ok)
     throw new Error(
       res.status === 403 ? 'GitHub rate limit reached' : `HTTP ${res.status} (${path})`,
@@ -31,13 +44,13 @@ async function gh(path) {
 
 // Unpaged, compare returns the newest 250 commits and total_commits; paging would not help, since
 // page 1 always carries up to 300 file patches (MBs) and an older range belongs in the release tabs.
-async function commitsSinceInstalled(installed, latest) {
-  const base = refOf(installed);
-  const head = refOf(latest);
+async function commitsSinceInstalled(source, installed, latest) {
+  const base = refOf(installed, source.tagPrefix);
+  const head = refOf(latest, source.tagPrefix);
   // An empty latestVersion means the device's update check failed or hasn't run yet, not "up to date".
   if (!base || !head) throw new Error(t`The firmware version is not known yet`);
   if (head === base) return { commits: [], total: 0 };
-  const res = await gh(`compare/${base}...${head}`);
+  const res = await gh(source.repo, `compare/${base}...${head}`);
   return { commits: res.commits.reverse(), total: res.total_commits };
 }
 
@@ -176,17 +189,24 @@ function PatchNotesModal({ title, onClose, children }) {
   );
 }
 
-export function PatchNotes({ channel, installedVersion, latestVersion }) {
+// components: [{ id: 'display' | 'controller', label, installedVersion, latestVersion }], one tab each.
+export function PatchNotes({ channel, components }) {
   const { t } = useLingui();
   const [isOpen, setOpen] = useState(false);
+  const [componentId, setComponentId] = useState(components[0].id);
   const [tab, setTab] = useState('pending'); // nightly only: 'pending' | 'nightly' | 'stable'
   const [data, setData] = useState({});
   const [errors, setErrors] = useState({});
 
+  const component = components.find(c => c.id === componentId) ?? components[0];
+  const source = RELEASE_SOURCES[component.id];
+  const { installedVersion, latestVersion } = component;
   const nightly = channel === 'nightly';
   const key = isOpen && (nightly ? tab : 'stable');
   // The versions are part of the key: "Save channel and refresh" delivers a new latestVersion later.
-  const cacheKey = key === 'pending' ? `pending:${installedVersion}:${latestVersion}` : key;
+  const cacheKey =
+    key &&
+    `${component.id}:${key === 'pending' ? `pending:${installedVersion}:${latestVersion}` : key}`;
 
   // Fetch only what is shown (and only once per key) so we don't burn the unauthenticated GitHub rate limit.
   useEffect(() => {
@@ -194,28 +214,35 @@ export function PatchNotes({ channel, installedVersion, latestVersion }) {
     setData(d => ({ ...d, [cacheKey]: null })); // null = in flight, so a tab switch doesn't refetch
     const load =
       key === 'pending'
-        ? commitsSinceInstalled(installedVersion, latestVersion)
-        : gh(key === 'stable' ? 'releases/latest' : 'releases/tags/nightly');
+        ? commitsSinceInstalled(source, installedVersion, latestVersion)
+        : gh(
+            source.repo,
+            key === 'stable' ? 'releases/latest' : `releases/tags/${source.nightlyTag}`,
+          );
     load
       .then(result => setData(d => ({ ...d, [cacheKey]: result })))
       .catch(e => {
         setData(({ [cacheKey]: _, ...d }) => d);
-        setErrors(es => ({ ...es, [cacheKey]: e.message }));
+        setErrors(es => ({ ...es, [cacheKey]: e }));
       });
-  }, [key, cacheKey, data, errors, installedVersion, latestVersion]);
+  }, [key, cacheKey, data, errors, source, installedVersion, latestVersion]);
 
   // Stable identity, so the modal's Escape listener isn't re-bound on every status tick re-render.
   const close = useCallback(() => setOpen(false), []);
   const open = () => {
+    setComponentId(components[0].id);
     setTab('pending');
     setErrors({}); // reopening retries a failed load
     setOpen(true);
   };
 
   const current = cacheKey && data[cacheKey];
-  const content = errors[cacheKey] ? (
+  const error = errors[cacheKey];
+  const content = error?.noRelease ? (
+    <p className='text-base-content/70 text-sm'>{error.message}</p>
+  ) : error ? (
     <div className='alert alert-error text-sm'>
-      {t`Could not load release notes`}: {errors[cacheKey]}
+      {t`Could not load release notes`}: {error.message}
     </div>
   ) : !current ? (
     <Spinner />
@@ -233,6 +260,13 @@ export function PatchNotes({ channel, installedVersion, latestVersion }) {
 
       {isOpen && (
         <PatchNotesModal title={t`Release notes`} onClose={close}>
+          {components.length > 1 && (
+            <TabBar
+              tabs={components.map(c => ({ id: c.id, label: c.label }))}
+              activeTab={component.id}
+              onTabChange={setComponentId}
+            />
+          )}
           {nightly && (
             <TabBar
               tabs={[

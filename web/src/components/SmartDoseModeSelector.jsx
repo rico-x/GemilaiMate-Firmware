@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import { useLingui } from '@lingui/react/macro';
 
 export default function SmartDoseModeSelector({
   mode,
@@ -8,13 +9,14 @@ export default function SmartDoseModeSelector({
   onChange,
   disabled = false,
 }) {
+  const { t } = useLingui();
   const choices = [
-    ['cup', 'Dosing Cup', cupConfigured],
-    ['automatic', 'Auto', automaticAvailable],
-    ['portafilter', 'Portafilter', portafilterConfigured],
+    ['cup', t`Dosing Cup`, cupConfigured],
+    ['automatic', t({ message: 'Auto', context: 'dosing mode' }), automaticAvailable],
+    ['portafilter', t`Portafilter`, portafilterConfigured],
   ];
   return (
-    <div className='join inline-flex max-w-full' role='group' aria-label='Dosing mode'>
+    <div className='join inline-flex max-w-full' role='group' aria-label={t`Dosing mode`}>
       {choices.map(([value, label, available]) => (
         <button
           key={value}

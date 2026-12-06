@@ -1,6 +1,7 @@
 import { Trans } from '@lingui/react/macro';
 import { fmt } from '../utils/format';
 import { STATISTICS_SECTION_TITLE_CLASS, STATISTICS_TABLE_NUMBER_CLASS } from './statisticsUi';
+import { formatUnit } from '../../../utils/units.js';
 
 export function ProfileGroupTable({ profileGroups, showTitle = true }) {
   if (!profileGroups || profileGroups.length === 0) return null;
@@ -44,11 +45,21 @@ export function ProfileGroupTable({ profileGroups, showTitle = true }) {
               <tr key={group.profileName}>
                 <td className='font-semibold'>{group.profileName}</td>
                 <td className={STATISTICS_TABLE_NUMBER_CLASS}>{group.shotCount}</td>
-                <td className={STATISTICS_TABLE_NUMBER_CLASS}>{fmt(group.avgDuration)}s</td>
-                <td className={STATISTICS_TABLE_NUMBER_CLASS}>{fmt(group.avgWeight)}g</td>
-                <td className={STATISTICS_TABLE_NUMBER_CLASS}>{fmt(group.avgWater)}ml</td>
-                <td className={STATISTICS_TABLE_NUMBER_CLASS}>{fmt(group.metrics.p?.avg)} bar</td>
-                <td className={STATISTICS_TABLE_NUMBER_CLASS}>{fmt(group.metrics.f?.avg)} ml/s</td>
+                <td className={STATISTICS_TABLE_NUMBER_CLASS}>
+                  {formatUnit(fmt(group.avgDuration), 's')}
+                </td>
+                <td className={STATISTICS_TABLE_NUMBER_CLASS}>
+                  {formatUnit(fmt(group.avgWeight), 'g')}
+                </td>
+                <td className={STATISTICS_TABLE_NUMBER_CLASS}>
+                  {formatUnit(fmt(group.avgWater), 'ml')}
+                </td>
+                <td className={STATISTICS_TABLE_NUMBER_CLASS}>
+                  {formatUnit(fmt(group.metrics.p?.avg), 'bar')}
+                </td>
+                <td className={STATISTICS_TABLE_NUMBER_CLASS}>
+                  {formatUnit(fmt(group.metrics.f?.avg), 'ml/s')}
+                </td>
               </tr>
             ))}
           </tbody>

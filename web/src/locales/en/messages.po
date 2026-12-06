@@ -109,6 +109,14 @@ msgstr "{machineCount} saved"
 msgid "{metricsColumns, plural, one {# column} other {# columns}}"
 msgstr "{metricsColumns, plural, one {# column} other {# columns}}"
 
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "{name} configuration"
+msgstr "{name} configuration"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "{name} scale"
+msgstr "{name} scale"
+
 #: src/app/AppSettings.jsx
 msgid "{pending} installs the next time you leave the app"
 msgstr "{pending} installs the next time you leave the app"
@@ -181,6 +189,14 @@ msgstr "A few profiles come pre-installed so you can start right away, from a cl
 msgid "A given alpha behaves faster in time at 80 SPS because it is applied more often. Tune the two alpha values independently for your installed sample rate. Changing sample rate resets both values to 0.80 at 10 SPS or 0.40 at 80 SPS as sensible starting points."
 msgstr "A given alpha behaves faster in time at 80 SPS because it is applied more often. Tune the two alpha values independently for your installed sample rate. Changing sample rate resets both values to 0.80 at 10 SPS or 0.40 at 80 SPS as sensible starting points."
 
+#: src/components/SmartDoseControl.jsx
+msgid "Accept current scale weight as dose"
+msgstr "Accept current scale weight as dose"
+
+#: src/components/SmartDoseControl.jsx
+msgid "Accept dose"
+msgstr "Accept dose"
+
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Access Point Password"
 msgstr "Access Point Password"
@@ -192,6 +208,11 @@ msgstr "Actions for {label} profile"
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Activate this if your coffee machine is equipped with momentary buttons. A momentary button set to Brew or a profile starts a flush instead when held."
 msgstr "Activate this if your coffee machine is equipped with momentary buttons. A momentary button set to Brew or a profile starts a flush instead when held."
+
+#: src/components/SmartDoseMeasurement.jsx
+msgctxt "dosing accessory"
+msgid "Active"
+msgstr "Active"
 
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgctxt "selected menu item"
@@ -402,6 +423,11 @@ msgctxt "date basis"
 msgid "Auto"
 msgstr "Auto"
 
+#: src/components/SmartDoseModeSelector.jsx
+msgctxt "dosing mode"
+msgid "Auto"
+msgstr "Auto"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Auto (Bluetooth when connected)"
 msgstr "Auto (Bluetooth when connected)"
@@ -414,17 +440,37 @@ msgstr "Auto Adjust"
 msgid "Auto Range"
 msgstr "Auto Range"
 
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Auto unavailable — shared-scale accessory weights cannot be distinguished safely."
+msgstr "Auto unavailable — shared-scale accessory weights cannot be distinguished safely."
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Auto Wakeup Schedule"
 msgstr "Auto Wakeup Schedule"
+
+#: src/components/SmartDoseControl.jsx
+msgid "Automagic active"
+msgstr "Automagic active"
+
+#: src/components/SmartDoseControl.jsx
+msgid "Automagic enabled"
+msgstr "Automagic enabled"
 
 #: src/components/LanguageSelect.jsx
 msgid "Automatic"
 msgstr "Automatic"
 
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Automatic detection available"
+msgstr "Automatic detection available"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Automatic Wakeup Schedule"
 msgstr "Automatic Wakeup Schedule"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Automatically measure and record coffee doses using a calibrated dosing cup or portafilter."
+msgstr "Automatically measure and record coffee doses using a calibrated dosing cup or portafilter."
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Automatically switch to brew mode at specified time(s) of day."
@@ -757,6 +803,14 @@ msgstr "By Profile"
 msgid "By Shots"
 msgstr "By Shots"
 
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Calculated Dose"
+msgstr "Calculated Dose"
+
+#: src/components/SmartDoseControl.jsx
+msgid "Calibrate an accessory to use Automagic."
+msgstr "Calibrate an accessory to use Automagic."
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Calibrate Load Cell 1"
 msgstr "Calibrate Load Cell 1"
@@ -764,6 +818,10 @@ msgstr "Calibrate Load Cell 1"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Calibrate Load Cell 2"
 msgstr "Calibrate Load Cell 2"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Calibrated weight"
+msgstr "Calibrated weight"
 
 #: src/pages/Settings/index.jsx
 #: src/pages/Settings/tabs/MachineTab.jsx
@@ -786,6 +844,7 @@ msgstr "Can't reach {name}"
 #: src/app/MachineSetup.jsx
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/components/VisualizerUploadModal.jsx
+#: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/MachineStep.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 #: src/pages/ShotHistory/ConfirmDeleteModal.jsx
@@ -817,6 +876,10 @@ msgstr "Canvas capture is not supported in this browser."
 #: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
 msgid "Canvas export is not supported in this environment."
 msgstr "Canvas export is not supported in this environment."
+
+#: src/components/SmartDoseControl.jsx
+msgid "Captures on removal"
+msgstr "Captures on removal"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Caution: pressurized hot water"
@@ -930,6 +993,10 @@ msgstr "Coffee"
 #: src/components/Navigation.jsx
 msgid "Collapse"
 msgstr "Collapse"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Collapse {name}"
+msgstr "Collapse {name}"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Collapse column settings"
@@ -1083,6 +1150,10 @@ msgid "Control Column Style"
 msgstr "Control Column Style"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Controller (GaggiMate)"
+msgstr "Controller (GaggiMate)"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Controller Connection"
 msgstr "Controller Connection"
 
@@ -1109,6 +1180,14 @@ msgstr "Convergence Gain"
 #: src/pages/ProfileEdit/index.jsx
 msgid "Convert to Pro"
 msgstr "Convert to Pro"
+
+#: src/components/SmartDoseControl.jsx
+msgid "Could not adjust dose. Check the connection."
+msgstr "Could not adjust dose. Check the connection."
+
+#: src/components/SmartDoseControl.jsx
+msgid "Could not change dosing mode."
+msgstr "Could not change dosing mode."
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Could not delete calibration profile: {message}"
@@ -1159,6 +1238,18 @@ msgstr "Could not remove image"
 msgid "Could not restore previous profile: {message}"
 msgstr "Could not restore previous profile: {message}"
 
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Could not save weight. Check the connection and try again."
+msgstr "Could not save weight. Check the connection and try again."
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Could not save. Check the connection and try again."
+msgstr "Could not save. Check the connection and try again."
+
+#: src/components/SmartDoseControl.jsx
+msgid "Could not set dose. Check the connection."
+msgstr "Could not set dose. Check the connection."
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Couldn't connect to {errorAddress}"
 msgstr "Couldn't connect to {errorAddress}"
@@ -1170,10 +1261,6 @@ msgstr "Couldn't connect to {host}: {reason}. Make sure the machine is on and yo
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Cracking pressure of a grouphead mushroom valve (e.g. 4.0 on Delonghi machines). Subtracted from readings and added to targets only while a brew is running. Leave at 0.0 for a 3-way solenoid."
 msgstr "Cracking pressure of a grouphead mushroom valve (e.g. 4.0 on Delonghi machines). Subtracted from readings and added to targets only while a brew is running. Leave at 0.0 for a 3-way solenoid."
-
-#: src/components/Navigation.jsx
-msgid "Crafted with <0>{randomIcon}</0> in Italy by <1>Caffinnova S.r.l.</1>"
-msgstr "Crafted with <0>{randomIcon}</0> in Italy by <1>Caffinnova S.r.l.</1>"
 
 #: src/pages/ProfileEdit/index.jsx
 msgid "Create Profile"
@@ -1195,6 +1282,10 @@ msgstr "Current Flow"
 #: src/pages/ShotHistory/HistoryChart.jsx
 msgid "Current Pressure"
 msgstr "Current Pressure"
+
+#: src/components/SmartDoseControl.jsx
+msgid "Current Profile Dose"
+msgstr "Current Profile Dose"
 
 #: src/pages/ShotHistory/HistoryChart.jsx
 msgid "Current Puck Flow"
@@ -1343,6 +1434,10 @@ msgstr "Days active: <0>{daysWithShots}</0>"
 #: src/pages/Settings/PluginCard.jsx
 msgid "Days of week selection"
 msgstr "Days of week selection"
+
+#: src/components/SmartDoseControl.jsx
+msgid "Decrease dose by half a gram"
+msgstr "Decrease dose by half a gram"
 
 #: src/pages/ShotAnalyzer/shotAnalyzer/ShotAnalyzer.jsx
 msgid "Deep Dive Shot Analyzer"
@@ -1505,11 +1600,20 @@ msgstr "Device Settings"
 msgid "Difference"
 msgstr "Difference"
 
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Disable Automagic before calibrating"
+msgstr "Disable Automagic before calibrating"
+
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Disable compare mode"
 msgstr "Disable compare mode"
 
 #: src/components/MachineProfileControl.jsx
+msgid "Disabled"
+msgstr "Disabled"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgctxt "dosing accessory"
 msgid "Disabled"
 msgstr "Disabled"
 
@@ -1527,6 +1631,10 @@ msgstr "Disconnect"
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Dismiss"
 msgstr "Dismiss"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Display (GemilaiMate)"
+msgstr "Display (GemilaiMate)"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Display Settings"
@@ -1565,6 +1673,12 @@ msgstr "Done"
 msgid "Dose"
 msgstr "Dose"
 
+#. placeholder {0}: formatUnit(5, 'g')
+#. placeholder {1}: formatUnit(40, 'g')
+#: src/components/SmartDoseControl.jsx
+msgid "Dose can be adjusted from {0} to {1} while idle in brew mode."
+msgstr "Dose can be adjusted from {0} to {1} while idle in brew mode."
+
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
 msgid "Dose In"
 msgstr "Dose In"
@@ -1584,6 +1698,28 @@ msgstr "Dose Out"
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Dose Out (g)"
 msgstr "Dose Out (g)"
+
+#: src/components/SmartDoseMeasurement.jsx
+#: src/components/SmartDoseModeSelector.jsx
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Dosing Cup"
+msgstr "Dosing Cup"
+
+#: src/components/SmartDoseControl.jsx
+msgid "Dosing cup — Filling"
+msgstr "Dosing cup — Filling"
+
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Dosing cup measurement"
+msgstr "Dosing cup measurement"
+
+#: src/components/SmartDoseModeSelector.jsx
+msgid "Dosing mode"
+msgstr "Dosing mode"
+
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Dosing Scale"
+msgstr "Dosing Scale"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Download Support Data"
@@ -1720,6 +1856,14 @@ msgstr "Empty date expression."
 msgid "Empty value."
 msgstr "Empty value."
 
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Enable {name}"
+msgstr "Enable {name}"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Enable and calibrate both accessories to use Auto."
+msgstr "Enable and calibrate both accessories to use Auto."
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Enable Auto Wakeup"
 msgstr "Enable Auto Wakeup"
@@ -1747,6 +1891,10 @@ msgstr "Enable Mahlkönig E64 WS Grind-by-Sync"
 #: src/app/AppSettings.jsx
 msgid "Enable notifications"
 msgstr "Enable notifications"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Enable Smart Dosing"
+msgstr "Enable Smart Dosing"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Enable Smart Grind"
@@ -1867,6 +2015,10 @@ msgstr "Exit on: {value}"
 #: src/pages/Statistics/components/PhaseStatistics.jsx
 msgid "Exit Reasons"
 msgstr "Exit Reasons"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Expand {name}"
+msgstr "Expand {name}"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Expand column settings"
@@ -2146,6 +2298,10 @@ msgstr "Forget"
 msgid "Forgetting..."
 msgstr "Forgetting..."
 
+#: src/components/Navigation.jsx
+msgid "fork of <0>GaggiMate</0>"
+msgstr "fork of <0>GaggiMate</0>"
+
 #: src/app/MachineSetup.jsx
 msgid "Found on your network"
 msgstr "Found on your network"
@@ -2196,10 +2352,6 @@ msgstr "GaggiMate (GM)"
 msgid "GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
 msgstr "GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
 
-#: src/pages/Settings/tabs/SystemTab.jsx
-msgid "GaggiMate controller channel"
-msgstr "GaggiMate controller channel"
-
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "GaggiMate didn't accept the request. Check the connection and try again."
 msgstr "GaggiMate didn't accept the request. Check the connection and try again."
@@ -2235,10 +2387,6 @@ msgstr "gaggimate.local or 192.168.1.20"
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Gear pump add-on"
 msgstr "Gear pump add-on"
-
-#: src/pages/Settings/tabs/SystemTab.jsx
-msgid "GemilaiMate display releases"
-msgstr "GemilaiMate display releases"
 
 #: src/pages/Settings/index.jsx
 msgid "General"
@@ -2319,7 +2467,26 @@ msgstr "Grind target"
 msgid "Grinding"
 msgstr "Grinding"
 
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Gross weight"
+msgstr "Gross weight"
+
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Gross Weight"
+msgstr "Gross Weight"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "h"
+msgstr "h"
+
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Hardware"
+msgstr "Hardware"
+
+#: src/components/SmartDoseMeasurement.jsx
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgctxt "scale source"
 msgid "Hardware"
 msgstr "Hardware"
 
@@ -2330,6 +2497,10 @@ msgstr "Hardware Scale"
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Hardware scales"
 msgstr "Hardware scales"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Headless (GemilaiMate)"
+msgstr "Headless (GemilaiMate)"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Headless Version"
@@ -2544,9 +2715,21 @@ msgstr "Include legend"
 msgid "INCOMPLETE"
 msgstr "INCOMPLETE"
 
+#: src/components/SmartDoseControl.jsx
+msgid "Increase dose by half a gram"
+msgstr "Increase dose by half a gram"
+
 #: src/pages/Home/utils.js
 msgid "Infusion"
 msgstr "Infusion"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Install GaggiMate {version}"
+msgstr "Install GaggiMate {version}"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Installs the official GaggiMate {version} display firmware. Settings and profiles stay; the Russian display language and GemilaiMate updates go away. Coming back to GemilaiMate takes a USB flash."
+msgstr "Installs the official GaggiMate {version} display firmware. Settings and profiles stay; the Russian display language and GemilaiMate updates go away. Coming back to GemilaiMate takes a USB flash."
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgctxt "ramp style"
@@ -2622,9 +2805,19 @@ msgstr "Keep selected profile"
 msgid "Keep this window focused while the replay is being recorded."
 msgstr "Keep this window focused while the replay is being recorded."
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "kg"
+msgstr "kg"
+
 #: src/app/MachineSetup.jsx
 msgid "Kitchen"
 msgstr "Kitchen"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "l"
+msgstr "l"
 
 #: src/components/LanguageSelect.jsx
 msgid "Language"
@@ -2885,6 +3078,23 @@ msgstr "Manage machines"
 msgid "Manual date filter is active."
 msgstr "Manual date filter is active."
 
+#: src/components/SmartDoseControl.jsx
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Manual dosing"
+msgstr "Manual dosing"
+
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Manual Dosing"
+msgstr "Manual Dosing"
+
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Manual dosing measurement"
+msgstr "Manual dosing measurement"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Manual Dosing Scale"
+msgstr "Manual Dosing Scale"
+
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 msgid "Manually stopped"
 msgstr "Manually stopped"
@@ -2997,6 +3207,11 @@ msgstr "millimeter"
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "milliseconds"
 msgstr "milliseconds"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "min"
+msgstr "min"
 
 #: src/pages/Statistics/components/PhaseStatistics.jsx
 msgid "Min"
@@ -3144,6 +3359,10 @@ msgstr "Name for the exported configuration"
 msgid "Name..."
 msgstr "Name..."
 
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Net Weight"
+msgstr "Net Weight"
+
 #: src/services/VisualizerService.js
 msgid "Network error: Unable to connect to visualizer.coffee"
 msgstr "Network error: Unable to connect to visualizer.coffee"
@@ -3263,6 +3482,10 @@ msgstr "No pressure was measured. Check that the water tank is full, prime the p
 msgid "No Profile Loaded"
 msgstr "No Profile Loaded"
 
+#: src/pages/Settings/PatchNotes.jsx
+msgid "No release has been published yet"
+msgstr "No release has been published yet"
+
 #: src/pages/ShotAnalyzer/services/analyzer/shotAnalysis.js
 msgid "No sample data available for analysis."
 msgstr "No sample data available for analysis."
@@ -3318,6 +3541,10 @@ msgstr "None"
 msgctxt "relay function"
 msgid "None"
 msgstr "None"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Not calibrated"
+msgstr "Not calibrated"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Not connected"
@@ -3416,6 +3643,10 @@ msgstr "On steam deactivate (s)"
 msgid "On this network"
 msgstr "On this network"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate releases compatible with this display. Nightly builds of the controller may still be incompatible."
+msgstr "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate releases compatible with this display. Nightly builds of the controller may still be incompatible."
+
 #: src/pages/ShotAnalyzer/components/library/libraryImport.js
 msgid "Only profile files can be imported in the profile field."
 msgstr "Only profile files can be imported in the profile field."
@@ -3486,6 +3717,10 @@ msgstr "Open the Home app on your iOS device, select Add Accessory, and enter th
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Opens imported external shots and profiles temporarily without saving them to the browser library."
 msgstr "Opens imported external shots and profiles temporarily without saving them to the browser library."
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Operating mode"
+msgstr "Operating mode"
 
 #: src/pages/ProfileEdit/ProfileMainInformation.jsx
 msgid "Optional description for this profile"
@@ -3710,6 +3945,28 @@ msgstr "Plugins"
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
 msgid "PNG, JPEG, WebP or BMP. GIFs are not supported. The image is cropped to a square and scaled to 300×300 pixels for the display."
 msgstr "PNG, JPEG, WebP or BMP. GIFs are not supported. The image is cropped to a square and scaled to 300×300 pixels for the display."
+
+#: src/components/SmartDoseMeasurement.jsx
+#: src/components/SmartDoseModeSelector.jsx
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Portafilter"
+msgstr "Portafilter"
+
+#: src/components/SmartDoseControl.jsx
+msgid "Portafilter — Dose ready"
+msgstr "Portafilter — Dose ready"
+
+#: src/components/SmartDoseControl.jsx
+msgid "Portafilter — Measuring"
+msgstr "Portafilter — Measuring"
+
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Portafilter measurement"
+msgstr "Portafilter measurement"
+
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Portafilter tare"
+msgstr "Portafilter tare"
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
@@ -4254,6 +4511,10 @@ msgstr "Raw Data Points"
 msgid "Ready to brew"
 msgstr "Ready to brew"
 
+#: src/components/SmartDoseControl.jsx
+msgid "Ready to measure"
+msgstr "Ready to measure"
+
 #: src/pages/Home/cards/ActionCard.jsx
 msgid "Ready to steam, open wand"
 msgstr "Ready to steam, open wand"
@@ -4274,6 +4535,10 @@ msgstr "Recipe {recipe}"
 #: src/pages/ShotAnalyzer/utils/columns.js
 msgid "Recorded Stop Reason"
 msgstr "Recorded Stop Reason"
+
+#: src/components/SmartDoseControl.jsx
+msgid "Recording dose…"
+msgstr "Recording dose…"
 
 #: src/pages/ShotAnalyzer/components/shotChart/constants.js
 msgid "Recording replay..."
@@ -4450,6 +4715,10 @@ msgstr "Retry"
 msgid "Retry automatic profile search"
 msgstr "Retry automatic profile search"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Return to the official GaggiMate"
+msgstr "Return to the official GaggiMate"
+
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "REVIEW PHASE {phaseNumber}"
 msgstr "REVIEW PHASE {phaseNumber}"
@@ -4457,6 +4726,14 @@ msgstr "REVIEW PHASE {phaseNumber}"
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "Review the stop reason for this phase. The algorithm was only able to identify it after several intermediate calculations."
 msgstr "Review the stop reason for this phase. The algorithm was only able to identify it after several intermediate calculations."
+
+#: src/components/Navigation.jsx
+msgid "Reworked with <0>{randomIcon}</0> in Russia — <1>GemilaiMate</1>"
+msgstr "Reworked with <0>{randomIcon}</0> in Russia — <1>GemilaiMate</1>"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Roll back to GaggiMate…"
+msgstr "Roll back to GaggiMate…"
 
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "Rules are separated with <0>;</0>. Visual filters and DSL are combined with AND."
@@ -4537,6 +4814,10 @@ msgstr "SAVE"
 msgid "Save & Restart"
 msgstr "Save & Restart"
 
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Save a stable weight while idle in brew mode."
+msgstr "Save a stable weight while idle in brew mode."
+
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save as New Preset"
 msgstr "Save as New Preset"
@@ -4590,6 +4871,10 @@ msgstr "Save to Browser. Imported shots and profiles will now be saved to the br
 msgid "Save to machine"
 msgstr "Save to machine"
 
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Save Weight"
+msgstr "Save Weight"
+
 #: src/app/MachineSetup.jsx
 msgctxt "machine status"
 msgid "Saved"
@@ -4600,9 +4885,17 @@ msgctxt "scale state"
 msgid "Saved"
 msgstr "Saved"
 
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Saved automatically."
+msgstr "Saved automatically."
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Saved scale"
 msgstr "Saved scale"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Saved. Restart to apply."
+msgstr "Saved. Restart to apply."
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Saving calibration profile..."
@@ -4622,6 +4915,12 @@ msgstr "Saving profile..."
 msgid "Saving..."
 msgstr "Saving..."
 
+#: src/components/SmartDoseControl.jsx
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Saving…"
+msgstr "Saving…"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Scale"
 msgstr "Scale"
@@ -4641,6 +4940,10 @@ msgstr "SCALE LOST"
 #: src/utils/warnings.js
 msgid "Scale not connected"
 msgstr "Scale not connected"
+
+#: src/components/SmartDoseControl.jsx
+msgid "Scale unavailable"
+msgstr "Scale unavailable"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Scales"
@@ -4866,6 +5169,10 @@ msgstr "Settings saved. Temperature fault detected. Check the temperature sensor
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Share"
 msgstr "Share"
+
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Shared scale measurement"
+msgstr "Shared scale measurement"
 
 #: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
 msgid "Shift = Range"
@@ -5148,9 +5455,15 @@ msgstr "Slot {slotNumber}"
 msgid "SLOW SAMPLING"
 msgstr "SLOW SAMPLING"
 
+#: src/components/SmartDoseControl.jsx
+#: src/pages/Settings/SmartDoseSettings.jsx
 #: src/utils/panelDefinitions.js
 msgid "Smart Dosing"
 msgstr "Smart Dosing"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Smart Dosing settings"
+msgstr "Smart Dosing settings"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Smart Grind Plugin"
@@ -5540,9 +5853,21 @@ msgstr "T"
 msgid "Tap a profile to select it."
 msgstr "Tap a profile to select it."
 
+#: src/components/SmartDoseControl.jsx
+msgid "Tap to accept · Captures on removal"
+msgstr "Tap to accept · Captures on removal"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Tare"
 msgstr "Tare"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Tare the empty scale, then place the empty dosing cup on it."
+msgstr "Tare the empty scale, then place the empty dosing cup on it."
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Tare the empty scale, then place the portafilter with its basket and any accessories that remain attached when weighing."
+msgstr "Tare the empty scale, then place the portafilter with its basket and any accessories that remain attached when weighing."
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Tare the scale, then place a known weight and calibrate each load cell."
@@ -5646,6 +5971,14 @@ msgstr "Target Weight"
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Target weight in grams"
 msgstr "Target weight in grams"
+
+#: src/components/SmartDoseControl.jsx
+msgid "Taring dosing cup…"
+msgstr "Taring dosing cup…"
+
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Taring…"
+msgstr "Taring…"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Tasmota IP"
@@ -6064,6 +6397,10 @@ msgstr "Tuesday"
 msgid "Turn off at target"
 msgstr "Turn off at target"
 
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Turn off Automagic before placing an accessory on the scale to prevent starting a dosing cycle."
+msgstr "Turn off Automagic before placing an accessory on the scale to prevent starting a dosing cycle."
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Turn on at start, off at target"
 msgstr "Turn on at start, off at target"
@@ -6071,6 +6408,10 @@ msgstr "Turn on at start, off at target"
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "UART (Roundtrip: {lat} ms, Resends: {rtx})"
 msgstr "UART (Roundtrip: {lat} ms, Resends: {rtx})"
+
+#: src/components/SmartDoseMeasurement.jsx
+msgid "Unavailable"
+msgstr "Unavailable"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Unavailable / uncalibrated"
@@ -6277,6 +6618,10 @@ msgstr "Use a different ID for a customized built-in profile."
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Use Alba reservoir level to interlock steam refill"
 msgstr "Use Alba reservoir level to interlock steam refill"
+
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Use idle brew mode with Automagic off. Wait for a stable, positive weight on the selected scale."
+msgstr "Use idle brew mode with Automagic off. Wait for a stable, positive weight on the selected scale."
 
 #: src/pages/Statistics/components/toolbar/helpers.js
 msgid "Use shot timestamp only"
@@ -6589,6 +6934,10 @@ msgstr "Weight (g)"
 msgid "Weight (total)"
 msgstr "Weight (total)"
 
+#: src/components/SmartDoseControl.jsx
+msgid "Weight changed. Wait for a stable dose and try again."
+msgstr "Weight changed. Wait for a stable dose and try again."
+
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/ShotHistory/HistoryChart.jsx
 msgid "Weight Flow"
@@ -6606,6 +6955,11 @@ msgstr "Weight in phase"
 #: src/pages/ProfileEdit/ExtendedPhaseTarget.jsx
 msgid "Weight reached"
 msgstr "Weight reached"
+
+#. placeholder {0}: formatUnit(value.toFixed(1), 'g')
+#: src/pages/Settings/SmartDoseSettings.jsx
+msgid "Weight saved: {0}"
+msgstr "Weight saved: {0}"
 
 #: src/pages/ShotAnalyzer/utils/formatting.js
 msgid "Weight Stop"

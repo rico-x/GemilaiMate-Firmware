@@ -8,6 +8,7 @@ import PropTypes from 'prop-types';
 import { Trans } from '@lingui/react/macro';
 import { SkeletonBlock } from '../../../components/SkeletonBlock.jsx';
 import { useProfileList } from '../../../services/hooks.js';
+import { formatUnit } from '../../../utils/units.js';
 
 function ProfileMiniCard({ profile, isSelected, onSelect }) {
   const phases = Array.isArray(profile?.phases) ? profile.phases : [];
@@ -38,7 +39,7 @@ function ProfileMiniCard({ profile, isSelected, onSelect }) {
         {weight !== null && (
           <span className='badge badge-ghost badge-xs gap-1'>
             <FontAwesomeIcon icon={faScaleBalanced} />
-            {weight}g
+            {formatUnit(weight, 'g')}
           </span>
         )}
         <span className='badge badge-ghost badge-xs gap-1'>
