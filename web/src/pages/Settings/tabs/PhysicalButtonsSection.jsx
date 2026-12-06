@@ -9,7 +9,7 @@ function ButtonBehaviorSelect({ id, label, value, onChange, profiles }) {
       <select
         id={id}
         name={id}
-        className='select select-bordered w-full'
+        className='select select-bordered w-full min-w-0'
         value={value}
         onChange={onChange}
       >
@@ -35,7 +35,7 @@ function ProfileOption({ profile }) {
 export function PhysicalButtonsSection({ formData, onChange, profiles = [] }) {
   const { t } = useLingui();
   return (
-    <Section title={t`Physical Buttons`}>
+    <Section title={t`Physical Buttons`} className='@container'>
       <p className='text-base-content/85 mb-4 text-sm opacity-70'>
         <Trans>
           Define behavior for physical buttons when pressed. Make sure they are wired to the buttons
@@ -57,7 +57,7 @@ export function PhysicalButtonsSection({ formData, onChange, profiles = [] }) {
           button set to Brew or a profile starts a flush instead when held.
         </Trans>
       </p>
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+      <div className='settings-fields grid grid-cols-1 gap-4 @min-[28rem]:grid-cols-2 @min-[48rem]:grid-cols-3'>
         <ButtonBehaviorSelect
           id='button0'
           label={t`Brew Button Behavior`}

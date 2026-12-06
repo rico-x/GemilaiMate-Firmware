@@ -1,3 +1,4 @@
+import { formatUnit } from '../../../../../utils/units.js';
 /** Builds phase, stop, and overview metadata shared by chart rendering and tooltips. */
 
 import { faClock } from '@fortawesome/free-solid-svg-icons/faClock';
@@ -76,7 +77,7 @@ function formatStopValue(value, unit) {
   const numeric = Number(value);
   if (!Number.isFinite(numeric)) return '-';
   const formattedValue = numeric.toFixed(1);
-  return unit ? `${formattedValue} ${unit}` : formattedValue;
+  return unit ? formatUnit(formattedValue, unit) : formattedValue;
 }
 
 function getPhaseStopValue(phase) {

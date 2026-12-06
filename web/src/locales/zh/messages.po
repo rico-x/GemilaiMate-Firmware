@@ -1,11 +1,12 @@
+#
 msgid ""
 msgstr ""
 "POT-Creation-Date: 2026-10-13 16:54+0200\n"
+"Language: zh\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
-"Language: zh\n"
 
 #: src/components/MachineProfileControl.jsx
 msgid "-- Incompatible --"
@@ -58,6 +59,11 @@ msgstr "{0, plural, other {# 条曲线}}"
 #: src/pages/Statistics/components/toolbar/helpers.js
 msgid "{0, plural, one {# shot} other {# shots}}"
 msgstr "{0, plural, other {# 次萃取}}"
+
+#. placeholder {0}: Number(shotInterval)
+#: src/pages/Settings/tabs/CleaningSection.jsx
+msgid "{0, plural, one {shot} other {shots}}"
+msgstr "{0, plural, other {次}}"
 
 #. placeholder {0}: formatStopReason(target.type)
 #: src/pages/ShotAnalyzer/services/analyzer/skippedPhases.js
@@ -129,8 +135,8 @@ msgid "{totalFilteredItems, plural, one {This will permanently delete the # shot
 msgstr "{totalFilteredItems, plural, other {将永久删除符合当前搜索和筛选条件的 # 条萃取记录(包括所有页面)。此操作无法撤销。}}"
 
 #: src/pages/ShotHistory/index.jsx
-msgid "{totalFilteredItems} of {historyCount} shots"
-msgstr "{totalFilteredItems} / {historyCount} 次萃取"
+msgid "{totalFilteredItems} of {historyCount, plural, one {# shot} other {# shots}}"
+msgstr "{totalFilteredItems} / {historyCount, plural, other {# 次萃取}}"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "* Restart required for Wi-Fi, Timezone, or Plugin changes."
@@ -585,6 +591,16 @@ msgstr "平衡/口味"
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Balanced"
 msgstr "平衡"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "bar"
+msgstr "bar"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "bar·s/mL"
+msgstr "bar·s/mL"
 
 #: src/pages/ShotAnalyzer/utils/constants.js
 msgid "Basic Metrics"
@@ -2163,6 +2179,16 @@ msgstr "完整"
 msgid "Further Resources"
 msgstr "更多资源"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "g"
+msgstr "g"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "g/s"
+msgstr "g/s"
+
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "GaggiMate (GM)"
 msgstr "GaggiMate (GM)"
@@ -2576,6 +2602,11 @@ msgstr "{field} 的值无效：{valueError}"
 msgid "iOS only lets GaggiMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
 msgstr "iOS 仅允许 GaggiMate 在应用打开时与咖啡机保持连接。切换到其他应用或锁屏几秒后，通知将停止。"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "KB"
+msgstr "KB"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Keep selected profile"
 msgstr "保持所选曲线"
@@ -2919,6 +2950,11 @@ msgstr "最大压力（0 = 忽略）"
 msgid "Maximum Pump Power (0 - 1)"
 msgstr "最大泵功率 (0 - 1)"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "MB"
+msgstr "MB"
+
 #: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
 msgid "MediaRecorder is not supported in this browser."
 msgstr "此浏览器不支持 MediaRecorder。"
@@ -2968,6 +3004,16 @@ msgstr "最小亮度"
 msgctxt "column type"
 msgid "Min/Max"
 msgstr "最小/最大"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "ml"
+msgstr "ml"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "ml/s"
+msgstr "ml/s"
 
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "smart grind mode"
@@ -3036,6 +3082,11 @@ msgstr "MQTT 端口"
 #: src/pages/Settings/PluginCard.jsx
 msgid "MQTT User"
 msgstr "MQTT 用户名"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "ms"
+msgstr "ms"
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Multi-Compare"
@@ -4416,6 +4467,11 @@ msgstr "运行设置向导"
 msgid "Running shot..."
 msgstr "正在萃取..."
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "s"
+msgstr "s"
+
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "Saturday, one letter"
 msgid "S"
@@ -4425,6 +4481,11 @@ msgstr "六"
 msgctxt "Sunday, one letter"
 msgid "S"
 msgstr "日"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "s·√bar/mL"
+msgstr "s·√bar/mL"
 
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 msgid "Safety timeout"
@@ -4450,6 +4511,7 @@ msgstr "星期六"
 #: src/app/MachineSetup.jsx
 #: src/pages/ProfileEdit/ExtendedProfileForm.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
+#: src/pages/Settings/StickyFormFooter.jsx
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Save"
 msgstr "保存"
@@ -4498,7 +4560,6 @@ msgid "Save profile"
 msgstr "保存曲线"
 
 #: src/pages/Settings/index.jsx
-#: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save Settings"
 msgstr "保存设置"
 
@@ -4929,10 +4990,6 @@ msgstr "萃取已成功上传到 visualizer.coffee！"
 msgid "Shot:"
 msgstr "萃取："
 
-#: src/pages/Settings/tabs/CleaningSection.jsx
-msgid "shots"
-msgstr "萃取"
-
 #: src/pages/ShotAnalyzer/components/library/LibraryDropdown.jsx
 #: src/pages/Statistics/components/ProfileGroupTable.jsx
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
@@ -5009,6 +5066,7 @@ msgstr "将控制列面板显示为独立卡片，或合并为一张统一卡片
 #: src/pages/Settings/PatchNotes.jsx
 msgid "showing the newest {0}"
 msgstr "显示最新的 {0} 个"
+
 #: src/pages/Statistics/components/StatisticsShotCompareSection.jsx
 msgid "Showing up to 100 latest shots. Refine with filters."
 msgstr "最多显示最近 100 条萃取记录。可使用筛选条件缩小范围。"

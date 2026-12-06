@@ -1,3 +1,4 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
@@ -62,6 +63,11 @@ msgstr "{0, plural, one {# profilo} other {# profili}}"
 #: src/pages/Statistics/components/toolbar/helpers.js
 msgid "{0, plural, one {# shot} other {# shots}}"
 msgstr "{0, plural, one {# estrazione} other {# estrazioni}}"
+
+#. placeholder {0}: Number(shotInterval)
+#: src/pages/Settings/tabs/CleaningSection.jsx
+msgid "{0, plural, one {shot} other {shots}}"
+msgstr "{0, plural, one {erogazione} other {erogazioni}}"
 
 #. placeholder {0}: formatStopReason(target.type)
 #: src/pages/ShotAnalyzer/services/analyzer/skippedPhases.js
@@ -133,8 +139,8 @@ msgid "{totalFilteredItems, plural, one {This will permanently delete the # shot
 msgstr "{totalFilteredItems, plural, one {L’estrazione che corrisponde alla ricerca e ai filtri attuali verrà eliminata definitivamente. L’operazione non può essere annullata.} other {Le # estrazioni che corrispondono alla ricerca e ai filtri attuali verranno eliminate definitivamente (in tutte le pagine). L’operazione non può essere annullata.}}"
 
 #: src/pages/ShotHistory/index.jsx
-msgid "{totalFilteredItems} of {historyCount} shots"
-msgstr "{totalFilteredItems} di {historyCount} estrazione"
+msgid "{totalFilteredItems} of {historyCount, plural, one {# shot} other {# shots}}"
+msgstr "{totalFilteredItems} di {historyCount, plural, one {# erogazione} other {# erogazioni}}"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "* Restart required for Wi-Fi, Timezone, or Plugin changes."
@@ -589,6 +595,16 @@ msgstr "Equilibrio/Gusto"
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Balanced"
 msgstr "Equilibrato"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "bar"
+msgstr "bar"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "bar·s/mL"
+msgstr "bar·s/mL"
 
 #: src/pages/ShotAnalyzer/utils/constants.js
 msgid "Basic Metrics"
@@ -2167,6 +2183,16 @@ msgstr "Completa"
 msgid "Further Resources"
 msgstr "Altre risorse"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "g"
+msgstr "g"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "g/s"
+msgstr "g/s"
+
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "GaggiMate (GM)"
 msgstr "GaggiMate (GM)"
@@ -2580,6 +2606,11 @@ msgstr "Valore non valido per {field}: {valueError}"
 msgid "iOS only lets GaggiMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
 msgstr "iOS consente a GaggiMate di restare connesso alle tue macchine solo mentre l'app è aperta. Le notifiche si interrompono pochi secondi dopo che passi a un'altra app o blocchi il telefono."
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "KB"
+msgstr "KB"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Keep selected profile"
 msgstr "Mantieni il profilo selezionato"
@@ -2923,6 +2954,11 @@ msgstr "Pressione massima (0 = ignora)"
 msgid "Maximum Pump Power (0 - 1)"
 msgstr "Potenza massima pompa (0 - 1)"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "MB"
+msgstr "MB"
+
 #: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
 msgid "MediaRecorder is not supported in this browser."
 msgstr "MediaRecorder non è supportato in questo browser."
@@ -2972,6 +3008,16 @@ msgstr "Luminosità minima"
 msgctxt "column type"
 msgid "Min/Max"
 msgstr "Min/Max"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "ml"
+msgstr "ml"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "ml/s"
+msgstr "ml/s"
 
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "smart grind mode"
@@ -3040,6 +3086,11 @@ msgstr "Porta MQTT"
 #: src/pages/Settings/PluginCard.jsx
 msgid "MQTT User"
 msgstr "Utente MQTT"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "ms"
+msgstr "ms"
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Multi-Compare"
@@ -4420,6 +4471,11 @@ msgstr "Avvia configurazione guidata"
 msgid "Running shot..."
 msgstr "Shot in corso..."
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "s"
+msgstr "s"
+
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "Saturday, one letter"
 msgid "S"
@@ -4429,6 +4485,11 @@ msgstr "S"
 msgctxt "Sunday, one letter"
 msgid "S"
 msgstr "D"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "s·√bar/mL"
+msgstr "s·√bar/mL"
 
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 msgid "Safety timeout"
@@ -4454,6 +4515,7 @@ msgstr "Sabato"
 #: src/app/MachineSetup.jsx
 #: src/pages/ProfileEdit/ExtendedProfileForm.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
+#: src/pages/Settings/StickyFormFooter.jsx
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Save"
 msgstr "Salva"
@@ -4502,7 +4564,6 @@ msgid "Save profile"
 msgstr "Salva profilo"
 
 #: src/pages/Settings/index.jsx
-#: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save Settings"
 msgstr "Salva impostazioni"
 
@@ -4933,10 +4994,6 @@ msgstr "Shot caricato su visualizer.coffee!"
 msgid "Shot:"
 msgstr "Shot:"
 
-#: src/pages/Settings/tabs/CleaningSection.jsx
-msgid "shots"
-msgstr "shot"
-
 #: src/pages/ShotAnalyzer/components/library/LibraryDropdown.jsx
 #: src/pages/Statistics/components/ProfileGroupTable.jsx
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
@@ -5013,6 +5070,7 @@ msgstr "Mostra i pannelli della colonna di controllo come schede separate o ragg
 #: src/pages/Settings/PatchNotes.jsx
 msgid "showing the newest {0}"
 msgstr "mostrati i {0} più recenti"
+
 #: src/pages/Statistics/components/StatisticsShotCompareSection.jsx
 msgid "Showing up to 100 latest shots. Refine with filters."
 msgstr "Vengono mostrate fino a 100 estrazioni più recenti. Affina con i filtri."

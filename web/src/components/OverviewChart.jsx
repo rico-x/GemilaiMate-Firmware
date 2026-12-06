@@ -2,6 +2,7 @@ import { machine } from '../services/ApiService.js';
 import { Chart } from 'chart.js';
 import { ChartComponent } from './Chart.jsx';
 import { t } from '@lingui/core/macro';
+import { formatUnit, unitLabel } from '../utils/units.js';
 
 // Global state to track phase transitions during brewing
 let phaseTransitions = [];
@@ -327,7 +328,7 @@ function getChartData(data) {
               size: window.innerWidth < 640 ? 10 : 12,
             },
             callback: value => {
-              return `${Math.round(value)} °C`; // Round displayed values to integers
+              return formatUnit(Math.round(value), '°C'); // Round displayed values to integers
             },
           },
         },
@@ -342,7 +343,7 @@ function getChartData(data) {
               size: window.innerWidth < 640 ? 10 : 12,
             },
             callback: value => {
-              return `${Math.round(value * 10) / 10} bar / g/s`; // Round to 1 decimal place
+              return `${formatUnit(Math.round(value * 10) / 10, 'bar')} / ${unitLabel('ml/s')}`; // Round to 1 decimal place
             },
           },
         },
@@ -360,7 +361,7 @@ function getChartData(data) {
                 size: window.innerWidth < 640 ? 10 : 12,
               },
               callback: value => {
-                return `${value}g`;
+                return formatUnit(value, 'g');
               },
             },
           },

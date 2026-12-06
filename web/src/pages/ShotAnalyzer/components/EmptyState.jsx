@@ -42,7 +42,7 @@ export function EmptyState({ loading }) {
     <div className='flex min-h-[60vh] items-start justify-center pb-8'>
       <div className='w-full space-y-6 text-center'>
         {/* Info Box */}
-        <div className='app-card-surface w-full space-y-6 rounded-xl p-8 text-left'>
+        <div className='app-card-surface w-full space-y-6 rounded-xl p-4 text-left sm:p-8'>
           <div className='border-base-content/10 space-y-2 border-b pb-4 text-center'>
             <h2 className='text-base-content text-2xl font-bold'>
               <Trans>No Shot Loaded</Trans>

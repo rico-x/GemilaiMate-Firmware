@@ -172,7 +172,7 @@ export function StatisticsToolbar({
       'h-9 min-h-0 rounded-lg bg-transparent px-2 text-xs font-semibold text-base-content hover:text-base-content disabled:cursor-not-allowed disabled:opacity-40',
   });
   const dateTriggerClasses = getAnalyzerSurfaceTriggerClasses({
-    className: `flex h-9 min-h-0 w-[11.25rem] list-none items-center gap-1.5 rounded-lg bg-transparent px-2 text-left text-xs sm:w-[12.5rem] md:w-[15rem] [&::-webkit-details-marker]:hidden ${
+    className: `flex min-h-9 w-full list-none items-center gap-1.5 rounded-lg bg-transparent px-2 py-1 text-left text-xs sm:w-max sm:min-w-48 [&::-webkit-details-marker]:hidden ${
       hasDateFilter ? 'text-base-content' : 'text-base-content/70 hover:text-base-content'
     } ${busyDropdownClass}`,
   });

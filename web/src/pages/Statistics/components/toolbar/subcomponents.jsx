@@ -345,7 +345,7 @@ export function DateRangeDropdown({
 
   return (
     <details
-      className={`dropdown ${toolbarControlClass} ${busyDropdownClass}`.trim()}
+      className={`dropdown w-full sm:w-auto ${toolbarControlClass} ${busyDropdownClass}`.trim()}
       data-close-on-outside
     >
       <summary
@@ -363,22 +363,20 @@ export function DateRangeDropdown({
             <span className='text-base-content/35 shrink-0'>·</span>
           </>
         )}
-        <span className='min-w-0 flex-1 truncate'>
-          {dateRangeDisplay.fromText || t`No dates`}
+        <span className='flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 tabular-nums'>
+          <span className='whitespace-nowrap'>{dateRangeDisplay.fromText || t`No dates`}</span>
           {dateRangeDisplay.toText && (
-            <>
-              <span className='text-base-content/35 mx-1.5 inline-block align-middle'>
-                <FontAwesomeIcon icon={faArrowRightLong} className='text-[9px]' />
-              </span>
+            <span className='inline-flex items-center gap-1.5 whitespace-nowrap'>
+              <FontAwesomeIcon icon={faArrowRightLong} className='text-base-content/35 text-[9px]' />
               {dateRangeDisplay.toText}
-            </>
+            </span>
           )}
         </span>
         <FontAwesomeIcon icon={faChevronDown} className='-ml-0.5 shrink-0 text-[9px] opacity-50' />
       </summary>
 
       <div
-        className={`${STATISTICS_DROPDOWN_PANEL_CLASSES} w-[min(92vw,26rem)] p-3`}
+        className={`${STATISTICS_DROPDOWN_PANEL_CLASSES} w-full p-3 sm:w-[min(92vw,26rem)]`}
         style={STATISTICS_DROPDOWN_PANEL_SURFACE_STYLE}
       >
         <div className='grid gap-2'>
@@ -413,7 +411,7 @@ export function DateRangeDropdown({
           </label>
         </div>
 
-        <div className='mt-3 flex items-center justify-between gap-2'>
+        <div className='mt-3 flex flex-wrap items-center justify-between gap-2'>
           <div className='text-base-content/55 text-[10px]'>{dateModeText}</div>
           <button
             type='button'
@@ -422,7 +420,7 @@ export function DateRangeDropdown({
               onDateToChange('');
             }}
             disabled={isBusy || (!dateFromLocal && !dateToLocal)}
-            className={compactNeutralButtonClasses}
+            className={`${compactNeutralButtonClasses} shrink-0 whitespace-nowrap`}
             title={t`Clear date filter`}
           >
             <Trans>Clear Date Filter</Trans>

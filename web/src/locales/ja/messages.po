@@ -1,11 +1,12 @@
+#
 msgid ""
 msgstr ""
 "POT-Creation-Date: 2026-10-13 16:54+0200\n"
+"Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
-"Language: ja\n"
 
 #: src/components/MachineProfileControl.jsx
 msgid "-- Incompatible --"
@@ -58,6 +59,11 @@ msgstr "{0, plural, other {# プロファイル}}"
 #: src/pages/Statistics/components/toolbar/helpers.js
 msgid "{0, plural, one {# shot} other {# shots}}"
 msgstr "{0, plural, other {# ショット}}"
+
+#. placeholder {0}: Number(shotInterval)
+#: src/pages/Settings/tabs/CleaningSection.jsx
+msgid "{0, plural, one {shot} other {shots}}"
+msgstr "{0, plural, other {回}}"
 
 #. placeholder {0}: formatStopReason(target.type)
 #: src/pages/ShotAnalyzer/services/analyzer/skippedPhases.js
@@ -129,8 +135,8 @@ msgid "{totalFilteredItems, plural, one {This will permanently delete the # shot
 msgstr "{totalFilteredItems, plural, other {現在の検索とフィルターに一致するショット # 件を完全に削除します(すべてのページが対象)。この操作は元に戻せません。}}"
 
 #: src/pages/ShotHistory/index.jsx
-msgid "{totalFilteredItems} of {historyCount} shots"
-msgstr "{historyCount} 件中 {totalFilteredItems} 件のショット"
+msgid "{totalFilteredItems} of {historyCount, plural, one {# shot} other {# shots}}"
+msgstr "全 {historyCount, plural, other {# 件}}中 {totalFilteredItems} 件"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "* Restart required for Wi-Fi, Timezone, or Plugin changes."
@@ -585,6 +591,16 @@ msgstr "バランス/味"
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Balanced"
 msgstr "バランス良好"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "bar"
+msgstr "bar"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "bar·s/mL"
+msgstr "bar·s/mL"
 
 #: src/pages/ShotAnalyzer/utils/constants.js
 msgid "Basic Metrics"
@@ -2163,6 +2179,16 @@ msgstr "フル"
 msgid "Further Resources"
 msgstr "その他のリソース"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "g"
+msgstr "g"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "g/s"
+msgstr "g/s"
+
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "GaggiMate (GM)"
 msgstr "GaggiMate (GM)"
@@ -2576,6 +2602,11 @@ msgstr "{field} の値が無効です: {valueError}"
 msgid "iOS only lets GaggiMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
 msgstr "iOS では、アプリを開いている間しか GaggiMate がマシンとの接続を維持できません。別のアプリに切り替えたりスマートフォンをロックしたりすると、数秒後に通知が停止します。"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "KB"
+msgstr "KB"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Keep selected profile"
 msgstr "選択中のプロファイルを維持"
@@ -2919,6 +2950,11 @@ msgstr "最大圧力（0 = 無視）"
 msgid "Maximum Pump Power (0 - 1)"
 msgstr "最大ポンプ出力（0 - 1）"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "MB"
+msgstr "MB"
+
 #: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
 msgid "MediaRecorder is not supported in this browser."
 msgstr "このブラウザーは MediaRecorder に対応していません。"
@@ -2968,6 +3004,16 @@ msgstr "最小輝度"
 msgctxt "column type"
 msgid "Min/Max"
 msgstr "最小/最大"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "ml"
+msgstr "ml"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "ml/s"
+msgstr "ml/s"
 
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "smart grind mode"
@@ -3036,6 +3082,11 @@ msgstr "MQTT ポート"
 #: src/pages/Settings/PluginCard.jsx
 msgid "MQTT User"
 msgstr "MQTT ユーザー"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "ms"
+msgstr "ms"
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Multi-Compare"
@@ -4416,6 +4467,11 @@ msgstr "セットアップウィザードを実行"
 msgid "Running shot..."
 msgstr "ショット実行中..."
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "s"
+msgstr "s"
+
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "Saturday, one letter"
 msgid "S"
@@ -4425,6 +4481,11 @@ msgstr "土"
 msgctxt "Sunday, one letter"
 msgid "S"
 msgstr "日"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "s·√bar/mL"
+msgstr "s·√bar/mL"
 
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 msgid "Safety timeout"
@@ -4450,6 +4511,7 @@ msgstr "土曜日"
 #: src/app/MachineSetup.jsx
 #: src/pages/ProfileEdit/ExtendedProfileForm.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
+#: src/pages/Settings/StickyFormFooter.jsx
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Save"
 msgstr "保存"
@@ -4498,7 +4560,6 @@ msgid "Save profile"
 msgstr "プロファイルを保存"
 
 #: src/pages/Settings/index.jsx
-#: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save Settings"
 msgstr "設定を保存"
 
@@ -4928,10 +4989,6 @@ msgstr "visualizer.coffee へのショットのアップロードに成功しま
 #: src/components/VisualizerUploadModal.jsx
 msgid "Shot:"
 msgstr "ショット:"
-
-#: src/pages/Settings/tabs/CleaningSection.jsx
-msgid "shots"
-msgstr "ショット"
 
 #: src/pages/ShotAnalyzer/components/library/LibraryDropdown.jsx
 #: src/pages/Statistics/components/ProfileGroupTable.jsx

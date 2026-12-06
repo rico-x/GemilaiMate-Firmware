@@ -2,7 +2,7 @@ import { useContext } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import PropTypes from 'prop-types';
 import { Trans, useLingui, Plural } from '@lingui/react/macro';
-import { msg } from '@lingui/core/macro';
+import { msg, plural } from '@lingui/core/macro';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck';
 import { faPlay } from '@fortawesome/free-solid-svg-icons/faPlay';
@@ -10,8 +10,8 @@ import { ApiServiceContext } from '../../../services/ApiService.js';
 import Section from '../../../components/Card.jsx';
 import { InputGroupField } from '../../../components/SettingsFormField.jsx';
 
-const formatTimestamp = (timestamp, never) =>
-  timestamp ? new Date(timestamp * 1000).toLocaleString() : never;
+const formatTimestamp = (timestamp, locale, never) =>
+  timestamp ? new Date(timestamp * 1000).toLocaleString(locale) : never;
 
 const TASKS = [
   {
@@ -39,7 +39,9 @@ const TASKS = [
 function CleaningTask({ task, formData, onChange, onStart, onComplete }) {
   const { t, i18n } = useLingui();
   const shotsSince = formData[task.shotsSinceField] ?? 0;
-  const lastTime = formatTimestamp(formData[task.lastTimeField], t`Never`);
+  const lastTime = formatTimestamp(formData[task.lastTimeField], i18n.locale, t`Never`);
+  const shotInterval = formData[task.shotsField] ?? 0;
+  const shotUnit = plural(Number(shotInterval), { one: 'shot', other: 'shots' });
   return (
     <div className='border-base-300 rounded-lg border p-3'>
       <div className='mb-3 text-sm font-semibold'>{i18n._(task.title)}</div>
@@ -60,14 +62,14 @@ function CleaningTask({ task, formData, onChange, onStart, onComplete }) {
             onChange={onChange(task.timeField)}
           />
         </InputGroupField>
-        <InputGroupField label={t`Or every`} htmlFor={task.shotsField} unit={t`shots`} noMargin>
+        <InputGroupField label={t`Or every`} htmlFor={task.shotsField} unit={shotUnit} noMargin>
           <input
             id={task.shotsField}
             name={task.shotsField}
             type='number'
             min='0'
             className='grow'
-            value={formData[task.shotsField] ?? 0}
+            value={shotInterval}
             onChange={onChange(task.shotsField)}
           />
         </InputGroupField>

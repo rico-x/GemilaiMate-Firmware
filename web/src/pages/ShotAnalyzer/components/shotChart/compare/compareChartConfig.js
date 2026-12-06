@@ -1,3 +1,4 @@
+import { unitLabel } from '../../../../../utils/units.js';
 import { areTooltipStatesEqual, buildExternalTooltipState } from '../ShotChartExternalTooltip';
 import { t } from '@lingui/core/macro';
 import { UNIT_BY_LABEL } from '../constants';
@@ -36,28 +37,28 @@ export function getMainAxisUnitLabels({
   const labels = [
     {
       scaleId: 'yMain',
-      label: `${UNIT_BY_LABEL.Pressure} / ${UNIT_BY_LABEL['Pump Flow']}`,
+      label: `${unitLabel(UNIT_BY_LABEL.Pressure)} / ${unitLabel(UNIT_BY_LABEL['Pump Flow'])}`,
     },
   ];
   const rightAxisUnitLabels = [];
   if (showWeightAxis) {
     rightAxisUnitLabels.push({
       scaleId: 'yWeight',
-      label: 'g',
+      label: unitLabel('g'),
       side: 'right',
     });
   }
   if (showPuckResistanceAxis) {
     rightAxisUnitLabels.push({
       scaleId: 'yPuckResistance',
-      label: UNIT_BY_LABEL['Puck Resistance'],
+      label: unitLabel(UNIT_BY_LABEL['Puck Resistance']),
       side: 'right',
     });
   }
   if (showLiquidResistanceAxis) {
     rightAxisUnitLabels.push({
       scaleId: 'yLiquidResistance',
-      label: UNIT_BY_LABEL['Liquid Resistance'],
+      label: unitLabel(UNIT_BY_LABEL['Liquid Resistance']),
       side: 'right',
     });
   }
@@ -70,7 +71,7 @@ export function getMainAxisUnitLabels({
 export function getMainAxisUnitPadding({ mainAxisUnitLabels, reserveMarkerSpace }) {
   const padding = getAxisUnitReservedPadding({
     yLabels: mainAxisUnitLabels,
-    xLabel: 's',
+    xLabel: unitLabel('s'),
   });
 
   const rightAxisUnitCount = mainAxisUnitLabels.filter(label => label.side === 'right').length;
@@ -185,7 +186,7 @@ export function getCompareMainChartConfig({
         axisUnitLabels: {
           yLabels: mainAxisUnitLabels,
           chartLabels: [],
-          xLabel: 's',
+          xLabel: unitLabel('s'),
         },
         phaseLabelOverlay: {
           labels: compareModels.flatMap(({ model }) => model.phaseLabelOverlays || []),
@@ -329,7 +330,7 @@ function getCompareDetailChartConfig({
         },
         axisUnitLabels: {
           yLabels: axisUnitLabel ? [{ scaleId: 'y', label: axisUnitLabel }] : [],
-          xLabel: 's',
+          xLabel: unitLabel('s'),
         },
         phaseLabelOverlay: {
           labels: compareModels.flatMap(({ model }) => model.phaseLabelOverlays || []),
@@ -403,7 +404,7 @@ export function buildCompareDetailCharts({
     const axisUnitLabel = getDetailChartUnitLabel(chart);
     const detailAxisUnitPadding = getAxisUnitReservedPadding({
       yLabels: axisUnitLabel ? [{ scaleId: 'y', label: axisUnitLabel }] : [],
-      xLabel: 's',
+      xLabel: unitLabel('s'),
     });
 
     return {

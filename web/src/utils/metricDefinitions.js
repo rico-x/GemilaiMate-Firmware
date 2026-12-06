@@ -1,5 +1,6 @@
 import { msg, t } from '@lingui/core/macro';
 import { withTranslatedLabel } from './translatedLabel.js';
+import { formatUnit } from './units.js';
 
 /**
  * Each entry describes one dashboard metric cell.
@@ -14,7 +15,7 @@ import { withTranslatedLabel } from './translatedLabel.js';
  *                the same shape for fields used by available guards.
  *   getValue   — (ds) => string — primary displayed value
  *   getTarget  — (ds) => string|null — secondary target value (shown as "/target unit"). Omit if none.
- *   unit       — string appended to the target value (e.g. ' bar', '°C')
+ *   unit       — display unit for the target value (e.g. 'bar', '°C')
  *   adjustable — (ds) => bool — whether +/- buttons are rendered
  *   disabled   — (ds) => bool — whether the rendered +/- buttons are disabled. Omit if never
  *                disabled. Defaults to false.
@@ -29,7 +30,7 @@ export const METRIC_DEFINITIONS = [
     available: () => true,
     getValue: ds => (ds.currentPressure ?? 0).toFixed(1),
     getTarget: ds => (ds.targetPressure ?? 0).toFixed(1),
-    unit: ' bar',
+    unit: 'bar',
     adjustable: () => false,
   },
   {
@@ -37,9 +38,9 @@ export const METRIC_DEFINITIONS = [
     labelMsg: msg`Flow`,
     required: false,
     available: () => true,
-    getValue: ds => `${(ds.currentFlow ?? 0).toFixed(1)} ml/s`,
+    getValue: ds => formatUnit((ds.currentFlow ?? 0).toFixed(1), 'ml/s'),
     getTarget: ds => (ds.targetFlow > 0 ? (ds.targetFlow ?? 0).toFixed(1) : null),
-    unit: ' ml/s',
+    unit: 'ml/s',
     adjustable: () => false,
   },
   {
@@ -113,7 +114,7 @@ export const METRIC_DEFINITIONS = [
     available: () => true,
     getValue: ds => {
       const r = ds.currentPuckResistance ?? 0;
-      return r > 0 && r < 100 ? `${r.toFixed(2)} s·√bar/mL` : '—';
+      return r > 0 && r < 100 ? formatUnit(r.toFixed(2), 's·√bar/mL') : '—';
     },
     getTarget: () => null,
     adjustable: () => false,
@@ -123,7 +124,7 @@ export const METRIC_DEFINITIONS = [
     labelMsg: msg`Puck Flow`,
     required: false,
     available: () => true,
-    getValue: ds => `${(ds.currentPuckFlow ?? 0).toFixed(1)} ml/s`,
+    getValue: ds => formatUnit((ds.currentPuckFlow ?? 0).toFixed(1), 'ml/s'),
     getTarget: () => null,
     adjustable: () => false,
   },
@@ -134,7 +135,7 @@ export const METRIC_DEFINITIONS = [
     available: () => true,
     getValue: ds => {
       const v = ds.currentCoffeeVolume ?? 0;
-      return v > 0 ? `${v.toFixed(1)} ml` : '—';
+      return v > 0 ? formatUnit(v.toFixed(1), 'ml') : '—';
     },
     getTarget: () => null,
     adjustable: () => false,
@@ -172,7 +173,7 @@ export const METRIC_DEFINITIONS = [
     labelMsg: msg`Weight`,
     required: false,
     available: () => true, // always configurable; getValue shows '—' when scale not connected
-    getValue: ds => (ds.volumetricAvailable ? `${(ds.currentWeight ?? 0).toFixed(1)}g` : '—'),
+    getValue: ds => (ds.volumetricAvailable ? formatUnit((ds.currentWeight ?? 0).toFixed(1), 'g') : '—'),
     getTarget: ds => (ds.brewTarget && ds.targetWeight != null ? ds.targetWeight.toFixed(0) : null),
     unit: 'g',
     adjustable: ds => ds.volumetricAvailable,

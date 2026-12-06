@@ -1,3 +1,4 @@
+import { unitLabel } from '../../../../../utils/units.js';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Trans } from '@lingui/react/macro';
 import {
@@ -378,22 +379,17 @@ function CompareCompactStopGrid({ stopSummaries }) {
 }
 
 function splitCompareMetricValue(row) {
-  const unit = UNIT_BY_LABEL[row?.label] || '';
+  const unit = unitLabel(UNIT_BY_LABEL[row?.label] || '');
   const valueText = row?.valueText || '-';
 
   if (!unit || valueText === '-') {
     return { unit: '', value: valueText };
   }
 
-  const unitSuffix = ` ${unit}`;
-  if (valueText.endsWith(unitSuffix)) {
-    return {
-      unit,
-      value: valueText.slice(0, -unitSuffix.length),
-    };
-  }
-
-  return { unit, value: valueText };
+  return {
+    unit,
+    value: valueText.endsWith(unit) ? valueText.slice(0, -unit.length).trimEnd() : valueText,
+  };
 }
 
 function getCompareLargeMetricSlots({ metricContext = null, rows = [], variant }) {

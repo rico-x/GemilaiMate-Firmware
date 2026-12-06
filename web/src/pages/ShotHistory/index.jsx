@@ -22,7 +22,7 @@ Chart.register(Legend);
 import { ApiServiceContext, machine } from '../../services/ApiService.js';
 import { useCallback, useEffect, useRef, useState, useContext, useMemo } from 'preact/hooks';
 import { computed } from '@preact/signals';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { plural } from '@lingui/core/macro';
 import { Spinner } from '../../components/Spinner.jsx';
 import HistoryCard from './HistoryCard.jsx';
@@ -393,12 +393,14 @@ export function ShotHistory() {
   return (
     <>
       <div className='mb-6'>
-        <div className='mb-4 flex flex-row items-center gap-2'>
+        <div className='mb-4 flex flex-wrap items-center gap-x-2 gap-y-1'>
           <h2 className='flex-grow text-2xl font-bold sm:text-3xl'>
             <Trans>Shot History</Trans>
           </h2>
-          <span className='text-base-content/70 text-sm'>
-            {t`${totalFilteredItems} of ${historyCount} shots`}{' '}
+          <span className='text-base-content/70 order-last basis-full text-sm sm:order-none sm:basis-auto'>
+            <Trans>
+              {totalFilteredItems} of <Plural value={historyCount} one='# shot' other='# shots' />
+            </Trans>{' '}
             {totalPages > 1 && t`(Page ${currentPage} of ${totalPages})`}
           </span>
           <Tooltip content={t`Export filtered shots`}>
