@@ -180,7 +180,8 @@ int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<
         }
         warnings.labels(warningText.c_str());
         tick_screen_brew_screen();
-        driver.pumpAndRender();
+        // Flush the injected warning text before the next controller tick replaces the fixture.
+        lv_refr_now(lv_disp_get_default());
         auto *warningLabel = objects.obj11;
         for (const auto *warning : warningLabels)
             require(findLabel(lv_scr_act(), gm_display_tr(warning), true), "Simultaneous warning is missing");
