@@ -245,6 +245,7 @@ class DefaultUI {
     std::vector<bool> favoritedHasImage;
     int profilesGeneration = 0; // bumped on every reload so previews re-render
     int currentThemeMode = -1;  // Force applyTheme on first loop
+    lv_obj_t *forkNotes[2] = {nullptr, nullptr}; // under the logo on the standby and welcome screens
 
     // Screen change
     ScreensEnum targetScreen = ScreensEnum::SCREEN_ID_STANDBY_SCREEN;

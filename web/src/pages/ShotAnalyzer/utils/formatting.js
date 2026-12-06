@@ -1,6 +1,7 @@
 import { msg, t } from '@lingui/core/macro';
 import { i18n } from '../../../i18n.js';
 import { COMPARE_TARGET_DISPLAY_MODES, TIMESTAMP_SECONDS_THRESHOLD } from './constants';
+import { formatUnit } from '../../../utils/units.js';
 
 // Analyzer stop reasons stay English internally; translate only for display.
 const STOP_REASON_MESSAGES = {
@@ -84,9 +85,9 @@ export const formatTimestamp = timestamp => {
 };
 
 export const formatDuration = samples => {
-  if (!samples || samples.length === 0) return '0s';
+  if (!samples || samples.length === 0) return formatUnit(0, 's');
   const duration = (samples.at(-1).t - samples[0].t) / 1000;
-  return `${duration.toFixed(1)}s`;
+  return formatUnit(duration.toFixed(1), 's');
 };
 
 export const getShotDisplayName = shot => {

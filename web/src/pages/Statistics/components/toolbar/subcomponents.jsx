@@ -367,7 +367,10 @@ export function DateRangeDropdown({
           <span className='whitespace-nowrap'>{dateRangeDisplay.fromText || t`No dates`}</span>
           {dateRangeDisplay.toText && (
             <span className='inline-flex items-center gap-1.5 whitespace-nowrap'>
-              <FontAwesomeIcon icon={faArrowRightLong} className='text-base-content/35 text-[9px]' />
+              <FontAwesomeIcon
+                icon={faArrowRightLong}
+                className='text-base-content/35 text-[9px]'
+              />
               {dateRangeDisplay.toText}
             </span>
           )}

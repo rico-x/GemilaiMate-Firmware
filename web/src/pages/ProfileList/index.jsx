@@ -58,6 +58,7 @@ import { isSystemProfile } from '../../utils/systemProfiles.js';
 import { msg } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useProfileList } from '../../services/hooks.js';
+import { formatUnit } from '../../utils/units.js';
 
 Chart.register(
   LineController,
@@ -575,7 +576,11 @@ function ProfileCard({
                     phases[phases.length - 1]?.targets?.some(tg => tg.type === 'volumetric') && (
                       <span className='text-base-content/60 badge badge-xs md:badge-sm badge-outline'>
                         <FontAwesomeIcon icon={faScaleBalanced} />
-                        {`${phases[phases.length - 1].targets.find(tg => tg.type === 'volumetric').value}g`}
+                        {formatUnit(
+                          phases[phases.length - 1].targets.find(tg => tg.type === 'volumetric')
+                            .value,
+                          'g',
+                        )}
                       </span>
                     )}
                   {phases.length > 0 && (

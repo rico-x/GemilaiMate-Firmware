@@ -21,6 +21,7 @@ import { ApiServiceContext } from '../../services/ApiService.js';
 import { Tooltip } from '../../components/Tooltip.jsx';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { round2, toExportShot } from './exportShot.js';
+import { formatUnit } from '../../utils/units.js';
 
 export default function HistoryCard({ shot, onDelete, onLoad, onNotesChanged }) {
   const { t } = useLingui();
@@ -225,13 +226,13 @@ export default function HistoryCard({ shot, onDelete, onLoad, onNotesChanged }) 
             <div className='text-base-content/80 mb-1 flex flex-row items-center gap-4 text-sm'>
               <div className='flex items-center gap-1'>
                 <FontAwesomeIcon icon={faClock} className='h-4 w-4' />
-                <span>{(shot.duration / 1000).toFixed(1)}s</span>
+                <span>{formatUnit((shot.duration / 1000).toFixed(1), 's')}</span>
               </div>
 
               {shot.volume && shot.volume > 0 && (
                 <div className='flex items-center gap-1'>
                   <FontAwesomeIcon icon={faWeightScale} className='h-4 w-4' />
-                  <span>{round2(shot.volume)}g</span>
+                  <span>{formatUnit(round2(shot.volume), 'g')}</span>
                 </div>
               )}
 

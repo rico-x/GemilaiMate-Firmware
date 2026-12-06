@@ -8,6 +8,7 @@ import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck';
 import { faPlay } from '@fortawesome/free-solid-svg-icons/faPlay';
 import { msg, t } from '@lingui/core/macro';
 import { i18n } from '../../i18n.js';
+import { formatUnit } from '../../utils/units.js';
 
 // `label` is a getter so it reads in the active locale.
 export const MODES = [
@@ -34,8 +35,8 @@ export const fmtElapsed = (ms = 0) => {
 };
 
 export const fmtPhaseTarget = (p, grind) => {
-  if (p?.tt === 'time') return `${(p.pt / 1000).toFixed(0)}s`;
-  if (p?.tt === 'volumetric') return `${p.pt.toFixed(grind ? 1 : 0)}g`;
+  if (p?.tt === 'time') return formatUnit((p.pt / 1000).toFixed(0), 's');
+  if (p?.tt === 'volumetric') return formatUnit(p.pt.toFixed(grind ? 1 : 0), 'g');
   return '';
 };
 

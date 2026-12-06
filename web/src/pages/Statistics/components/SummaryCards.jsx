@@ -4,19 +4,20 @@ import { faScaleBalanced } from '@fortawesome/free-solid-svg-icons/faScaleBalanc
 import { faStopwatch } from '@fortawesome/free-solid-svg-icons/faStopwatch';
 import { useLingui } from '@lingui/react/macro';
 import { StatisticsMetricHeader } from './StatisticsMetricHeader';
+import { formatUnit } from '../../../utils/units.js';
 
 // Presentational only: renders a high-signal summary layer from StatisticsService.summary.
 function formatDuration(seconds) {
-  if (!Number.isFinite(seconds) || seconds <= 0) return '0 s';
+  if (!Number.isFinite(seconds) || seconds <= 0) return formatUnit(0, 's');
   const totalSeconds = Math.max(0, Math.round(seconds));
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const remainingSeconds = totalSeconds % 60;
   const parts = [];
 
-  if (hours > 0) parts.push(`${hours} h`);
-  if (hours > 0 || minutes > 0) parts.push(`${minutes} m`);
-  parts.push(`${remainingSeconds} s`);
+  if (hours > 0) parts.push(formatUnit(hours, 'h'));
+  if (hours > 0 || minutes > 0) parts.push(formatUnit(minutes, 'min'));
+  parts.push(formatUnit(remainingSeconds, 's'));
 
   return parts.join(' ');
 }
@@ -28,15 +29,15 @@ function fmtNumber(value, digits = 1) {
 function formatWeight(value) {
   const numericValue = Number(value);
   if (!Number.isFinite(numericValue)) return '-';
-  if (Math.abs(numericValue) >= 1000) return `${(numericValue / 1000).toFixed(3)} kg`;
-  return `${fmtNumber(numericValue)} g`;
+  if (Math.abs(numericValue) >= 1000) return formatUnit((numericValue / 1000).toFixed(3), 'kg');
+  return formatUnit(fmtNumber(numericValue), 'g');
 }
 
 function formatWater(value) {
   const numericValue = Number(value);
   if (!Number.isFinite(numericValue)) return '-';
-  if (Math.abs(numericValue) >= 1000) return `${(numericValue / 1000).toFixed(3)} l`;
-  return `${fmtNumber(numericValue)} ml`;
+  if (Math.abs(numericValue) >= 1000) return formatUnit((numericValue / 1000).toFixed(3), 'l');
+  return formatUnit(fmtNumber(numericValue), 'ml');
 }
 
 function SummaryStatCard({ icon, label, value, accentColorVar }) {

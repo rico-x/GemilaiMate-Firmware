@@ -1,0 +1,80 @@
+name: GemilaiMate display nightly
+on:
+  push:
+    branches: [gemilaimate]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemilaimate-nightly
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    uses: ./.github/workflows/display-qa.yml
+  ota-testbench:
+    uses: ./.github/workflows/ota-testbench.yml
+  build:
+    needs: [qa, ota-testbench]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      # The fork carries no v* tags; the base GaggiMate tag gives nightly builds a v1.10.0-N-g<sha> version.
+      - name: Fetch GaggiMate release tags
+        run: git fetch --no-tags https://github.com/jniebuhr/gaggimate.git '+refs/tags/v*:refs/tags/v*'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build display firmware
+        run: |
+          pip install platformio
+          bash scripts/build_webui.sh
+          pio run -e display -e display-headless -e display-headless-8m
+          mkdir release
+          cp .pio/build/display/firmware.bin release/gemilaimate-display-firmware.bin
+          cp .pio/build/display-headless/firmware.bin release/gemilaimate-headless-firmware.bin
+          cp .pio/build/display-headless-8m/firmware.bin release/gemilaimate-headless-8m-firmware.bin
+          # The version the firmware reports (scripts/auto_firmware_version.py); devices compare it with theirs.
+          version="$(sed -n 's/^#define BUILD_GIT_VERSION "\(.*\)"$/\1/p' src/version.h)"
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]] || { echo "Unexpected version '$version': fetch the gemilaimate-v*/v* tags"; exit 1; }
+          echo "$version" > release/version.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gemilaimate-display-nightly
+          path: release/*
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: gemilaimate-display-nightly
+      - name: Publish display nightly
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: gemilaimate-nightly
+        run: |
+          version="$(cat version.txt)"
+          notes="Nightly display build ${version} from ${GITHUB_SHA::8}. Choose the Nightly channel in the WebUI to install it."
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "GemilaiMate nightly" --notes "$notes"
+          fi
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true
+          # version.txt goes last: devices only see a new version once its firmware is in place.
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber ./*.bin
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber version.txt
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "GemilaiMate nightly ${version}" --notes "$notes"

@@ -10,6 +10,7 @@ import { profileChartHeightSignal } from '../../../utils/dashboardManager.js';
 import { SkeletonBlock } from '../../../components/SkeletonBlock.jsx';
 import { fmtElapsed, fmtPhaseTarget, getPhaseLabel } from '../utils.js';
 import { parseBinaryIndex, indexToShotList } from '../../ShotHistory/parseBinaryIndex.js';
+import { formatUnit } from '../../../utils/units.js';
 
 function ProgressCard({ processInfo, isBrewing, isGrinding, selectedProfile }) {
   const { t } = useLingui();
@@ -62,10 +63,13 @@ ProgressCard.propTypes = {
 function FinishedProcessCard({ processInfo, isBrewing, selectedProfile, stats, weight }) {
   const { t } = useLingui();
   const p = processInfo;
-  const weightLabel = weight != null && weight > 0 ? `${weight.toFixed(1)}g` : null;
+  const weightLabel = weight != null && weight > 0 ? formatUnit(weight.toFixed(1), 'g') : null;
   const pressureLabel =
-    isBrewing && stats?.maxPressure != null ? `${stats.maxPressure.toFixed(1)} bar` : null;
-  const flowLabel = isBrewing && stats?.avgFlow != null ? `${stats.avgFlow.toFixed(2)} ml/s` : null;
+    isBrewing && stats?.maxPressure != null
+      ? formatUnit(stats.maxPressure.toFixed(1), 'bar')
+      : null;
+  const flowLabel =
+    isBrewing && stats?.avgFlow != null ? formatUnit(stats.avgFlow.toFixed(2), 'ml/s') : null;
   const items = [
     weightLabel && { key: 'weight', label: t`Weight`, value: weightLabel },
     pressureLabel && { key: 'pressure', label: t`Pressure`, value: pressureLabel },

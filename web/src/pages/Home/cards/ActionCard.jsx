@@ -8,6 +8,7 @@ import { useEffect, useState } from 'preact/hooks';
 import TargetToggle from '../TargetToggle.jsx';
 import Adjuster from '../Adjuster.jsx';
 import { FlushButton } from '../FlushButton.jsx';
+import { formatUnit } from '../../../utils/units.js';
 
 export function ActionCard({
   mode,
@@ -43,8 +44,8 @@ export function ActionCard({
   const showFlush = isBrewing && (isFlushing || (!isActive && !isFinished)); // stays mounted while held
   const grindValue =
     grindTarget === 1 && volumetricAvailable
-      ? `${grindTargetVolume}g`
-      : `${Math.round(grindTargetDuration / 1000)}s`;
+      ? formatUnit(grindTargetVolume, 'g')
+      : formatUnit(Math.round(grindTargetDuration / 1000), 's');
 
   const handlePrimary = () => {
     if (isActive) deactivate();

@@ -3,6 +3,7 @@ import { Chart } from 'chart.js';
 import { ChartComponent } from './Chart';
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
+import { formatUnit } from '../utils/units.js';
 
 const POINT_INTERVAL = 0.1; // s
 
@@ -201,7 +202,7 @@ function makeChartData(
           ticks: {
             source: 'auto',
             callback: value => {
-              return `${value?.toFixed()}s`;
+              return formatUnit(value?.toFixed(), 's');
             },
             font: {
               size: window.innerWidth < 640 ? 10 : 12,

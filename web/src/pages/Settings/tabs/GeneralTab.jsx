@@ -237,7 +237,9 @@ export function GeneralTab({
             <div className='mt-1 flex justify-between px-1 text-xs opacity-70' aria-hidden='true'>
               {FLUSH_DURATION_STEPS.map(step => (
                 <span key={step}>
-                  {step === 0 ? t({ message: 'Hold', context: 'flush duration' }) : formatUnit(step, 's')}
+                  {step === 0
+                    ? t({ message: 'Hold', context: 'flush duration' })
+                    : formatUnit(step, 's')}
                 </span>
               ))}
             </div>

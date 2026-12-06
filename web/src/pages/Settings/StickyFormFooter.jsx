@@ -3,7 +3,7 @@ import { Spinner } from '../../components/Spinner.jsx';
 
 export function StickyFormFooter({ submitting, onRestart }) {
   return (
-    <div className='border-base-content/10 bg-base-300/95 sticky bottom-0 z-40 mt-6 border-t pt-3 portrait:max-md:ps-14 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md'>
+    <div className='border-base-content/10 bg-base-300/95 sticky bottom-0 z-40 mt-6 border-t pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md portrait:max-md:ps-14'>
       <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-start sm:gap-4'>
         <div className='flex w-full flex-wrap items-stretch gap-2 sm:w-auto'>
           <button

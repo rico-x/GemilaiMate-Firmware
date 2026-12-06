@@ -578,9 +578,19 @@ void DefaultUI::onVolumetricDelete() {
     profileDirty = true;
 }
 
+// EEZ may delete a screen it no longer needs; drop the pointer with it.
+static void forgetForkNote(lv_event_t *e) { *static_cast<lv_obj_t **>(lv_event_get_user_data(e)) = nullptr; }
+
 void DefaultUI::setupPanel() {
     gm_display_init_locale(controller->getSettings());
     ui_init();
+    // Room for the fork note on the welcome screen: the logo moves up, the setup hint down (QR code stays clear).
+    lv_obj_set_y(objects.obj67, -88);
+    lv_obj_set_y(objects.obj68, 0);
+    forkNotes[0] = gm_display_add_fork_note(objects.obj3);
+    forkNotes[1] = gm_display_add_fork_note(objects.obj67);
+    for (auto &note : forkNotes)
+        lv_obj_add_event_cb(note, forgetForkNote, LV_EVENT_DELETE, &note);
     gaugeSetpointsInside = controller->areGaugeSetpointsInside();
     applyGaugeSetpointStyle(gaugeSetpointsInside);
     setupState();
@@ -1452,6 +1462,10 @@ void DefaultUI::applyTheme() {
         // Via EEZ so its selected index updates too; on-demand screens (new profile) read it when created.
         static const char *const THEME_NAMES[] = {"Dark", "Light", "AmoledDark"};
         eez_flow_set_theme(THEME_NAMES[currentThemeMode]);
+        for (auto *note : forkNotes) {
+            if (note)
+                lv_obj_set_style_text_color(note, lv_color_hex(theme_colors[currentThemeMode][0]), LV_PART_MAIN);
+        }
         applyShotChartTheme();
         if (profileChart != nullptr) {
             for (int i = 0; i < 2; i++)

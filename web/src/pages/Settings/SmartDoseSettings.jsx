@@ -5,6 +5,8 @@ import { faChevronDown } from '@fortawesome/free-solid-svg-icons/faChevronDown';
 import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons/faTriangleExclamation';
 import SmartDoseModeSelector from '../../components/SmartDoseModeSelector.jsx';
 import { ApiServiceContext, machine, getCachedSettings } from '../../services/ApiService.js';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { formatUnit } from '../../utils/units.js';
 
 const EXPANSION_KEY = 'smartDoseAccessoryExpansion';
 function initialExpansion() {
@@ -20,6 +22,7 @@ function initialExpansion() {
 }
 
 export default function SmartDoseSettings({ formData, onSaved, onSaving, disabled = false }) {
+  const { t } = useLingui();
   const api = useContext(ApiServiceContext);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -47,9 +50,9 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
       onSaved(key, settings[key], settings);
       if (key === 'dosingCupEnabled' || key === 'portafilterEnabled')
         changeExpansion(key === 'dosingCupEnabled' ? 'cup' : 'portafilter', value);
-      setMessage(key === 'smartDoseActive' ? 'Saved. Restart to apply.' : 'Saved automatically.');
+      setMessage(key === 'smartDoseActive' ? t`Saved. Restart to apply.` : t`Saved automatically.`);
     } catch {
-      setMessage('Could not save. Check the connection and try again.');
+      setMessage(t`Could not save. Check the connection and try again.`);
     } finally {
       setBusy(false);
       onSaving(false);
@@ -69,7 +72,7 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
       const res = await api.request({ tp: 'req:smart-dose:calibrate', accessory });
       if (!res.ok)
         throw new Error(
-          'Use idle brew mode with Automagic off. Wait for a stable, positive weight on the selected scale.',
+          t`Use idle brew mode with Automagic off. Wait for a stable, positive weight on the selected scale.`,
         );
       const key = accessory === 'cup' ? 'dosingCupWeight' : 'portafilterWeight';
       // The response already contains the persisted calibration. Reflect it
@@ -78,14 +81,14 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
       onSaved(key, value, { ...(getCachedSettings() || {}), [key]: value });
       setFeedback(previous => ({
         ...previous,
-        [accessory]: { ok: true, text: `Weight saved: ${value.toFixed(1)} g` },
+        [accessory]: { ok: true, text: t`Weight saved: ${formatUnit(value.toFixed(1), 'g')}` },
       }));
     } catch (error) {
       setFeedback(previous => ({
         ...previous,
         [accessory]: {
           ok: false,
-          text: error.message || 'Could not save weight. Check the connection and try again.',
+          text: error.message || t`Could not save weight. Check the connection and try again.`,
         },
       }));
     } finally {
@@ -95,32 +98,38 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
     }
   };
   return (
-    <section className='bg-base-200 rounded-lg p-4' aria-label='Smart Dosing settings'>
+    <section className='bg-base-200 rounded-lg p-4' aria-label={t`Smart Dosing settings`}>
       <div className='flex items-center justify-between gap-3'>
-        <h3 className='text-xl font-medium'>Smart Dosing</h3>
+        <h3 className='text-xl font-medium'>
+          <Trans>Smart Dosing</Trans>
+        </h3>
         <input
           type='checkbox'
           className='toggle toggle-primary'
           checked={!!formData.smartDoseActive}
           onChange={save('smartDoseActive')}
           disabled={busy || disabled}
-          aria-label='Enable Smart Dosing'
+          aria-label={t`Enable Smart Dosing`}
         />
       </div>
       {formData.smartDoseActive && (
         <div className='border-base-300 mt-3 space-y-4 border-t pt-3'>
           {hardwareSupported && (
             <label className='flex flex-wrap items-center justify-between gap-2 text-sm'>
-              <span className='font-medium'>Manual Dosing Scale</span>
+              <span className='font-medium'>
+                <Trans>Manual Dosing Scale</Trans>
+              </span>
               <select
                 className='select select-bordered select-sm min-h-11 w-36 max-w-full'
                 value={formData.manualDoseScale || 'bluetooth'}
                 onChange={save('manualDoseScale')}
                 disabled={busy || disabled}
-                aria-label='Manual Dosing Scale'
+                aria-label={t`Manual Dosing Scale`}
               >
                 <option value='bluetooth'>Bluetooth</option>
-                <option value='hardware'>Hardware</option>
+                <option value='hardware'>
+                  {t({ message: 'Hardware', context: 'scale source' })}
+                </option>
               </select>
             </label>
           )}
@@ -128,8 +137,10 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
             <div>
               <span className='font-medium'>Automagic</span>
               <p className='mt-1 max-w-lg text-sm opacity-70'>
-                Automatically measure and record coffee doses using a calibrated dosing cup or
-                portafilter.
+                <Trans>
+                  Automatically measure and record coffee doses using a calibrated dosing cup or
+                  portafilter.
+                </Trans>
               </p>
             </div>
             <input
@@ -142,7 +153,9 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
           </label>
           <div>
             <div className='mb-2 flex items-center gap-2'>
-              <span className='text-sm font-medium'>Operating mode</span>
+              <span className='text-sm font-medium'>
+                <Trans>Operating mode</Trans>
+              </span>
             </div>
             <SmartDoseModeSelector
               {...modes}
@@ -151,20 +164,24 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
             />
             <p className='mt-1 text-xs opacity-70'>
               {modes.automaticAvailable
-                ? 'Automatic detection available'
+                ? t`Automatic detection available`
                 : modes.cupConfigured && modes.portafilterConfigured
-                  ? 'Auto unavailable — shared-scale accessory weights cannot be distinguished safely.'
-                  : 'Enable and calibrate both accessories to use Auto.'}
+                  ? t`Auto unavailable — shared-scale accessory weights cannot be distinguished safely.`
+                  : t`Enable and calibrate both accessories to use Auto.`}
             </p>
           </div>
           {formData.smartDoseAutomagic && (
             <div className='alert alert-warning gap-2 py-3 text-sm' role='note'>
               <FontAwesomeIcon icon={faTriangleExclamation} className='h-4 w-4 shrink-0' />
               <div>
-                <strong>Disable Automagic before calibrating</strong>
+                <strong>
+                  <Trans>Disable Automagic before calibrating</Trans>
+                </strong>
                 <p className='mt-1 text-xs'>
-                  Turn off Automagic before placing an accessory on the scale to prevent starting a
-                  dosing cycle.
+                  <Trans>
+                    Turn off Automagic before placing an accessory on the scale to prevent starting
+                    a dosing cycle.
+                  </Trans>
                 </p>
               </div>
             </div>
@@ -172,19 +189,23 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
           <div className='grid items-start gap-3 lg:grid-cols-2'>
             {['cup', 'portafilter'].map(accessory => {
               const cup = accessory === 'cup';
-              const name = cup ? 'Dosing Cup' : 'Portafilter';
+              const name = cup ? t`Dosing Cup` : t`Portafilter`;
               const enabledKey = cup ? 'dosingCupEnabled' : 'portafilterEnabled';
               const scaleKey = cup ? 'smartDoseScale' : 'portafilterScale';
               const enabled = formData[enabledKey] ?? true;
               const open = enabled && expanded[accessory];
               const scale = hardwareSupported ? formData[scaleKey] || 'bluetooth' : 'bluetooth';
+              const scaleName =
+                scale === 'hardware'
+                  ? t({ message: 'Hardware', context: 'scale source' })
+                  : 'Bluetooth';
               const weight = Number(formData[cup ? 'dosingCupWeight' : 'portafilterWeight'] || 0);
               const result = feedback[accessory];
               return (
                 <section
                   key={accessory}
                   className={`border-base-300 bg-base-100 min-w-0 rounded-lg border ${enabled ? '' : 'opacity-60'}`}
-                  aria-label={`${name} configuration`}
+                  aria-label={t`${name} configuration`}
                 >
                   <div className='flex items-center gap-3 p-3'>
                     <button
@@ -193,15 +214,17 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
                       disabled={!enabled}
                       aria-expanded={!!open}
                       aria-controls={`smart-dose-${accessory}`}
-                      aria-label={`${open ? 'Collapse' : 'Expand'} ${name}`}
+                      aria-label={open ? t`Collapse ${name}` : t`Expand ${name}`}
                       onClick={() => changeExpansion(accessory, !open)}
                     >
                       <span className='min-w-0'>
                         <span className='block font-medium'>{name}</span>
                         <span className='block text-xs opacity-70'>
-                          {!enabled ? 'Disabled · ' : ''}
-                          {weight > 0 ? `${weight.toFixed(1)} g` : 'Not calibrated'} ·{' '}
-                          {scale === 'hardware' ? 'Hardware' : 'Bluetooth'}
+                          {!enabled
+                            ? `${t({ message: 'Disabled', context: 'dosing accessory' })} · `
+                            : ''}
+                          {weight > 0 ? formatUnit(weight.toFixed(1), 'g') : t`Not calibrated`} ·{' '}
+                          {scaleName}
                         </span>
                       </span>
                       <FontAwesomeIcon
@@ -216,7 +239,7 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
                         checked={enabled}
                         onChange={save(enabledKey)}
                         disabled={busy || disabled}
-                        aria-label={`Enable ${name}`}
+                        aria-label={t`Enable ${name}`}
                       />
                     </label>
                   </div>
@@ -227,29 +250,33 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
                     >
                       {hardwareSupported && (
                         <label className='flex flex-wrap items-center justify-between gap-2 text-sm'>
-                          <span>Scale</span>
+                          <span>
+                            <Trans>Scale</Trans>
+                          </span>
                           <select
                             className='select select-bordered select-sm min-h-11 w-36 max-w-full'
                             value={scale}
                             onChange={save(scaleKey)}
                             disabled={busy || disabled}
-                            aria-label={`${name} scale`}
+                            aria-label={t`${name} scale`}
                           >
                             <option value='bluetooth'>Bluetooth</option>
                             <option
                               value='hardware'
                               disabled={!machine.value.capabilities.hardwareScale}
                             >
-                              Hardware
+                              {t({ message: 'Hardware', context: 'scale source' })}
                             </option>
                           </select>
                         </label>
                       )}
                       <div className='flex flex-wrap items-center justify-between gap-2'>
                         <div>
-                          <span className='block text-xs opacity-70'>Calibrated weight</span>
+                          <span className='block text-xs opacity-70'>
+                            <Trans>Calibrated weight</Trans>
+                          </span>
                           <strong className='text-sm tabular-nums'>
-                            {weight > 0 ? `${weight.toFixed(1)} g` : 'Not calibrated'}
+                            {weight > 0 ? formatUnit(weight.toFixed(1), 'g') : t`Not calibrated`}
                           </strong>
                         </div>
                         <button
@@ -263,16 +290,16 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
                           }
                           onClick={() => calibrate(accessory)}
                         >
-                          {calibrating === accessory ? 'Saving…' : 'Save Weight'}
+                          {calibrating === accessory ? t`Saving…` : t`Save Weight`}
                         </button>
                       </div>
                       <p className='text-xs opacity-70'>
                         {cup
-                          ? 'Tare the empty scale, then place the empty dosing cup on it.'
-                          : 'Tare the empty scale, then place the portafilter with its basket and any accessories that remain attached when weighing.'}
+                          ? t`Tare the empty scale, then place the empty dosing cup on it.`
+                          : t`Tare the empty scale, then place the portafilter with its basket and any accessories that remain attached when weighing.`}
                       </p>
                       <p className='text-xs opacity-70'>
-                        Save a stable weight while idle in brew mode.
+                        <Trans>Save a stable weight while idle in brew mode.</Trans>
                       </p>
                       {result && (
                         <p

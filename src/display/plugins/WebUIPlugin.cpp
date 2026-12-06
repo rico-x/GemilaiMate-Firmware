@@ -44,6 +44,7 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
     this->pluginManager = _pluginManager;
     this->ota = new GitHubOTA(
         BUILD_GIT_VERSION, controller->getSettings().getOTAChannel() == "nightly", OTA_DISPLAY_FIRMWARE,
+        OTA_VANILLA_DISPLAY_FIRMWARE,
         [this](uint8_t phase) {
             pluginManager->trigger("ota:update:phase", "phase", phase);
             updateOTAProgress(phase, 0);
@@ -83,7 +84,10 @@ void WebUIPlugin::loop() {
             updateOTAProgress(PHASE_FAILED, 0);
         } else {
             pluginManager->trigger("ota:update:start", "component", updateController ? "controller" : "display");
-            ota->update(updateController, !updateController, controller->getClientController()->getOtaSender());
+            if (pendingUpdate == UpdateComponent::VanillaDisplay)
+                ota->installVanillaDisplay();
+            else
+                ota->update(updateController, !updateController, controller->getClientController()->getOtaSender());
             pluginManager->trigger("ota:update:end");
         }
         updateComponent.store(UpdateComponent::None);
@@ -300,7 +304,7 @@ void WebUIPlugin::handleOTASettings(JsonDocument &request) {
         const String channel = request["channel"].as<String>();
         if (channel == "latest" || channel == "nightly") {
             controller->getSettings().setOTAChannel(channel);
-            ota->setControllerNightly(channel == "nightly");
+            ota->setNightly(channel == "nightly");
         }
         otaRefreshRequested.store(true);
     }
@@ -310,14 +314,17 @@ void WebUIPlugin::handleOTASettings(JsonDocument &request) {
 void WebUIPlugin::handleOTAStart(JsonDocument &request) {
     const String component = request["cp"].as<String>();
     const bool updateController = component == "controller";
-    if ((!updateController && component != "display") || controller->isActive() ||
-        !ota->isUpdateAvailable(updateController)) {
+    const bool vanilla = component == "vanilla-display";
+    const bool available = vanilla ? ota->getVanillaRelease().available : ota->isUpdateAvailable(updateController);
+    if ((!updateController && !vanilla && component != "display") || controller->isActive() || !available) {
         if (updateComponent.load() == UpdateComponent::None)
             updateOTAProgress(PHASE_FAILED, 0);
         return;
     }
     auto expected = UpdateComponent::None;
-    updateComponent.compare_exchange_strong(expected, updateController ? UpdateComponent::Controller : UpdateComponent::Display);
+    updateComponent.compare_exchange_strong(expected, vanilla             ? UpdateComponent::VanillaDisplay
+                                                      : updateController ? UpdateComponent::Controller
+                                                                         : UpdateComponent::Display);
 }
 
 // Booleans are only touched when present, so a partial POST keeps the rest (GM-214).
@@ -988,6 +995,9 @@ void WebUIPlugin::updateOTAStatus() {
     doc["splitChannels"] = true;
     doc["latestDisplayVersion"] = displayRelease.version;
     doc["latestControllerVersion"] = controllerRelease.version;
+    const auto vanillaRelease = ota->getVanillaRelease();
+    if (vanillaRelease.available)
+        doc["vanillaDisplayVersion"] = vanillaRelease.version;
     doc["displayUpdateAvailable"] = displayRelease.available;
     doc["controllerUpdateAvailable"] = controllerRelease.available;
     doc["displayVersion"] = BUILD_GIT_VERSION;

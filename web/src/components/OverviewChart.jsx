@@ -387,7 +387,7 @@ function getChartData(data) {
                 const chartEnd = end.getTime();
                 const diffSeconds = Math.ceil((chartEnd - value) / 1000);
                 if (diffSeconds < 60) {
-                  return `${diffSeconds}s`;
+                  return formatUnit(diffSeconds, 's');
                 }
                 const minutes = Math.floor(diffSeconds / 60);
                 const seconds = diffSeconds % 60;
@@ -396,7 +396,7 @@ function getChartData(data) {
               // For normal view: show time ago from chart end
               const chartEnd = end.getTime();
               const diff = Math.ceil((chartEnd - value) / 1000);
-              return `-${diff}s`;
+              return formatUnit(`-${diff}`, 's');
             },
             font: {
               size: window.innerWidth < 640 ? 10 : 12,

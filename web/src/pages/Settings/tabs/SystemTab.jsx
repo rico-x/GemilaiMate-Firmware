@@ -233,6 +233,56 @@ function MaintenanceSection({
   );
 }
 
+// Rolls the display back to the official GaggiMate firmware of the supported series; two clicks, as it is one-way.
+function VanillaRollback({ version, disabled, onInstall }) {
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <div className='border-base-content/5 mt-6 border-t pt-6'>
+      <h3 className='text-sm font-medium'>
+        <Trans>Return to the official GaggiMate</Trans>
+      </h3>
+      <p className='text-base-content/70 mt-1 text-xs'>
+        <Trans>
+          Installs the official GaggiMate {version} display firmware. Settings and profiles stay;
+          the Russian display language and GemilaiMate updates go away. Coming back to GemilaiMate
+          takes a USB flash.
+        </Trans>
+      </p>
+      {confirming ? (
+        <div className='mt-3 flex flex-wrap gap-2'>
+          <button
+            type='button'
+            className='btn btn-error btn-sm h-auto min-h-8 whitespace-normal'
+            disabled={disabled}
+            onClick={() => {
+              setConfirming(false);
+              onInstall();
+            }}
+          >
+            <Trans>Install GaggiMate {version}</Trans>
+          </button>
+          <button
+            type='button'
+            className='btn btn-ghost btn-sm'
+            onClick={() => setConfirming(false)}
+          >
+            <Trans>Cancel</Trans>
+          </button>
+        </div>
+      ) : (
+        <button
+          type='button'
+          className='btn btn-outline btn-sm mt-3 h-auto min-h-8 whitespace-normal'
+          disabled={disabled}
+          onClick={() => setConfirming(true)}
+        >
+          <Trans>Roll back to GaggiMate…</Trans>
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function SystemTab() {
   const { t } = useLingui();
   const apiService = useContext(ApiServiceContext);
@@ -364,14 +414,14 @@ export function SystemTab() {
         <form ref={formRef} onSubmit={onSubmit} className='space-y-4'>
           <div className='form-control max-w-md'>
             <label htmlFor='channel' className='mb-2 block text-sm font-medium'>
-              {splitChannels ? (
-                <Trans>GaggiMate controller channel</Trans>
-              ) : (
-                <Trans>Update Channel</Trans>
-              )}
+              <Trans>Update Channel</Trans>
             </label>
-            <div className='mb-2 flex w-full items-center gap-2'>
-              <select id='channel' name='channel' className='select select-bordered grow'>
+            <div className='mb-2 flex w-full flex-wrap items-center gap-2'>
+              <select
+                id='channel'
+                name='channel'
+                className='select select-bordered min-w-32 flex-1'
+              >
                 <option value='latest' selected={formData.channel === 'latest'}>
                   {t({ message: 'Stable', context: 'update channel' })}
                 </option>
@@ -379,10 +429,23 @@ export function SystemTab() {
                   {t({ message: 'Nightly', context: 'update channel' })}
                 </option>
               </select>
-              <button type='submit' className='btn btn-secondary' disabled={submitting}>
+              <button
+                type='submit'
+                className='btn btn-secondary h-auto min-h-10 grow py-2 whitespace-normal sm:grow-0'
+                disabled={submitting}
+              >
                 <Trans>Save Channel & Refresh</Trans>
               </button>
             </div>
+            {splitChannels && (
+              <p className='text-base-content/60 text-xs'>
+                <Trans>
+                  One channel for both: the display updates from GemilaiMate, the controller from
+                  GaggiMate releases compatible with this display. Nightly builds of the controller
+                  may still be incompatible.
+                </Trans>
+              </p>
+            )}
           </div>
         </form>
 
@@ -453,23 +516,35 @@ export function SystemTab() {
           <div className='flex flex-wrap items-center gap-3 md:col-span-2'>
             <PatchNotes
               channel={formData.channel}
-              // shortcut: when both are behind, the display wins even if the controller is older; both share one build.
-              installedVersion={
-                splitChannels ||
-                (!formData.displayUpdateAvailable && formData.controllerUpdateAvailable)
-                  ? formData.controllerVersion
-                  : formData.displayVersion
+              components={
+                splitChannels
+                  ? [
+                      {
+                        id: 'display',
+                        label: headless ? t`Headless (GemilaiMate)` : t`Display (GemilaiMate)`,
+                        installedVersion: formData.displayVersion,
+                        latestVersion: displayVersion,
+                      },
+                      {
+                        id: 'controller',
+                        label: t`Controller (GaggiMate)`,
+                        installedVersion: formData.controllerVersion,
+                        latestVersion: controllerVersion,
+                      },
+                    ]
+                  : [
+                      {
+                        id: 'controller',
+                        // shortcut: when both are behind, the display wins even if the controller is older; both share one build.
+                        installedVersion:
+                          !formData.displayUpdateAvailable && formData.controllerUpdateAvailable
+                            ? formData.controllerVersion
+                            : formData.displayVersion,
+                        latestVersion,
+                      },
+                    ]
               }
-              latestVersion={controllerVersion}
             />
-            {splitChannels && (
-              <a
-                className='link link-primary'
-                href='https://github.com/rico-x/GemilaiMate-Firmware/releases'
-              >
-                <Trans>GemilaiMate display releases</Trans>
-              </a>
-            )}
           </div>
           <button
             type='button'
@@ -503,6 +578,14 @@ export function SystemTab() {
             </div>
           )}
         </div>
+
+        {formData.vanillaDisplayVersion && (
+          <VanillaRollback
+            version={formData.vanillaDisplayVersion}
+            disabled={submitting}
+            onInstall={() => onUpdate('vanilla-display')}
+          />
+        )}
 
         <div className='alert alert-warning mt-6'>
           <span>

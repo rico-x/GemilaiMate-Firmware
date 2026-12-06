@@ -15,6 +15,7 @@ import { faWeightScale } from '@fortawesome/free-solid-svg-icons/faWeightScale';
 import { InputGroupField, SettingsFormField } from '../../../components/SettingsFormField.jsx';
 import { CleaningSection } from './CleaningSection.jsx';
 import { validateTankCalibration } from '../../../utils/waterLevel.js';
+import { formatUnit } from '../../../utils/units.js';
 
 const gearpumpAddon = computed(() => machine.value.capabilities.gearpumpAddon);
 const ledControl = computed(() => machine.value.capabilities.ledControl);
@@ -578,7 +579,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
               <div className='flex items-center gap-2'>
                 <FontAwesomeIcon icon={faWeightScale} className='text-primary' />
                 <span className='text-2xl font-bold'>
-                  {status.value?.currentWeight?.toFixed(1) || '0.0'}g
+                  {formatUnit(status.value?.currentWeight?.toFixed(1) || '0.0', 'g')}
                 </span>
               </div>
               <button type='button' className='btn btn-outline btn-sm' onClick={tareScale}>
@@ -630,7 +631,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                 <p className='text-base-content/60 mb-1 text-xs'>
                   {t`Current:`}{' '}
                   {status.value?.hardwareScaleCell1Valid
-                    ? `${status.value.hardwareScaleCell1Weight.toFixed(1)} g`
+                    ? formatUnit(status.value.hardwareScaleCell1Weight.toFixed(1), 'g')
                     : t`Unavailable / uncalibrated`}
                 </p>
                 <SettingsFormField
@@ -655,7 +656,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                 <p className='text-base-content/60 mb-1 text-xs'>
                   {t`Current:`}{' '}
                   {status.value?.hardwareScaleCell2Valid
-                    ? `${status.value.hardwareScaleCell2Weight.toFixed(1)} g`
+                    ? formatUnit(status.value.hardwareScaleCell2Weight.toFixed(1), 'g')
                     : t`Unavailable / uncalibrated`}
                 </p>
                 <SettingsFormField

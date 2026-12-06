@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -8,6 +9,35 @@ namespace gm_ota {
 inline constexpr std::string_view displayReleases = "https://github.com/rico-x/GemilaiMate-Firmware/releases/";
 inline constexpr std::string_view controllerReleases = "https://github.com/jniebuhr/gaggimate/releases/";
 inline constexpr std::string_view displayTagPrefix = "gemilaimate-v";
+// Pre-releases that a nightly workflow keeps moving, each with a version.txt next to the firmware.
+inline constexpr std::string_view displayNightlyTag = "gemilaimate-nightly";
+inline constexpr std::string_view controllerNightlyTag = "nightly";
+
+inline std::string nightlyDirectory(bool controller) {
+    return std::string(controller ? controllerReleases : displayReleases) + "download/" +
+           std::string(controller ? controllerNightlyTag : displayNightlyTag) + "/";
+}
+
+// The display only offers controller releases of the upstream series it was built against, so a GaggiMate
+// release with a newer BLE protocol cannot lock the controller out of this display. After rebasing onto a new
+// GaggiMate release, update both values; GitHubOTA.cpp fails the build while the protocol differs.
+inline constexpr std::string_view controllerSeries = "1.10.";
+inline constexpr uint32_t controllerProtocol = 16;
+
+// Rolling a display back to the official firmware: the newest GaggiMate release of the supported series, or the
+// release this fork is based on while GitHub is out of reach or the latest release left the series.
+inline constexpr std::string_view vanillaBaseVersion = "1.10.0";
+
+inline std::string releaseDirectory(bool controller, std::string_view version) {
+    return std::string(controller ? controllerReleases : displayReleases) + "download/" +
+           std::string(controller ? "v" : displayTagPrefix) + std::string(version) + "/";
+}
+
+inline bool compatibleController(std::string_view version) {
+    if (!version.empty() && version.front() == 'v')
+        version.remove_prefix(1);
+    return version.substr(0, controllerSeries.size()) == controllerSeries;
+}
 
 struct ReleaseLocation {
     std::string version;

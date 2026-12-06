@@ -49,7 +49,9 @@ export function InputGroupField({
       <div className='input-group'>
         <label htmlFor={htmlFor} className='input w-full'>
           {children}
-          <span className='shrink-0 whitespace-nowrap' aria-label={unitAriaLabel}>{unitLabel(unit)}</span>
+          <span className='shrink-0 whitespace-nowrap' aria-label={unitAriaLabel}>
+            {unitLabel(unit)}
+          </span>
         </label>
       </div>
       {helpText && <div className='mt-1 text-xs opacity-70'>{helpText}</div>}

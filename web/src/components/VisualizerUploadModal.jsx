@@ -4,6 +4,7 @@ import { faEye } from '@fortawesome/free-solid-svg-icons/faEye';
 import { faEyeSlash } from '@fortawesome/free-solid-svg-icons/faEyeSlash';
 import { faSpinner } from '@fortawesome/free-solid-svg-icons/faSpinner';
 import { Trans, useLingui } from '@lingui/react/macro';
+import { formatUnit } from '../utils/units.js';
 
 export default function VisualizerUploadModal({
   isOpen,
@@ -113,14 +114,14 @@ export default function VisualizerUploadModal({
                 <strong>
                   <Trans>Duration:</Trans>
                 </strong>{' '}
-                {(shotInfo.duration / 1000).toFixed(1)}s
+                {formatUnit((shotInfo.duration / 1000).toFixed(1), 's')}
               </p>
               {shotInfo.volume > 0 && (
                 <p className='text-sm text-gray-600 dark:text-gray-300'>
                   <strong>
                     <Trans>Yield:</Trans>
                   </strong>{' '}
-                  {shotInfo.volume}g
+                  {formatUnit(shotInfo.volume, 'g')}
                 </p>
               )}
             </div>
