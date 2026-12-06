@@ -32,7 +32,7 @@ class WarningManager {
     bool isError(WarningType type) const;
     bool hasWarning() const;
     bool hasError() const;
-    String getLabels() const;
+    String getLabels(const char *(*translate)(const char *) = nullptr) const;
     bool isTemperatureStable() const { return temperatureStable; }
 
     static const char *key(WarningType type);

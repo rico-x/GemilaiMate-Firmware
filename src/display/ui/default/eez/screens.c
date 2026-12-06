@@ -7,6 +7,11 @@
 #include "styles.h"
 #include "ui.h"
 #include "vars.h"
+#include "../i18n/DisplayLocale.h"
+
+// Keep the generated screen layout and apply glyph fallback to its fonts.
+#define lv_obj_set_style_text_font(obj, font, selector) \
+    lv_obj_set_style_text_font((obj), gm_display_localized_font(font), (selector))
 
 #include <string.h>
 
@@ -1755,7 +1760,7 @@ void create_screen_brew_screen() {
                                         obj, lv_color_hex(theme_colors[eez_flow_get_selected_theme_index()][0]),
                                         LV_PART_MAIN | LV_STATE_DEFAULT);
                                     lv_obj_set_style_text_font(obj, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
-                                    lv_label_set_text_static(obj, "Selected profile");
+                                    gm_display_set_localized_label(obj, "Selected profile");
                                 }
                                 {
                                     lv_obj_t *obj = lv_obj_create(parent_obj);
@@ -2215,7 +2220,7 @@ void create_screen_brew_screen() {
                     lv_obj_set_style_text_color(obj, lv_color_hex(theme_colors[eez_flow_get_selected_theme_index()][0]),
                                                 LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_text_font(obj, &lv_font_montserrat_24, LV_PART_MAIN | LV_STATE_DEFAULT);
-                    lv_label_set_text_static(obj, "Confirm");
+                    gm_display_set_localized_label(obj, "Confirm");
                 }
                 {
                     lv_obj_t *obj = lv_label_create(parent_obj);
@@ -2331,7 +2336,7 @@ void tick_screen_brew_screen() {
     (void)flowState;
     tick_user_widget_dials(getFlowState(flowState, 0), 11, &state->brew_dials);
     {
-        const char *new_val = evalTextProperty(flowState, 3, 3, "Failed to evaluate Text in Label widget");
+        const char *new_val = gm_display_tr(evalTextProperty(flowState, 3, 3, "Failed to evaluate Text in Label widget"));
         const char *cur_val = lv_label_get_text(objects.obj5);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.obj5;
@@ -2607,7 +2612,9 @@ void tick_screen_brew_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 43, 3, "Failed to evaluate Text in Label widget");
+        char localized[640];
+        const char *new_val = gm_display_tr_warnings(
+            evalTextProperty(flowState, 43, 3, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.obj11);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.obj11;
@@ -3964,7 +3971,7 @@ void create_screen_steam_screen() {
                     lv_obj_set_style_text_font(obj, &lv_font_montserrat_24, LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_text_align(obj, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-                    lv_label_set_text_static(obj, "Steam");
+                    gm_display_set_localized_label(obj, "Steam");
                 }
                 {
                     // Image5_1
@@ -4107,7 +4114,7 @@ void tick_screen_steam_screen() {
     (void)flowState;
     tick_user_widget_dials(getFlowState(flowState, 0), 60, &state->steam_dials);
     {
-        const char *new_val = evalTextProperty(flowState, 6, 3, "Failed to evaluate Text in Label widget");
+        const char *new_val = gm_display_tr(evalTextProperty(flowState, 6, 3, "Failed to evaluate Text in Label widget"));
         const char *cur_val = lv_label_get_text(objects.target_temp2);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.target_temp2;
@@ -4231,7 +4238,7 @@ void create_screen_water_screen() {
                     lv_obj_set_style_text_font(obj, &lv_font_montserrat_24, LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_text_align(obj, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-                    lv_label_set_text_static(obj, "Water");
+                    gm_display_set_localized_label(obj, "Water");
                 }
                 {
                     lv_obj_t *obj = lv_obj_create(parent_obj);
@@ -4460,7 +4467,7 @@ void create_screen_grind_screen() {
                     lv_obj_set_style_text_font(obj, &lv_font_montserrat_24, LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_text_align(obj, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-                    lv_label_set_text_static(obj, "Grind");
+                    gm_display_set_localized_label(obj, "Grind");
                 }
                 {
                     // grindStartButton
@@ -5031,7 +5038,7 @@ void create_screen_info_screen() {
                     lv_obj_set_style_text_color(obj, lv_color_hex(theme_colors[eez_flow_get_selected_theme_index()][0]),
                                                 LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_text_font(obj, &lv_font_montserrat_24, LV_PART_MAIN | LV_STATE_DEFAULT);
-                    lv_label_set_text_static(obj, "Network");
+                    gm_display_set_localized_label(obj, "Network");
                 }
                 {
                     lv_obj_t *obj = lv_label_create(parent_obj);
@@ -5058,7 +5065,7 @@ void create_screen_info_screen() {
                     lv_obj_set_style_text_color(obj, lv_color_hex(theme_colors[eez_flow_get_selected_theme_index()][0]),
                                                 LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_text_font(obj, &lv_font_montserrat_24, LV_PART_MAIN | LV_STATE_DEFAULT);
-                    lv_label_set_text_static(obj, "Version");
+                    gm_display_set_localized_label(obj, "Version");
                 }
                 {
                     // qrcode
@@ -5103,6 +5110,7 @@ void create_screen_info_screen() {
         }
     }
 
+    gm_display_add_language_button(objects.info_screen);
     tick_screen_info_screen();
 }
 
@@ -5214,7 +5222,7 @@ void tick_screen_info_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 12, 4, "Failed to evaluate Text in Label widget");
+        const char *new_val = gm_display_tr(evalTextProperty(flowState, 12, 4, "Failed to evaluate Text in Label widget"));
         const char *cur_val = lv_label_get_text(objects.obj23);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.obj23;
@@ -6552,7 +6560,9 @@ void tick_screen_new_profile_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 14, 3, "Failed to evaluate Text in Label widget");
+        char localized[32];
+        const char *new_val = gm_display_tr_count(
+            evalTextProperty(flowState, 14, 3, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.obj30);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.obj30;
@@ -6561,7 +6571,9 @@ void tick_screen_new_profile_screen() {
         }
     }
     {
-        const char *new_val = evalTextProperty(flowState, 15, 3, "Failed to evaluate Text in Label widget");
+        char localized[32];
+        const char *new_val = gm_display_tr_count(
+            evalTextProperty(flowState, 15, 3, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.obj31);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.obj31;
@@ -6716,7 +6728,7 @@ void create_screen_welcome_screen() {
                                         LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_text_opa(obj, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_text_font(obj, &lv_font_montserrat_24, LV_PART_MAIN | LV_STATE_DEFAULT);
-            lv_label_set_text_static(obj, "Welcome to");
+            gm_display_set_localized_label(obj, "Welcome to");
         }
         {
             lv_obj_t *obj = lv_img_create(parent_obj);
@@ -6844,10 +6856,11 @@ void create_screen_welcome_screen() {
             lv_obj_set_style_text_opa(obj, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_text_font(obj, &lv_font_montserrat_24, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_text_align(obj, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-            lv_label_set_text_static(obj, "Scan the QR Code to start setting up your machine");
+            gm_display_set_localized_label(obj, "Scan the QR Code to start setting up your machine");
         }
     }
 
+    gm_display_add_language_button(objects.welcome_screen);
     tick_screen_welcome_screen();
 }
 
