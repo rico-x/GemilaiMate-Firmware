@@ -1,3 +1,16 @@
+# GemilaiMate
+
+Форк GaggiMate для Gemilai 3007Z. Программная база — [GaggiMate v1.10.0](https://github.com/jniebuhr/gaggimate/releases/tag/v1.10.0). Ветка `gemilaimate` предназначена для дальнейшей разработки веб-интерфейса и дисплея с сохранением совместимости с ванильным контроллером.
+
+- [Аппаратная документация GemilaiMate](README.gemilaimate.md)
+- [KiCad, Gerber, BOM и жгуты Carrier, Shield и Compact](hardware/)
+- [Штатная плата Gemilai 3007](docs/gemilai-3007-stock-board.md) и [схема подключения Compact](docs/compact-wiring.html)
+- [Разработка и сборка](docs/development.md) · [Прошивка и проверенные конфигурации](docs/flashing.md)
+
+Shield и Compact прошли низковольтные стендовые проверки с оригинальной прошивкой. Испытания переделки в кофемашине ещё не завершены. [Shield](docs/shield-bench-2026-12-01.md) · [Compact](docs/compact-bench-2026-12-04.md)
+
+## Исходный проект GaggiMate
+
 <p align="center">
 <img src="docs/assets/logo.png" alt="Logo" width="250px" />
 <br />

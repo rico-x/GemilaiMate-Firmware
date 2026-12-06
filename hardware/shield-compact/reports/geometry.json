@@ -1,0 +1,23 @@
+{
+  "pcb_sha256": "4dfb7a79e3d45e0a29e8b60b5ae39ebfdc1fa8c1b8d83610b23cbd98774c28f2",
+  "board_size_mm": [
+    76,
+    61
+  ],
+  "copper_layers": 2,
+  "minimum_usb_pad_gap_mm": 0.22,
+  "fabrication_clearance_floor_mm": 0.21,
+  "mount_copper_keepout_radius_mm": 2.5,
+  "power_min_track_mm": 0.3,
+  "signal_min_track_mm": 0.2,
+  "usb_min_track_mm": 0.2,
+  "visible_text_via_overlaps": 0,
+  "unfilled_via_drill_smd_overlaps": 0,
+  "all_actual_pad_coordinates_match": true,
+  "inner_ground_plane": false,
+  "outer_ground_pours": true,
+  "nominal_module_body_overlap": false,
+  "actual_clone_dimensions_verified": false,
+  "usb_plug_physical_test": false,
+  "hardware_tested": false
+}
