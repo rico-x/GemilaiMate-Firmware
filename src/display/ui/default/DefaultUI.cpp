@@ -1,4 +1,5 @@
 #include "DefaultUI.h"
+#include "i18n/DisplayLocale.h"
 
 #include <WiFi.h>
 #include <display/core/Controller.h>
@@ -578,6 +579,7 @@ void DefaultUI::onVolumetricDelete() {
 }
 
 void DefaultUI::setupPanel() {
+    gm_display_init_locale(controller->getSettings());
     ui_init();
     gaugeSetpointsInside = controller->areGaugeSetpointsInside();
     applyGaugeSetpointStyle(gaugeSetpointsInside);
@@ -825,7 +827,7 @@ void DefaultUI::updateSystemStatus() {
     systemStatus.wifi(!apActive && WiFi.status() == WL_CONNECTED);
     const bool error = controller->getSystemState() != SYSTEM_READY;
     systemStatus.error(error);
-    const String errorLabel = error ? getErrorMessage() : "";
+    const String errorLabel = error ? gm_display_tr(getErrorMessage().c_str()) : "";
     if (stringChanged(systemStatus.error_label(), errorLabel.c_str()))
         systemStatus.error_label(errorLabel.c_str());
     systemStatus.volumetric_available(controller->isVolumetricAvailable());
@@ -843,7 +845,9 @@ void DefaultUI::updateSystemStatus() {
     const String ip = apActive ? String("4.4.4.1") : WiFi.localIP().toString();
     if (stringChanged(systemStatus.ip(), ip.c_str()))
         systemStatus.ip(ip.c_str());
-    const String network = apActive ? String("GaggiMate") : systemStatus.wifi() ? settings.getWifiSsid() : String("Disconnected");
+    const String network = apActive              ? String("GaggiMate")
+                           : systemStatus.wifi() ? settings.getWifiSsid()
+                                                 : String(gm_display_tr("Disconnected"));
     if (stringChanged(systemStatus.network(), network.c_str()))
         systemStatus.network(network.c_str());
     systemStatus.ap_active(apActive);
@@ -875,7 +879,7 @@ void DefaultUI::updateWarnings() {
     warnings.temperatureError(wm.isError(WARNING_TEMPERATURE));
     warnings.cleanWarn(wm.isWarn(WARNING_BACKFLUSH) || wm.isWarn(WARNING_DESCALING));
     warnings.cleanError(wm.isError(WARNING_BACKFLUSH) || wm.isError(WARNING_DESCALING));
-    const String labels = wm.getLabels();
+    const String labels = wm.getLabels(gm_display_tr);
     if (stringChanged(warnings.labels(), labels.c_str()))
         warnings.labels(labels.c_str());
 }
@@ -1002,15 +1006,15 @@ void DefaultUI::updateBrewProcess() {
     brewProcess.boiler_target_temperature(bp->getTemperature());
     brewProcess.current_volume(bp->currentVolume);
 
-    const char *phaseType = phase.phase == PhaseType::PHASE_TYPE_BREW ? "BREW" : "INFUSION";
+    const char *phaseType = gm_display_tr(phase.phase == PhaseType::PHASE_TYPE_BREW ? "BREW" : "INFUSION");
     if (stringChanged(brewProcess.phase_type(), phaseType))
         brewProcess.phase_type(phaseType);
 
-    String phaseName = "Finished";
+    String phaseName = gm_display_tr("Finished");
     if (active) {
         phaseName = phase.name;
     } else if (controller->getSettings().isDelayAdjust() && !process->isComplete()) {
-        phaseName = "Calibrating...";
+        phaseName = gm_display_tr("Calibrating...");
     }
     if (stringChanged(brewProcess.phase_name(), phaseName.c_str()))
         brewProcess.phase_name(phaseName.c_str());

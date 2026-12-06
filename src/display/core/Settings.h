@@ -314,6 +314,8 @@ class Settings {
     String getStartupProfile() const { return startupProfile.get(); }
     const std::vector<String> &getFavoritedProfiles() const { return favoritedProfiles.get(); }
     std::vector<String> getProfileOrder() const { return profileOrder.get(); }
+    bool isRussianDisplay() const { return russianDisplay.get(); }
+    void setRussianDisplay(bool enabled) { russianDisplay.set(enabled); }
     int getMainBrightness() const { return mainBrightness.get(); }
     int getStandbyBrightness() const { return standbyBrightness.get(); }
     int getStandbyBrightnessTimeout() const { return standbyBrightnessTimeout.get(); }
@@ -591,6 +593,7 @@ class Settings {
     Property<String, MachineProfileSelectionCodec> machineProfileSelection{registry, "mc_profile", ""};
 
     // Display settings
+    Property<bool> russianDisplay{registry, "ui_ru", false};
     Property<int> mainBrightness{registry, "main_b", 16};
     Property<int> standbyBrightness{registry, "standby_b", 8};
     Property<int> standbyBrightnessTimeout{registry, "standby_bt", 60000}; // 60 seconds default

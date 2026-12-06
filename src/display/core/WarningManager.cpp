@@ -104,7 +104,7 @@ bool WarningManager::hasError() const {
 }
 
 // Newline-separated labels of every active warning that is not ignored, for the confirm screens.
-String WarningManager::getLabels() const {
+String WarningManager::getLabels(const char *(*translate)(const char *)) const {
     String labels;
     for (int i = 0; i < WARNING_TYPE_COUNT; i++) {
         const auto type = static_cast<WarningType>(i);
@@ -112,7 +112,8 @@ String WarningManager::getLabels() const {
             continue;
         if (labels.length() > 0)
             labels += "\n";
-        labels += WARNING_INFO[i].label;
+        const char *label = WARNING_INFO[i].label;
+        labels += translate ? translate(label) : label;
     }
     return labels;
 }
