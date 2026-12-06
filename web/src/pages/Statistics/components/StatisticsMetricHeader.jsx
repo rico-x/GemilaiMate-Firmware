@@ -1,3 +1,4 @@
+import { unitLabel } from '../../../utils/units.js';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { STATISTICS_DENSE_VALUE_CLASS, STATISTICS_METRIC_LABEL_CLASS } from './statisticsUi';
 
@@ -25,7 +26,7 @@ export function StatisticsMetricHeader({
           <span className={`truncate ${valueClassName} ${STATISTICS_DENSE_VALUE_CLASS}`}>
             {value}
           </span>
-          {unit ? <span className='text-base-content/55 text-xs'>{unit}</span> : null}
+          {unit ? <span className='text-base-content/55 text-xs'>{unitLabel(unit)}</span> : null}
         </div>
         <div className={`mt-1 truncate ${STATISTICS_METRIC_LABEL_CLASS}`}>{label}</div>
       </div>

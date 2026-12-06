@@ -1,3 +1,4 @@
+import { formatUnit } from '../../../utils/units.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -72,8 +73,7 @@ function MetricCell({
             <>
               <span className='text-base-content/30 mx-0.5 text-xs'>/</span>
               <span className='text-success text-xs font-semibold'>
-                {target}
-                {unit}
+                {unit === '°C' ? `${target}${unit}` : unit ? formatUnit(target, unit) : target}
               </span>
             </>
           )}

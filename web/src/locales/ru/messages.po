@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# профиль} few {# профиля} many {# про
 msgid "{0, plural, one {# shot} other {# shots}}"
 msgstr "{0, plural, one {# пролив} few {# пролива} many {# проливов} other {# проливов}}"
 
+#. placeholder {0}: Number(shotInterval)
+#: src/pages/Settings/tabs/CleaningSection.jsx
+msgid "{0, plural, one {shot} other {shots}}"
+msgstr "{0, plural, one {пролив} few {пролива} many {проливов} other {пролива}}"
+
 #. placeholder {0}: formatStopReason(target.type)
 #: src/pages/ShotAnalyzer/services/analyzer/skippedPhases.js
 msgid "{0} (skipped)"
@@ -130,8 +135,8 @@ msgid "{totalFilteredItems, plural, one {This will permanently delete the # shot
 msgstr "{totalFilteredItems, plural, one {Будет удалён # пролив, соответствующий поиску и фильтрам. Действие необратимо.} few {Будут удалены # пролива, соответствующие поиску и фильтрам на всех страницах. Действие необратимо.} many {Будет удалено # проливов, соответствующих поиску и фильтрам на всех страницах. Действие необратимо.} other {Будет удалено # проливов, соответствующих поиску и фильтрам на всех страницах. Действие необратимо.}}"
 
 #: src/pages/ShotHistory/index.jsx
-msgid "{totalFilteredItems} of {historyCount} shots"
-msgstr "{totalFilteredItems} из экстрактов эспрессо {historyCount}"
+msgid "{totalFilteredItems} of {historyCount, plural, one {# shot} other {# shots}}"
+msgstr "{totalFilteredItems} из {historyCount, plural, one {# пролива} few {# проливов} many {# проливов} other {# пролива}}"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "* Restart required for Wi-Fi, Timezone, or Plugin changes."
@@ -338,7 +343,7 @@ msgstr "Все проливы"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Alt Relay / SSR2 Function"
-msgstr "Альтернативное реле/функция SSR2"
+msgstr "Функция реле SSR2"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Analysis complete."
@@ -387,7 +392,7 @@ msgstr "Вы уверены, что хотите удалить «{itemName}»?"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "At how many bars should the pump assist stop. This makes it so the pump will only run when steam is flowing."
-msgstr "На каком уровне бар должен остановиться насос? Благодаря этому насос будет работать только при наличии пара."
+msgstr "Давление, при котором отключается подпитка. Помпа работает лишь во время подачи пара, пока давление ниже этого порога."
 
 #: src/services/VisualizerService.js
 msgid "Authentication failed - please check your username and password"
@@ -587,6 +592,16 @@ msgstr "Баланс/Вкус"
 msgid "Balanced"
 msgstr "Сбалансированный"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "bar"
+msgstr "бар"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "bar·s/mL"
+msgstr "бар·с/мл"
+
 #: src/pages/ShotAnalyzer/utils/constants.js
 msgid "Basic Metrics"
 msgstr "Основные метрики"
@@ -653,7 +668,7 @@ msgstr "Пролив"
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Brew button"
-msgstr "Кнопка пролива"
+msgstr "Пролив"
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Brew Button Behavior"
@@ -840,11 +855,11 @@ msgstr "Очистка и обслуживание"
 
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Clear date filter"
-msgstr "Сбросить фильтр по дате"
+msgstr "Сбросить даты"
 
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Clear Date Filter"
-msgstr "Сбросить фильтр по дате"
+msgstr "Сбросить даты"
 
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Clear filters and selections ({resetAriaCount})"
@@ -994,7 +1009,7 @@ msgstr "Настройте сбор и фильтрацию, затем тари
 
 #: src/pages/ShotAnalyzer/utils/columns.js
 msgid "Configured Scale Delay (ms)"
-msgstr "Настроенная задержка масштабирования (мс)"
+msgstr "Заданная задержка весов (мс)"
 
 #: src/components/ConfirmButton.jsx
 #: src/pages/ProfileList/index.jsx
@@ -1115,7 +1130,7 @@ msgstr "Не удалось удалить пролив {id}. Пожалуйст
 
 #: src/pages/ShotHistory/index.jsx
 msgid "Could not export any shots. Please try again."
-msgstr "Не удалось экспортировать экстракты эспрессо. Пожалуйста, попробуйте еще раз."
+msgstr "Не удалось экспортировать ни одного пролива. Повторите попытку."
 
 #: src/pages/ProfileEdit/ProfileImageUpload.jsx
 msgid "Could not generate an image."
@@ -1159,7 +1174,7 @@ msgstr "Давление срабатывания грибовидного кл�
 
 #: src/components/Navigation.jsx
 msgid "Crafted with <0>{randomIcon}</0> in Italy by <1>Caffinnova S.r.l.</1>"
-msgstr "Оформлено с <0>{randomIcon}</0> В Италии по <1>Caffinnova S.r.l.</1>"
+msgstr "Сделано с <0>{randomIcon}</0> в Италии. Автор — <1>Caffinnova S.r.l.</1>"
 
 #: src/pages/ProfileEdit/index.jsx
 msgid "Create Profile"
@@ -1175,7 +1190,7 @@ msgstr "Текущие коэффициенты:"
 
 #: src/components/OverviewChart.jsx
 msgid "Current Flow"
-msgstr "Текущий поток"
+msgstr "Текущий расход"
 
 #: src/components/OverviewChart.jsx
 #: src/pages/ShotHistory/HistoryChart.jsx
@@ -1320,7 +1335,7 @@ msgstr "День"
 
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "days"
-msgstr "дни"
+msgstr "дн."
 
 #: src/pages/Statistics/components/ActivityHeatmap.jsx
 msgid "Days active: <0>{daysWithShots}</0>"
@@ -1395,7 +1410,7 @@ msgstr "Удалить проливы по фильтру"
 
 #: src/pages/ShotHistory/index.jsx
 msgid "Delete filtered shots ({totalFilteredItems})"
-msgstr "Удалить отфильтрованные экстракты эспрессо ({totalFilteredItems})"
+msgstr "Удалить проливы по фильтру ({totalFilteredItems})"
 
 #: src/pages/ShotHistory/index.jsx
 msgid "Delete filtered shots?"
@@ -1441,7 +1456,7 @@ msgstr "Удалить это расписание"
 #. placeholder {1}: failedIds.join(', ')
 #: src/pages/ShotHistory/index.jsx
 msgid "Deleted {done} of {0} shots. Failed: {1}"
-msgstr "Удалены {done} из экстрактов эспрессо {0}. Не удалось: {1}"
+msgstr "Удалено {done} из {0}. Не удалось удалить записи: {1}."
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Deleted profile"
@@ -1540,7 +1555,7 @@ msgstr "Вы действительно хотите экспортироват�
 
 #: src/pages/ShotAnalyzer/components/library/LibraryDropdown.jsx
 msgid "Do you really want to export all {count} filtered shots? (Shots are downloaded individually, one after the other.)"
-msgstr "Вы действительно хотите экспортировать все экстракты эспрессо, отфильтрованные {count}? (экстракты эспрессо загружаются индивидуально, один за другим.)"
+msgstr "Экспортировать проливы по фильтру ({count})? Файлы будут скачаны по одному."
 
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/pages/SetupWizard/index.jsx
@@ -1573,7 +1588,7 @@ msgstr "Масса напитка (г)"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Download Support Data"
-msgstr "Загрузить данные поддержки"
+msgstr "Скачать данные для поддержки"
 
 #: src/pages/ShotAnalyzer/components/shotChart/constants.js
 msgid "Downloading export..."
@@ -1581,11 +1596,11 @@ msgstr "Загрузка экспорта…"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Downloading shot #{shotId}"
-msgstr "Загрузка экстракта эспрессо #{shotId}"
+msgstr "Скачивание пролива №{shotId}"
 
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Drag and drop files onto the status bar or use the import icons in the shot and profile badges."
-msgstr "Перетащите файлы в строку состояния или используйте значки импорта на значках извлечения эспрессо и профилях."
+msgstr "Перетащите файлы на строку состояния или воспользуйтесь значками импорта в полях пролива и профиля."
 
 #: src/pages/ProfileList/index.jsx
 msgid "Drag disabled on search result"
@@ -1597,7 +1612,7 @@ msgstr "Перетащите для изменения порядка"
 
 #: src/pages/ShotAnalyzer/components/library/AnalyzerPanelSlot.jsx
 msgid "Drop shot or profile JSON here"
-msgstr "Перетащите сюда извлечение эспрессо или профиль JSON."
+msgstr "Перетащите сюда JSON-файл пролива или профиля"
 
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Dual boiler"
@@ -1647,7 +1662,7 @@ msgstr "Продолжительность:"
 
 #: src/pages/ProfileList/index.jsx
 msgid "Duration: {duration}s"
-msgstr "Продолжительность: {duration} с."
+msgstr "Длит.: {duration} с"
 
 #: src/components/PumpFlowCalibration/IdleSection.jsx
 msgid "During the shot, adjust the valve so pressure reaches 1 bar, then 9 bar. Keep it stable during the <0>Measure</0> phases (10 s each)."
@@ -1757,7 +1772,7 @@ msgstr "Дата окончания"
 #: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
 msgctxt "keyboard key"
 msgid "Enter"
-msgstr "Войти"
+msgstr "Enter"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Enter 2 values (flow at 1 bar, flow at 9 bar)"
@@ -1836,7 +1851,7 @@ msgstr "Даже заполнить"
 
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Every"
-msgstr "Каждый"
+msgstr "Каждые"
 
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "Examples"
@@ -1848,7 +1863,7 @@ msgstr "Чрезмерная задержка при записи сэмплов
 
 #: src/pages/ProfileList/index.jsx
 msgid "Exit on: {value}"
-msgstr "Выход: {value}"
+msgstr "Стоп: {value}"
 
 #: src/pages/Statistics/components/PhaseStatistics.jsx
 msgid "Exit Reasons"
@@ -1945,7 +1960,7 @@ msgstr "Экспортировать данные пролива"
 #. placeholder {1}: targets.length
 #: src/pages/ShotHistory/index.jsx
 msgid "Exported {0} of {1} shots ({failed} failed)."
-msgstr "Экспортированы {0} экстрактов эспрессо {1} (не удалось выполнить {failed})."
+msgstr "Экспортировано {0} из {1}. Ошибок: {failed}."
 
 #. placeholder {0}: exportProgress.current
 #. placeholder {1}: exportProgress.total
@@ -1969,7 +1984,7 @@ msgstr "Внешний светодиод ({extLedPct}%)"
 #: src/pages/ProfileList/index.jsx
 msgctxt "profile tab"
 msgid "Extraction"
-msgstr "Добыча"
+msgstr "Экстракция"
 
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "Friday, one letter"
@@ -1987,11 +2002,11 @@ msgstr "фактор"
 
 #: src/pages/ShotAnalyzer/services/LibraryService.js
 msgid "Failed to load shot {idStr}: HTTP {status}"
-msgstr "Не удалось загрузить экстракт эспрессо {idStr}: HTTP {status}."
+msgstr "Не удалось загрузить пролив {idStr}. Ошибка HTTP {status}."
 
 #: src/pages/Statistics/components/statisticsView/hooks.js
 msgid "Failed to load shots/profiles for filtering."
-msgstr "Не удалось загрузить экстракты/профили эспрессо для фильтрации."
+msgstr "Не удалось загрузить проливы и профили для фильтрации."
 
 #: src/pages/Statistics/components/statisticsView/hooks.js
 msgid "Failed to load statistics. Please try again."
@@ -2079,7 +2094,7 @@ msgstr "Ограничение расхода"
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Flow rate in grams per second"
-msgstr "Скорость потока в граммах в секунду"
+msgstr "Массовый расход в граммах в секунду"
 
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 msgid "Flow target"
@@ -2153,7 +2168,7 @@ msgstr "Пятница"
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgctxt "date range start"
 msgid "From"
-msgstr "От"
+msgstr "С"
 
 #: src/pages/DashboardSettings/index.jsx
 msgctxt "panel view"
@@ -2164,9 +2179,19 @@ msgstr "Полный"
 msgid "Further Resources"
 msgstr "Дополнительные ресурсы"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "g"
+msgstr "г"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "g/s"
+msgstr "г/с"
+
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "GaggiMate (GM)"
-msgstr "ГаггиМейт (GM)"
+msgstr "GaggiMate (GM)"
 
 #: src/pages/SetupWizard/PluginsStep.jsx
 msgid "GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
@@ -2321,7 +2346,7 @@ msgstr "Мощность нагревателя"
 
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Heater Wattage (W)"
-msgstr "Мощность нагревателя (Вт)"
+msgstr "Мощность ТЭНа (Вт)"
 
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Heater wattage in Watts (e.g. Gaggia Classic: 1360 W, Rancilio Silvia 120V: 950W, Rancilio Silvia 230V: 1100W)."
@@ -2403,11 +2428,11 @@ msgstr "Удержание запускает промывку до тех по�
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Home Assistant Discovery Topic"
-msgstr "Тема открытия «Домашний помощник»"
+msgstr "Топик обнаружения Home Assistant"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Home Assistant over MQTT (Deprecated)"
-msgstr "Домашний помощник через MQTT (устарело)"
+msgstr "Home Assistant через MQTT (устарело)"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "HomeKit Setup Code"
@@ -2448,7 +2473,7 @@ msgstr "Если он не может подключиться, GaggiMate сно
 #: src/utils/warnings.js
 msgctxt "warning level"
 msgid "Ignore"
-msgstr "игнорировать"
+msgstr "Игнор."
 
 #: src/pages/Settings/index.jsx
 msgid "Ignored unknown entries: {ignoredEntries}"
@@ -2470,7 +2495,7 @@ msgstr "Импорт"
 
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Import a shot file or select one from your library to start analyzing."
-msgstr "Импортируйте файл извлечения эспрессо или выберите его из своей библиотеки, чтобы начать анализ."
+msgstr "Для анализа импортируйте файл пролива или выберите пролив из библиотеки."
 
 #: src/components/MachineProfileControl.jsx
 msgid "Import configuration"
@@ -2577,6 +2602,11 @@ msgstr "Недопустимое значение {field}: {valueError}."
 msgid "iOS only lets GaggiMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
 msgstr "iOS позволяет GaggiMate оставаться на связи с вашими компьютерами только тогда, когда приложение открыто. Уведомления прекращаются через несколько секунд после переключения на другое приложение или блокировки телефона."
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "KB"
+msgstr "КБ"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Keep selected profile"
 msgstr "Сохранить выбранный профиль"
@@ -2611,7 +2641,7 @@ msgstr "На прошлой неделе"
 
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Last: {lastTime} · {shotsSince, plural, one {# shot since} other {# shots since}}"
-msgstr "Последний пролив: {lastTime} · {shotsSince, plural, one {# пролив} few {# пролива} many {# проливов} other {# проливов}} с тех пор"
+msgstr "Последний раз: {lastTime} · с тех пор {shotsSince, plural, one {# пролив} few {# пролива} many {# проливов} other {# пролива}}"
 
 #: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
 msgid "Length (Long)"
@@ -2713,7 +2743,7 @@ msgstr "Загрузка данных пролива…"
 
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Local Browser Storage (WEB)"
-msgstr "Локальное хранилище браузера (WEB)"
+msgstr "Хранилище браузера (WEB)"
 
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "Local browser time is used."
@@ -2793,7 +2823,7 @@ msgstr "События кофеварки"
 
 #: src/pages/Home/cards/ActionCard.jsx
 msgid "Machine is ready, wake up to use"
-msgstr "Машина готова, просыпайтесь, чтобы использовать"
+msgstr "Кофеварка готова, выведите её из режима ожидания"
 
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Machine not listed? Continue setup and configure it later."
@@ -2902,7 +2932,7 @@ msgstr "Максимальное количество проливов, закр
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Maximum Flow"
-msgstr "Максимальный поток"
+msgstr "Максимальный расход"
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Maximum Flow (0 = Ignore)"
@@ -2919,6 +2949,11 @@ msgstr "Максимальное давление (0 = игнорировать)
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Maximum Pump Power (0 - 1)"
 msgstr "Максимальная мощность насоса (0–1)"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "MB"
+msgstr "МБ"
 
 #: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
 msgid "MediaRecorder is not supported in this browser."
@@ -2970,6 +3005,16 @@ msgctxt "column type"
 msgid "Min/Max"
 msgstr "Мин/Макс"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "ml"
+msgstr "мл"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "ml/s"
+msgstr "мл/с"
+
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "smart grind mode"
 msgid "Mode"
@@ -2981,7 +3026,7 @@ msgstr "Селектор режима"
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Momentary Buttons"
-msgstr "Мгновенные кнопки"
+msgstr "Кнопки без фиксации"
 
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
@@ -3037,6 +3082,11 @@ msgstr "MQTT-порт"
 #: src/pages/Settings/PluginCard.jsx
 msgid "MQTT User"
 msgstr "Пользователь MQTT"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "ms"
+msgstr "мс"
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Multi-Compare"
@@ -3204,7 +3254,7 @@ msgstr "Давление не измерялось. Убедитесь, что �
 
 #: src/pages/ShotAnalyzer/components/library/libraryDisplay.js
 msgid "No Profile Loaded"
-msgstr "Ни один профиль не загружен"
+msgstr "Нет профиля"
 
 #: src/pages/ShotAnalyzer/services/analyzer/shotAnalysis.js
 msgid "No sample data available for analysis."
@@ -3218,19 +3268,19 @@ msgstr "Весы не найдены"
 #: src/pages/ShotAnalyzer/components/library/libraryDisplay.js
 #: src/pages/ShotAnalyzer/components/useShotNotesState.js
 msgid "No Shot Loaded"
-msgstr "Пролив не загружен"
+msgstr "Нет пролива"
 
 #: src/pages/ShotHistory/index.jsx
 msgid "No shots available"
-msgstr "Экстракты эспрессо недоступны."
+msgstr "Нет проливов"
 
 #: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
 msgid "No shots found for the selected filters."
-msgstr "Для выбранных фильтров не найдено экстрактов эспрессо."
+msgstr "По выбранным фильтрам проливов нет."
 
 #: src/pages/ShotHistory/index.jsx
 msgid "No shots match your search and filter criteria"
-msgstr "Ни один экстракт эспрессо не соответствует критериям поиска и фильтра."
+msgstr "По заданным условиям проливов нет."
 
 #: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
 msgid "No Statistics Built Yet"
@@ -3250,7 +3300,7 @@ msgstr "Нет доступной временной метки"
 
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "No valid gains were produced. Your existing PID settings have been preserved. Try increasing Test Duration or confirm the boiler was cold at start."
-msgstr "Никакой достоверной выгоды получено не было. Существующие настройки PID сохранены. Попробуйте увеличить продолжительность теста или убедитесь, что при запуске котел был холодным."
+msgstr "Не удалось подобрать коэффициенты. Предыдущие настройки ПИД-регулятора сохранены. Увеличьте время теста или убедитесь, что к началу теста бойлер остыл."
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgctxt "button behavior"
@@ -3280,7 +3330,7 @@ msgstr "Не обнаружено"
 
 #: src/utils/pumpFlowCalibration.js
 msgid "Not enough samples for tp={targetPressure} bar (Measure phase). Was the valve closed enough to reach {targetPressure} bar?"
-msgstr "Недостаточно образцов для столбца tp={targetPressure} (этап измерения). Был ли клапан закрыт достаточно, чтобы достичь бара {targetPressure}?"
+msgstr "Недостаточно замеров для {targetPressure} бар в фазе измерения. Был ли клапан прикрыт достаточно, чтобы давление достигло {targetPressure} бар?"
 
 #: src/app/MachineSetup.jsx
 msgid "Not found"
@@ -3365,7 +3415,7 @@ msgstr "В поле профиля можно импортировать тол�
 
 #: src/pages/ShotAnalyzer/components/library/libraryImport.js
 msgid "Only shot files can be imported in the shot field."
-msgstr "В поле извлечения эспрессо можно импортировать только файлы извлечения эспрессо."
+msgstr "В это поле можно импортировать только файлы проливов."
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
@@ -3428,7 +3478,7 @@ msgstr "Откройте приложение «Домой» на своем у�
 
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Opens imported external shots and profiles temporarily without saving them to the browser library."
-msgstr "Временно открывает импортированные внешние экстракты и профили эспрессо, не сохраняя их в библиотеке браузера."
+msgstr "Временно открывает импортированные проливы и профили без сохранения в библиотеке браузера."
 
 #: src/pages/ProfileEdit/ProfileMainInformation.jsx
 msgid "Optional description for this profile"
@@ -3441,7 +3491,7 @@ msgstr "ИЛИ"
 
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Or every"
-msgstr "Или каждый"
+msgstr "Или каждые"
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Other network…"
@@ -3618,7 +3668,7 @@ msgstr "закреплено: используйте true или false."
 
 #: src/components/PumpFlowCalibration/IdleSection.jsx
 msgid "Place a scale with a cup under the steam wand. Close the steam valve just enough so the machine can reach the target pressure during each <0>Build</0> phase."
-msgstr "Поместите шкалу с чашкой под паровой палочкой. Закройте паровой клапан достаточно, чтобы машина могла достичь целевого давления во время каждого из них. <0>строить</0> Фаза."
+msgstr "Поставьте весы с чашкой под паровую трубку. Прикройте паровой клапан настолько, чтобы кофеварка достигала заданного давления в каждой фазе <0>набора давления</0>."
 
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Play statistics"
@@ -3680,7 +3730,7 @@ msgstr "Предпочитать Bluetooth-весы"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Prefer Hardware Scale (Built-in)"
-msgstr "Предпочитайте аппаратное масштабирование (встроенное)"
+msgstr "Предпочитать встроенные весы"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Preferred Scale Source"
@@ -3724,7 +3774,7 @@ msgstr "Предустановки…"
 
 #: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
 msgid "Press <0><1/></0> to build a statistic."
-msgstr "Пресса <0><1/></0> Чтобы построить статистику."
+msgstr "Нажмите <0><1/></0>, чтобы построить статистику."
 
 #: src/components/ExtendedProfileChart.jsx
 #: src/pages/Home/cards/ProfileCard.jsx
@@ -3780,7 +3830,7 @@ msgstr "Предел давления"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure Offset"
-msgstr "Смещение показаний давления"
+msgstr "Смещение давления"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Pressure peaked above 12.5 bar. That works, but you may want to adjust the OPV to around 10–11 bar."
@@ -3843,7 +3893,7 @@ msgstr "Профессиональный профиль"
 #: src/pages/DashboardSettings/index.jsx
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Process Controls First"
-msgstr "Контроль процесса в первую очередь"
+msgstr "Сначала управление"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Processing shot history files ({current}/{total})"
@@ -3934,7 +3984,7 @@ msgstr "Статистика профиля"
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Profile Stats"
-msgstr "Статистика профиля"
+msgstr "Статистика"
 
 #: src/pages/ProfileList/index.jsx
 msgid "Profile type: {typeText}"
@@ -3998,7 +4048,7 @@ msgstr "Сопротивление кофейной таблетки (с·√б�
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pump Assist Cutoff"
-msgstr "Порог вспомогательной подачи"
+msgstr "Порог отключения подпитки"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 #: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
@@ -4027,7 +4077,7 @@ msgstr "Регулирование расхода насоса"
 
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Pump flow mode (PRO feature)"
-msgstr "Режим потока насоса (функция PRO)"
+msgstr "Режим расхода насоса (функция Pro)"
 
 #: src/pages/ShotAnalyzer/utils/formatting.js
 msgid "Pump Flow Stop"
@@ -4417,6 +4467,11 @@ msgstr "Запустить мастер настройки"
 msgid "Running shot..."
 msgstr "Идёт пролив…"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "s"
+msgstr "с"
+
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "Saturday, one letter"
 msgid "S"
@@ -4426,6 +4481,11 @@ msgstr "С"
 msgctxt "Sunday, one letter"
 msgid "S"
 msgstr "В"
+
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "s·√bar/mL"
+msgstr "с·√бар/мл"
 
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 msgid "Safety timeout"
@@ -4451,6 +4511,7 @@ msgstr "суббота"
 #: src/app/MachineSetup.jsx
 #: src/pages/ProfileEdit/ExtendedProfileForm.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
+#: src/pages/Settings/StickyFormFooter.jsx
 #: src/pages/ShotHistory/ShotNotesCard.jsx
 msgid "Save"
 msgstr "Сохранить"
@@ -4463,11 +4524,11 @@ msgstr "Сохранить"
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarModeHint.jsx
 msgctxt "import mode badge"
 msgid "SAVE"
-msgstr "СОХРАНИТЬ"
+msgstr "SAVE"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save & Restart"
-msgstr "Сохранить и перезапустить"
+msgstr "Сохранить и перезапуск"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Save as New Preset"
@@ -4499,7 +4560,6 @@ msgid "Save profile"
 msgstr "Сохранить профиль"
 
 #: src/pages/Settings/index.jsx
-#: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save Settings"
 msgstr "Сохранить настройки"
 
@@ -4517,7 +4577,7 @@ msgstr "Сохранить в браузере. Нажмите, чтобы вр�
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarModeHint.jsx
 msgid "Save to Browser. Imported shots and profiles will now be saved to the browser library."
-msgstr "Сохранить в браузере. Импортированные экстракты и профили эспрессо теперь будут сохраняться в библиотеке браузера."
+msgstr "Сохранение в браузере. Импортированные проливы и профили будут добавлены в библиотеку браузера."
 
 #: src/components/PumpFlowCalibration/Footer.jsx
 msgid "Save to machine"
@@ -4692,7 +4752,7 @@ msgstr "Выберите один или несколько профилей."
 
 #: src/pages/Statistics/components/statisticsView/helpers.js
 msgid "Select one or more shots."
-msgstr "Выберите один или несколько экстрактов эспрессо."
+msgstr "Выберите один или несколько проливов."
 
 #: src/pages/ProfileEdit/ProfileTypeSelection.jsx
 msgid "Select Pro profile type"
@@ -4737,7 +4797,7 @@ msgstr "Выбранный профиль"
 
 #: src/components/MachineProfileControl.jsx
 msgid "Selecting a profile prefills the values. Save to apply. Choose Custom to edit machine values."
-msgstr "При выборе профиля значения предварительно заполняются. Сохраните, чтобы подать заявку. Выберите «Пользовательский», чтобы редактировать машинные значения."
+msgstr "Выбор профиля подставит его параметры. Сохраните, чтобы применить. Чтобы задать параметры вручную, выберите «Пользовательская кофеварка»."
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Selecting calibration profile..."
@@ -4829,7 +4889,7 @@ msgstr "Пролив"
 
 #: src/pages/ShotAnalyzer/services/LibraryService.js
 msgid "Shot {idStr} not found in browser storage"
-msgstr "извлечение эспрессо {idStr} не найдено в памяти браузера"
+msgstr "Пролив {idStr} не найден в хранилище браузера"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTable.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/compare/compareChartConfig.js
@@ -4850,7 +4910,7 @@ msgstr "Анализ проливов"
 
 #: src/pages/ShotAnalyzer/components/library/AnalyzerPanelSlot.jsx
 msgid "Shot and profile import dropzone"
-msgstr "зона извлечения эспрессо и импорта профиля"
+msgstr "Область импорта проливов и профилей"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Shot Card Metrics"
@@ -4875,7 +4935,7 @@ msgstr "данные об пролива недействительны или �
 
 #: src/components/PumpFlowCalibration/api.js
 msgid "Shot file remained empty after {seconds}s"
-msgstr "файл извлечения эспрессо оставался пустым после {seconds}s"
+msgstr "Файл пролива остался пустым через {seconds} с"
 
 #: src/app/appSettings.js
 #: src/app/notifications.js
@@ -4893,7 +4953,7 @@ msgstr "История проливов"
 
 #: src/pages/ShotAnalyzer/services/LibraryService.js
 msgid "Shot ID missing for export"
-msgstr "Для экспорта отсутствует идентификатор извлечения эспрессо"
+msgstr "Для экспорта нужен идентификатор пролива"
 
 #: src/pages/ShotAnalyzer/components/shotChart/MobileMetricPager.jsx
 msgid "Shot metrics"
@@ -4924,15 +4984,11 @@ msgstr "Пролив начался"
 
 #: src/pages/ShotHistory/HistoryCard.jsx
 msgid "Shot uploaded successfully to visualizer.coffee!"
-msgstr "экстракт эспрессо успешно загружен в Visualizer.coffee!"
+msgstr "Пролив загружен на visualizer.coffee"
 
 #: src/components/VisualizerUploadModal.jsx
 msgid "Shot:"
 msgstr "Пролив:"
-
-#: src/pages/Settings/tabs/CleaningSection.jsx
-msgid "shots"
-msgstr "проливы"
 
 #: src/pages/ShotAnalyzer/components/library/LibraryDropdown.jsx
 #: src/pages/Statistics/components/ProfileGroupTable.jsx
@@ -4943,15 +4999,15 @@ msgstr "Проливы"
 
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Shots ({shotPreviewCount})"
-msgstr "экстракты эспрессо ({shotPreviewCount})"
+msgstr "Проливы ({shotPreviewCount})"
 
 #: src/pages/Statistics/components/TrendChart.jsx
 msgid "Shots / {granularityLabel}"
-msgstr "экстракты эспрессо / {granularityLabel}"
+msgstr "Проливы / {granularityLabel}"
 
 #: src/pages/Statistics/components/TrendChart.jsx
 msgid "Shots: {shotCount}"
-msgstr "экстракты эспрессо: {shotCount}"
+msgstr "Проливы: {shotCount}"
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Show"
@@ -5021,7 +5077,7 @@ msgstr "Отображается, когда весы ненадолго тер�
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Shuts off the process ahead of time based on the flow rate to account for any dripping or delays in the control."
-msgstr "Заблаговременно отключает процесс в зависимости от скорости потока, чтобы учесть любые капания или задержки в регулировании."
+msgstr "По текущему расходу останавливает подачу чуть раньше, чтобы учесть остаточные капли и задержку управления."
 
 #: src/components/Navigation.jsx
 msgctxt "dashboard view"
@@ -5075,7 +5131,7 @@ msgstr "журнал не готов, ожидание сброса… ({attempt
 
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Slope Window"
-msgstr "Наклонное окно"
+msgstr "Окно оценки наклона"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Slot {slotNumber}"
@@ -5099,11 +5155,11 @@ msgstr "Создание снимка истории проливов…"
 
 #: src/pages/Statistics/components/statisticsView/helpers.js
 msgid "Some shots have no shot timestamp. Choose how date handling should treat them (Shot = exclude missing, Auto = fallback to upload time, Upload = upload time only)."
-msgstr "Некоторые виды пролива не имеют временной метки пролива. Выберите, как обработка даты должна их обрабатывать (извлечение эспрессо = исключить отсутствующие, Авто = возврат ко времени загрузки, Загрузка = только время загрузки)."
+msgstr "У части проливов нет даты. «Пролив» исключает их, «Авто» подставляет дату загрузки, «Загрузка» использует только дату загрузки всех записей."
 
 #: src/pages/Statistics/components/statisticsView/helpers.js
 msgid "Some shots have no shot timestamp. Choose how date handling should treat them (Shot = exclude missing, Auto = fallback to upload time, Upload = upload time only). Some shots have no usable date at all and may still be excluded from date filtering."
-msgstr "Некоторые виды пролива не имеют временной метки пролива. Выберите, как обработка даты должна их обрабатывать (извлечение эспрессо = исключить отсутствующие, Авто = возврат ко времени загрузки, Загрузка = только время загрузки). Некоторые экстракты эспрессо вообще не имеют даты, которую можно использовать, и их все равно можно исключить из фильтрации по дате."
+msgstr "У части проливов нет даты. «Пролив» исключает их, «Авто» подставляет дату загрузки, «Загрузка» использует только дату загрузки всех записей. Записи без обеих дат могут не попасть в фильтр."
 
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Some shots have no shot timestamp. Choose how date handling should treat them."
@@ -5147,11 +5203,11 @@ msgstr "Яркость в режиме ожидания (0–16)"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Standby Brightness Timeout"
-msgstr "Тайм-аут яркости в режиме ожидания"
+msgstr "Затемнить через"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Standby Timeout"
-msgstr "Время до перехода в режим ожидания"
+msgstr "Время до ожидания"
 
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Start"
@@ -5281,7 +5337,7 @@ msgstr "Уровень воды в паровом бойлере"
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Steam button"
-msgstr "Кнопка пара"
+msgstr "Пар"
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Steam Button Behavior"
@@ -5370,7 +5426,7 @@ msgstr "Хранение и память"
 
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Stores imported external shots and profiles locally in this browser on this device. They are not automatically available in other browsers or on other devices."
-msgstr "Сохраняет импортированные внешние экстракты и профили эспрессо локально в этом браузере на этом устройстве. Они не доступны автоматически в других браузерах или на других устройствах."
+msgstr "Хранит импортированные проливы и профили в этом браузере. Перенос в другой браузер или на другое устройство выполняется вручную."
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Strong"
@@ -5416,7 +5472,7 @@ msgstr "Переключиться на компактный вид"
 
 #: src/pages/ProfileList/index.jsx
 msgid "Switch to extraction tab"
-msgstr "Переключиться на вкладку извлечения"
+msgstr "Открыть вкладку «Экстракция»"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Switch to full view"
@@ -5654,11 +5710,11 @@ msgstr "Повышение температуры: {0} {1} °C"
 
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Temporary View (VIEW)"
-msgstr "Временный просмотр (ПРОСМОТР)"
+msgstr "Временный просмотр (VIEW)"
 
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Test Duration (seconds)"
-msgstr "Продолжительность теста (секунды)"
+msgstr "Время теста (с)"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Test failed"
@@ -5831,7 +5887,7 @@ msgstr "Тема и уведомления"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Thermal Feedforward Gain"
-msgstr "Тепловое усиление прямой связи"
+msgstr "Коэфф. упреждения нагрева"
 
 #: src/app/machines.js
 msgid "this address is not a GaggiMate"
@@ -5859,7 +5915,7 @@ msgstr "Этот профиль включает настройки вне ко�
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "This scale model couldn't be set up."
-msgstr "Не удалось настроить эту масштабную модель."
+msgstr "Не удалось настроить эти весы."
 
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
@@ -5917,7 +5973,7 @@ msgstr "Название"
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgctxt "date range end"
 msgid "To"
-msgstr "Чтобы"
+msgstr "По"
 
 #: src/pages/Home/cards/RecentShotsCard.jsx
 msgid "Today"
@@ -5937,7 +5993,7 @@ msgstr "Сначала переключите закрепленные проф�
 
 #: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
 msgid "Toggle pinned shots first"
-msgstr "Сначала переключить закрепленные экстракты эспрессо"
+msgstr "Переключить показ закреплённых проливов в начале"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTable.jsx
 #: src/pages/Statistics/components/PhaseStatistics.jsx
@@ -6115,11 +6171,11 @@ msgstr "Обновите оба"
 
 #: src/app/AppSettings.jsx
 msgid "Update channel"
-msgstr "Обновить канал"
+msgstr "Канал обновлений"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Update Channel"
-msgstr "Обновить канал"
+msgstr "Канал обновлений"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Update Controller"
@@ -6164,7 +6220,7 @@ msgstr "Обновление прошивки безголового устро�
 #: src/pages/Statistics/components/toolbar/constants.js
 msgctxt "date basis"
 msgid "Upload"
-msgstr "Загрузить"
+msgstr "Загрузка"
 
 #: src/utils/profileImage.js
 msgid "Upload failed"
@@ -6197,7 +6253,7 @@ msgstr "Загрузка…"
 
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Upper bound on the identification test. Most espresso boilers resolve within 60–120 s. Extend if Autotune fails before peak slope is detected."
-msgstr "Верхняя граница идентификационного теста. Большинство бойлеров для эспрессо разрешаются в течение 60–120 с. Продлите, если автонастройка не удалась до того, как был обнаружен пиковый наклон."
+msgstr "Предельная длительность теста. Для большинства бойлеров хватает 60–120 с. Увеличьте время, если автонастройка завершилась до обнаружения максимальной скорости нагрева."
 
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "Use <0>></0>, <1>>=</1>, <2><</2>, <3><=</3>, <4>=</4>"
@@ -6307,12 +6363,12 @@ msgstr "Экспорт видео не поддерживается в этом 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgctxt "import mode"
 msgid "View"
-msgstr "Посмотреть"
+msgstr "Просмотр"
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarModeHint.jsx
 msgctxt "import mode badge"
 msgid "VIEW"
-msgstr "ПОСМОТРЕТЬ"
+msgstr "VIEW"
 
 #: src/pages/Settings/PatchNotes.jsx
 msgid "View on GitHub"
@@ -6328,7 +6384,7 @@ msgstr "Посмотреть статистику по этому профилю
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/MobileStatusActionsMenu.jsx
 msgid "View temporarily"
-msgstr "Посмотреть временно"
+msgstr "Временный просмотр"
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "View temporarily. Click to switch imports to Save to Browser."
@@ -6336,7 +6392,7 @@ msgstr "Посмотреть временно. Нажмите, чтобы пер
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarModeHint.jsx
 msgid "View temporarily. Imported shots and profiles will now open temporarily in the analyzer."
-msgstr "Посмотреть временно. Импортированные экстракты и профили эспрессо теперь временно открываются в анализаторе."
+msgstr "Временный просмотр. Импортированные проливы и профили откроются в анализаторе."
 
 #: src/components/SettingsFormField.jsx
 msgid "Visible"
@@ -6383,7 +6439,7 @@ msgstr "Ожидание, пока ваш контроллер определи�
 #: src/utils/warnings.js
 msgctxt "warning level"
 msgid "Warn"
-msgstr "Предупреждать"
+msgstr "Предупр."
 
 #: src/app/notifications.js
 msgid "Warning"
@@ -6414,7 +6470,7 @@ msgstr "Горячая вода"
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Water button"
-msgstr "Кнопка горячей воды"
+msgstr "Горячая вода"
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Water Button Behavior"
@@ -6462,7 +6518,7 @@ msgstr "Слабый"
 #: src/pages/Statistics/components/toolbar/constants.js
 msgctxt "shot source: browser storage"
 msgid "WEB"
-msgstr "ВЕБ"
+msgstr "WEB"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Web Settings"
@@ -6496,7 +6552,7 @@ msgstr "Неделя: {startText} - {endText}"
 
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "weeks"
-msgstr "недели"
+msgstr "нед."
 
 #: src/pages/DashboardSettings/index.jsx
 #: src/pages/Home/cards/ProfileCard.jsx
@@ -6632,4 +6688,4 @@ msgstr "Ваш телефон должен находиться в той же �
 
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Your saved shots and profiles directly from the GaggiMate internal storage."
-msgstr "Ваши сохраненные экстракты и профили эспрессо непосредственно из внутреннего хранилища GaggiMate."
+msgstr "Проливы и профили из памяти GaggiMate."

@@ -778,3 +778,18 @@ html[data-theme='dark'] .machine-profile-difference,
 html[data-theme='coffee'] .machine-profile-difference {
   color: var(--color-warning);
 }
+
+/* Share the label, control and help rows across side-by-side settings fields. */
+@supports (grid-template-rows: subgrid) {
+  .settings-fields:not(:has(> :not(.form-control))) {
+    row-gap: 0;
+
+    > .form-control {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      min-width: 0;
+      padding-bottom: 1rem;
+    }
+  }
+}

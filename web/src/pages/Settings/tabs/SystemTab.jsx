@@ -2,6 +2,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from 'preact/hoo
 import { Trans, useLingui } from '@lingui/react/macro';
 import { ApiServiceContext, machine } from '../../../services/ApiService.js';
 import { downloadJson } from '../../../utils/download.js';
+import { formatUnit } from '../../../utils/units.js';
 import { SystemTabSkeleton } from '../../../components/skeletons/SettingsSkeletons.jsx';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck';
@@ -98,8 +99,8 @@ function StorageAndMemorySection({ formData }) {
               />
             </div>
             <div className='text-base-content/60 text-xs'>
-              {((formData.spiffsUsed || 0) / 1024).toFixed(1)} KB /{' '}
-              {(formData.spiffsTotal / 1024).toFixed(1)} KB ({formData.spiffsUsedPct}%)
+              {formatUnit(((formData.spiffsUsed || 0) / 1024).toFixed(1), 'KB')} /{' '}
+              {formatUnit((formData.spiffsTotal / 1024).toFixed(1), 'KB')} ({formData.spiffsUsedPct}%)
             </div>
           </div>
         )}
@@ -116,8 +117,8 @@ function StorageAndMemorySection({ formData }) {
               />
             </div>
             <div className='text-base-content/60 text-xs'>
-              {((formData.sdUsed || 0) / 1024 / 1024).toFixed(1)} MB /{' '}
-              {(formData.sdTotal / 1024 / 1024).toFixed(1)} MB ({formData.sdUsedPct}%)
+              {formatUnit(((formData.sdUsed || 0) / 1024 / 1024).toFixed(1), 'MB')} /{' '}
+              {formatUnit((formData.sdTotal / 1024 / 1024).toFixed(1), 'MB')} ({formData.sdUsedPct}%)
             </div>
           </div>
         )}
@@ -136,8 +137,8 @@ function StorageAndMemorySection({ formData }) {
               />
             </div>
             <div className='text-base-content/60 text-xs'>
-              {((formData.heapTotal - formData.heapFree || 0) / 1024).toFixed(1)} kB /{' '}
-              {(formData.heapTotal / 1024).toFixed(1)} kB (
+              {formatUnit(((formData.heapTotal - formData.heapFree || 0) / 1024).toFixed(1), 'KB')} /{' '}
+              {formatUnit((formData.heapTotal / 1024).toFixed(1), 'KB')} (
               {(formData.heapTotal > 0
                 ? ((formData.heapTotal - formData.heapFree) / formData.heapTotal) * 100
                 : 0

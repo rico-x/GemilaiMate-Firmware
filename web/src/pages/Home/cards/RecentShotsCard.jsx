@@ -1,3 +1,4 @@
+import { unitLabel } from '../../../utils/units.js';
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { useSignalEffect } from '@preact/signals';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -122,7 +123,7 @@ function ShotMiniCard({ shot, slots }) {
                 <span className='text-base-content text-sm font-bold'>{value ?? '—'}</span>
                 {value != null && def && (
                   <span className='text-base-content/55 text-xs lg:text-[0.68rem] xl:text-xs'>
-                    {def.unit}
+                    {unitLabel(def.unit)}
                   </span>
                 )}
               </div>

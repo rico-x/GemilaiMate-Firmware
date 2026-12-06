@@ -51,7 +51,7 @@ export function CalibrationTab({ formData, setField }) {
   return (
     <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
       {/* PID Autotune Section */}
-      <Section title={t`PID Autotune`} className='h-full'>
+      <Section title={t`PID Autotune`} className='@container h-full'>
         {autotuneActive && (
           <div className='space-y-4'>
             <div className='w-full'>
@@ -140,7 +140,7 @@ export function CalibrationTab({ formData, setField }) {
               </span>
             </div>
 
-            <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
+            <div className='settings-fields grid grid-cols-1 gap-4 @min-[48rem]:grid-cols-3'>
               <SettingsFormField
                 label={t`Test Duration (seconds)`}
                 htmlFor='testTime'

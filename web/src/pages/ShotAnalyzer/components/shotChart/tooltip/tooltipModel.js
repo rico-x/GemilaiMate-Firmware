@@ -1,3 +1,4 @@
+import { formatUnit } from '../../../../../utils/units.js';
 import {
   EXTERNAL_TOOLTIP_FALLBACK_OFFSET_X,
   TOOLTIP_GROUP_BY_LABEL,
@@ -75,8 +76,8 @@ function buildCompareDifferenceRow(rows) {
   const delta = secondRow.numericValue - firstRow.numericValue;
   const unit = UNIT_BY_LABEL[firstRow.label];
   const deltaPrefix = delta > 0 ? '+' : '';
-  const deltaSuffix = unit ? ` ${unit}` : '';
-  const formattedValue = `${deltaPrefix}${delta.toFixed(1)}${deltaSuffix}`;
+  const signedValue = `${deltaPrefix}${delta.toFixed(1)}`;
+  const formattedValue = unit ? formatUnit(signedValue, unit) : signedValue;
 
   return {
     label: firstRow.label,
@@ -89,7 +90,7 @@ function buildCompareDifferenceRow(rows) {
 }
 
 function formatWaterValue(value) {
-  return Number.isFinite(value) ? `${value.toFixed(1)} ml` : '-';
+  return Number.isFinite(value) ? formatUnit(value.toFixed(1), 'ml') : '-';
 }
 
 function formatPhaseWaterValue(phaseWaterMl, phaseTotalWaterMl) {
@@ -153,7 +154,7 @@ function buildTooltipRowModel(tooltipItem, getHoverWaterValuesAtX, tooltipColorB
     const value = tooltipItem.parsed?.y;
     if (value === null || value === undefined) return null;
     const unit = UNIT_BY_LABEL[label];
-    valueText = unit ? `${value.toFixed(1)} ${unit}` : `${value.toFixed(1)}`;
+    valueText = unit ? formatUnit(value.toFixed(1), unit) : value.toFixed(1);
   }
 
   return {
@@ -232,7 +233,7 @@ function buildCompareExternalTooltipRows({ chart, xValue }) {
         label: baseLabel,
         numericValue: value,
         displayLabel: getShotChartDisplayLabel(baseLabel),
-        valueText: unit ? `${value.toFixed(1)} ${unit}` : `${value.toFixed(1)}`,
+        valueText: unit ? formatUnit(value.toFixed(1), unit) : value.toFixed(1),
         color: dataset.borderColor || '#94a3b8',
       };
     })

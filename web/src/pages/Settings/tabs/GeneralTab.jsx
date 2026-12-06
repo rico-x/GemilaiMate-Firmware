@@ -1,3 +1,4 @@
+import { formatUnit } from '../../../utils/units.js';
 import { grindAvailable } from '../../../utils/grind.js';
 import { computed } from '@preact/signals';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -37,14 +38,14 @@ function WarningLevelSelect({ id, label, icon, value, onChange }) {
       htmlFor={id}
       noMargin
     >
-      <div className='join w-full' role='group' aria-label={t`${label} severity`}>
+      <div className='flex w-full flex-wrap gap-1.5' role='group' aria-label={t`${label} severity`}>
         {WARNING_LEVELS.map(l => (
           <button
             key={l.value}
             type='button'
             id={l.value === current ? id : undefined}
             value={l.value}
-            className={`join-item btn btn-sm flex-1 ${current === l.value ? l.activeClass : 'btn-outline'}`}
+            className={`btn btn-sm h-auto min-h-8 flex-[1_1_auto] px-2 py-1 text-center whitespace-normal ${current === l.value ? l.activeClass : 'btn-outline'}`}
             onClick={onChange}
             aria-pressed={current === l.value}
           >
@@ -100,7 +101,7 @@ export function GeneralTab({
     <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
       {/* User Preferences */}
       <Section title={t`User Preferences`} className='h-full'>
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+        <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
           <SettingsFormField label={t`Startup Mode`} htmlFor='startup-mode' noMargin>
             <select
               id='startup-mode'
@@ -169,7 +170,7 @@ export function GeneralTab({
               onChange={onChange('delayAdjust')}
             />
           </div>
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          <div className='settings-fields grid grid-cols-1 gap-4 sm:grid-cols-2'>
             <InputGroupField
               label={t({ message: 'Brew', context: 'predictive scale delay' })}
               htmlFor='brewDelay'
@@ -236,7 +237,7 @@ export function GeneralTab({
             <div className='mt-1 flex justify-between px-1 text-xs opacity-70' aria-hidden='true'>
               {FLUSH_DURATION_STEPS.map(step => (
                 <span key={step}>
-                  {step === 0 ? t({ message: 'Hold', context: 'flush duration' }) : `${step}s`}
+                  {step === 0 ? t({ message: 'Hold', context: 'flush duration' }) : formatUnit(step, 's')}
                 </span>
               ))}
             </div>
@@ -247,7 +248,7 @@ export function GeneralTab({
       {/* Display Settings — a headless board has no screen to configure */}
       {!headless.value && (
         <Section title={t`Display Settings`} className='h-full'>
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+          <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
             <SettingsFormField label={t`Main Brightness (1-16)`} htmlFor='mainBrightness' noMargin>
               <input
                 id='mainBrightness'
@@ -304,7 +305,7 @@ export function GeneralTab({
                 onChange={onChange('standbyDisplayEnabled')}
               />
             </div>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+            <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
               <SettingsFormField
                 label={t`Standby Brightness (0-16)`}
                 htmlFor='standbyBrightness'
@@ -362,7 +363,7 @@ export function GeneralTab({
       )}
       {!isApp && (
         <Section title={t`Web Settings`} className='h-full'>
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+          <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
             <SettingsFormField label={t`Theme`} htmlFor='webui-theme' noMargin>
               <select
                 id='webui-theme'
@@ -402,7 +403,7 @@ export function GeneralTab({
 
       {/* Network / System Preferences */}
       <Section title={t`System & Network`} className='h-full'>
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+        <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
           <SettingsFormField label={t`Wi-Fi SSID`} htmlFor='wifiSsid' noMargin>
             <input
               id='wifiSsid'
@@ -480,14 +481,14 @@ export function GeneralTab({
       </Section>
 
       {/* Warnings */}
-      <Section title={t`Warnings`} className='h-full'>
+      <Section title={t`Warnings`} className='@container h-full'>
         <p className='text-base-content/70 mb-4 text-sm'>
           <Trans>
             Warnings are shown on the display. An error additionally asks for confirmation before a
             brew starts.
           </Trans>
         </p>
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+        <div className='grid grid-cols-1 gap-4 @min-[36rem]:grid-cols-2'>
           {WARNINGS.map(w => (
             <WarningLevelSelect
               key={w.key}

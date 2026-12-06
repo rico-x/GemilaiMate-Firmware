@@ -143,7 +143,7 @@ export function AnalyzerActionBar({
   return (
     <div>
       <div className={`overflow-hidden transition-all duration-200 ${borderClasses}`}>
-        <div className='shot-analyzer-action-scroll shot-analyzer-status-actions flex w-full items-center gap-1.5 overflow-x-auto overflow-y-hidden px-1.5 py-1 sm:px-2'>
+        <div className='flex w-full flex-wrap items-center gap-x-1.5 gap-y-1 px-1.5 py-1 sm:px-2'>
           <ActionBarNavigationButtons
             navButtonClasses={navButtonClasses}
             canGoPrev={canGoPrev}

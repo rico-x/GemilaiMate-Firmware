@@ -1,3 +1,4 @@
+import { unitLabel } from '../../../../../utils/units.js';
 import { t } from '@lingui/core/macro';
 /**
  * createShotChartConfigs.js
@@ -52,7 +53,7 @@ export function createShotChartConfigs({
   );
   const neutralAxisTickColor = getNeutralAxisTickColor();
   const mainAxisUnitLabels = [
-    { scaleId: 'yMain', label: 'bar / ml/s' },
+    { scaleId: 'yMain', label: `${unitLabel('bar')} / ${unitLabel('ml/s')}` },
     { scaleId: 'yMain', label: t`Phase`, side: 'center', yOffset: 0 },
   ];
   const showWeightAxis = Boolean(showWeightSeries && visibility.weight);
@@ -60,21 +61,21 @@ export function createShotChartConfigs({
   if (showWeightAxis) {
     rightAxisUnitLabels.push({
       scaleId: 'yWeight',
-      label: 'g',
+      label: unitLabel('g'),
       side: 'right',
     });
   }
   if (showPuckResistanceAxis) {
     rightAxisUnitLabels.push({
       scaleId: 'yPuckResistance',
-      label: 's·√bar/mL',
+      label: unitLabel('s·√bar/mL'),
       side: 'right',
     });
   }
   if (showLiquidResistanceAxis) {
     rightAxisUnitLabels.push({
       scaleId: 'yLiquidResistance',
-      label: 'bar·s/mL',
+      label: unitLabel('bar·s/mL'),
       side: 'right',
     });
   }
@@ -91,7 +92,7 @@ export function createShotChartConfigs({
   );
   const tempAxisUnitPadding = getAxisUnitReservedPadding({
     yLabels: tempAxisUnitLabels,
-    xLabel: 's',
+    xLabel: unitLabel('s'),
     reserveXLabelSpace: false,
   });
 
@@ -521,7 +522,7 @@ export function createShotChartConfigs({
           },
           axisUnitLabels: {
             yLabels: tempAxisUnitLabels,
-            xLabel: 's',
+            xLabel: unitLabel('s'),
             xLabelPlacement: 'inside',
             xLabelYOffset: 0,
           },

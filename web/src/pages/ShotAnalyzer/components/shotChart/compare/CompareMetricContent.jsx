@@ -1,3 +1,4 @@
+import { unitLabel } from '../../../../../utils/units.js';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -256,7 +257,7 @@ export function CompareMobileChartControls({
 }
 
 export function getDetailChartUnitLabel(chart) {
-  return UNIT_BY_LABEL[chart.tooltipBaseLabel] || UNIT_BY_LABEL[chart.title] || '';
+  return unitLabel(UNIT_BY_LABEL[chart.tooltipBaseLabel] || UNIT_BY_LABEL[chart.title] || '');
 }
 
 function formatCompareChartTitle(title) {
@@ -342,7 +343,7 @@ function getStatisticsMetricDefinitions(metricLabel = null) {
       {
         key: 'peakPressure',
         label: t`Avg. Peak Pressure`,
-        unit: 'bar',
+        unit: unitLabel('bar'),
         color: 'var(--analyzer-pressure-text)',
         icon: faGaugeHigh,
         getValue: total => total?.p?.max,
@@ -352,7 +353,7 @@ function getStatisticsMetricDefinitions(metricLabel = null) {
       {
         key: 'flow',
         label: t`Avg. Pump Flow`,
-        unit: 'ml/s',
+        unit: unitLabel('ml/s'),
         color: 'var(--analyzer-flow-text)',
         icon: getShotChartLabelIcon('Pump Flow'),
         getValue: total => total?.f?.avg,
@@ -362,7 +363,7 @@ function getStatisticsMetricDefinitions(metricLabel = null) {
       {
         key: 'puckFlow',
         label: t`Avg. Puck Flow`,
-        unit: 'ml/s',
+        unit: unitLabel('ml/s'),
         color: 'var(--analyzer-puckflow-text)',
         icon: getShotChartLabelIcon('Puck Flow'),
         getValue: total => total?.pf?.avg,
@@ -372,7 +373,7 @@ function getStatisticsMetricDefinitions(metricLabel = null) {
       {
         key: 'puckResistance',
         label: t`Avg. Puck Resistance`,
-        unit: 's·√bar/mL',
+        unit: unitLabel('s·√bar/mL'),
         color: 'var(--analyzer-puckresistance-text)',
         icon: getShotChartLabelIcon('Puck Resistance'),
         getValue: total => total?.pr?.avg,
@@ -382,7 +383,7 @@ function getStatisticsMetricDefinitions(metricLabel = null) {
       {
         key: 'liquidResistance',
         label: t`Avg. Liquid Resistance`,
-        unit: 'bar·s/mL',
+        unit: unitLabel('bar·s/mL'),
         color: 'var(--analyzer-liquidresistance-text)',
         icon: getShotChartLabelIcon('Liquid Resistance'),
         getValue: total => total?.lr?.avg,
@@ -392,7 +393,7 @@ function getStatisticsMetricDefinitions(metricLabel = null) {
       {
         key: 'weight',
         label: t`Weight`,
-        unit: 'g',
+        unit: unitLabel('g'),
         color: 'var(--analyzer-weight-text)',
         icon: getShotChartLabelIcon('Weight'),
         getValue: total => total?.weight,
@@ -402,7 +403,7 @@ function getStatisticsMetricDefinitions(metricLabel = null) {
       {
         key: 'weightFlow',
         label: t`Avg. Weight Flow`,
-        unit: 'g/s',
+        unit: unitLabel('g/s'),
         color: 'var(--analyzer-weightflow-text)',
         icon: getShotChartLabelIcon('Weight Flow'),
         getValue: total => total?.wf?.avg,
@@ -426,7 +427,7 @@ function getStatisticsMetricDefinitions(metricLabel = null) {
     {
       key: 'peakPressure',
       label: t`Peak Pressure`,
-      unit: 'bar',
+      unit: unitLabel('bar'),
       color: 'var(--analyzer-pressure-text)',
       icon: faGaugeHigh,
       getValue: total => total?.p?.max,
@@ -434,7 +435,7 @@ function getStatisticsMetricDefinitions(metricLabel = null) {
     {
       key: 'flow',
       label: t`Pump Flow`,
-      unit: 'ml/s',
+      unit: unitLabel('ml/s'),
       color: 'var(--analyzer-flow-text)',
       icon: getShotChartLabelIcon('Pump Flow'),
       getValue: total => total?.f?.avg,
@@ -497,13 +498,13 @@ function getCompareMobileMetricRows(entry) {
     {
       key: 'duration',
       label: t`Duration`,
-      unit: 's',
+      unit: unitLabel('s'),
       getValue: nextTotal => nextTotal?.duration,
     },
     {
       key: 'weight',
       label: t`Weight`,
-      unit: 'g',
+      unit: unitLabel('g'),
       getValue: nextTotal => nextTotal?.weight,
     },
     {
@@ -530,7 +531,7 @@ function getCompareMobileDetailMetricDefinitions(labelKey, pageKey = null) {
     const pumpFlowRow = {
       key: 'flow',
       label: t`Avg. Pump Flow`,
-      unit: 'ml/s',
+      unit: unitLabel('ml/s'),
       color: 'var(--analyzer-flow-text)',
       icon: getShotChartLabelIcon('Pump Flow'),
       getValue: total => total?.f?.avg,
@@ -538,7 +539,7 @@ function getCompareMobileDetailMetricDefinitions(labelKey, pageKey = null) {
     const pumpedWaterRow = {
       key: 'pumpedWater',
       label: t`Pumped Water`,
-      unit: 'ml',
+      unit: unitLabel('ml'),
       color: 'var(--statistics-summary-water)',
       icon: getShotChartLabelIcon('Pumped Water (Total)'),
       getValue: total => total?.water,
@@ -552,7 +553,7 @@ function getCompareMobileDetailMetricDefinitions(labelKey, pageKey = null) {
     Pressure: {
       key: 'pressure',
       label: t`Avg. Pressure`,
-      unit: 'bar',
+      unit: unitLabel('bar'),
       color: 'var(--analyzer-pressure-text)',
       icon: getShotChartLabelIcon('Pressure'),
       getValue: nextTotal => nextTotal?.p?.avg,
@@ -560,7 +561,7 @@ function getCompareMobileDetailMetricDefinitions(labelKey, pageKey = null) {
     'Puck Flow': {
       key: 'puckFlow',
       label: t`Avg. Puck Flow`,
-      unit: 'ml/s',
+      unit: unitLabel('ml/s'),
       color: 'var(--analyzer-puckflow-text)',
       icon: getShotChartLabelIcon('Puck Flow'),
       getValue: nextTotal => nextTotal?.pf?.avg,
@@ -568,7 +569,7 @@ function getCompareMobileDetailMetricDefinitions(labelKey, pageKey = null) {
     'Puck Resistance': {
       key: 'puckResistance',
       label: t`Avg. Puck Resistance`,
-      unit: 's·√bar/mL',
+      unit: unitLabel('s·√bar/mL'),
       color: 'var(--analyzer-puckresistance-text)',
       icon: getShotChartLabelIcon('Puck Resistance'),
       getValue: nextTotal => nextTotal?.pr?.avg,
@@ -576,7 +577,7 @@ function getCompareMobileDetailMetricDefinitions(labelKey, pageKey = null) {
     'Liquid Resistance': {
       key: 'liquidResistance',
       label: t`Avg. Liquid Resistance`,
-      unit: 'bar·s/mL',
+      unit: unitLabel('bar·s/mL'),
       color: 'var(--analyzer-liquidresistance-text)',
       icon: getShotChartLabelIcon('Liquid Resistance'),
       getValue: nextTotal => nextTotal?.lr?.avg,
@@ -584,7 +585,7 @@ function getCompareMobileDetailMetricDefinitions(labelKey, pageKey = null) {
     Weight: {
       key: 'weight',
       label: t`Weight`,
-      unit: 'g',
+      unit: unitLabel('g'),
       color: 'var(--analyzer-weight-text)',
       icon: getShotChartLabelIcon('Weight'),
       getValue: nextTotal => nextTotal?.weight,
@@ -592,7 +593,7 @@ function getCompareMobileDetailMetricDefinitions(labelKey, pageKey = null) {
     'Weight Flow': {
       key: 'weightFlow',
       label: t`Avg. Weight Flow`,
-      unit: 'g/s',
+      unit: unitLabel('g/s'),
       color: 'var(--analyzer-weightflow-text)',
       icon: getShotChartLabelIcon('Weight Flow'),
       getValue: nextTotal => nextTotal?.wf?.avg,

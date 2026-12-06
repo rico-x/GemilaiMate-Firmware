@@ -1,12 +1,13 @@
 import { Trans, useLingui } from '@lingui/react/macro';
+import { formatUnit } from '../../utils/units.js';
 
 export default function ResultsPanel({ results, currentCoeffs }) {
   const { oneBar, nineBar, newCoeffs } = results;
   return (
     <div className='mt-4 space-y-3'>
       <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-        <ResultCard title='1 bar' a={oneBar} />
-        <ResultCard title='9 bar' a={nineBar} />
+        <ResultCard title={formatUnit(1, 'bar')} a={oneBar} />
+        <ResultCard title={formatUnit(9, 'bar')} a={nineBar} />
       </div>
       <div className='border-primary bg-primary/10 rounded-md border p-3'>
         <div className='text-base-content/60 text-xs uppercase'>
@@ -28,8 +29,8 @@ function ResultCard({ title, a }) {
     <div className='bg-base-200 rounded-md p-3'>
       <div className='text-base-content/60 text-xs uppercase'>{title}</div>
       <div className='mt-1 space-y-1 font-mono text-xs'>
-        <Row label={t`actual flow`} value={`${a.actualFlow.toFixed(3)} ml/s`} />
-        <Row label={t`estimated flow`} value={`${a.estimatedFlow.toFixed(3)} ml/s`} />
+        <Row label={t`actual flow`} value={formatUnit(a.actualFlow.toFixed(3), 'ml/s')} />
+        <Row label={t`estimated flow`} value={formatUnit(a.estimatedFlow.toFixed(3), 'ml/s')} />
         <Row label={t`factor`} value={a.factor.toFixed(4)} />
       </div>
     </div>
@@ -38,7 +39,7 @@ function ResultCard({ title, a }) {
 
 function Row({ label, value }) {
   return (
-    <div className='flex justify-between'>
+    <div className='flex flex-wrap justify-between gap-x-2'>
       <span className='text-base-content/60'>{label}</span>
       <span>{value}</span>
     </div>

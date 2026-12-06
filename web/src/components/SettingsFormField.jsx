@@ -5,6 +5,7 @@ import { faChevronUp } from '@fortawesome/free-solid-svg-icons/faChevronUp';
 import { faLock } from '@fortawesome/free-solid-svg-icons/faLock';
 import { faXmark } from '@fortawesome/free-solid-svg-icons/faXmark';
 import { Trans } from '@lingui/react/macro';
+import { unitLabel } from '../utils/units.js';
 
 export function SettingsFormField({
   label,
@@ -48,7 +49,7 @@ export function InputGroupField({
       <div className='input-group'>
         <label htmlFor={htmlFor} className='input w-full'>
           {children}
-          <span aria-label={unitAriaLabel}>{unit}</span>
+          <span className='shrink-0 whitespace-nowrap' aria-label={unitAriaLabel}>{unitLabel(unit)}</span>
         </label>
       </div>
       {helpText && <div className='mt-1 text-xs opacity-70'>{helpText}</div>}

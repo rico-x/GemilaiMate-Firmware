@@ -23,16 +23,6 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
-.shot-analyzer-page .shot-analyzer-action-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
-  scrollbar-gutter: stable both-edges;
-}
-
-.shot-analyzer-page .shot-analyzer-status-actions {
-  scrollbar-gutter: auto;
-}
-
 .shot-analyzer-page .library-panel-dropdown-surface {
   box-shadow: none;
 }
@@ -71,21 +61,4 @@
       )
       3px 6px
   );
-}
-
-.shot-analyzer-page .shot-analyzer-action-scroll::-webkit-scrollbar {
-  height: 4px;
-}
-
-.shot-analyzer-page .shot-analyzer-action-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.shot-analyzer-page .shot-analyzer-action-scroll::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
-  background: rgba(100, 116, 139, 0.45);
-}
-
-.shot-analyzer-page .shot-analyzer-action-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.6);
 }

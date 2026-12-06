@@ -168,7 +168,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
       </div>
       <Section title={t`Heating & Pump Settings`} className='h-full'>
         <div className='space-y-6'>
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+          <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
             <InputGroupField
               label={t`Default Steam Temperature`}
               htmlFor='targetSteamTemp'
@@ -210,7 +210,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
               <Trans>Heating Parameters</Trans>
             </summary>
             <fieldset disabled={!!formData.machineProfileSelection} className='mt-4 space-y-4'>
-              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+              <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
                 <InputGroupField
                   label={machine.value.capabilities.dualBoiler ? t`Brew PID Values` : t`PID Values`}
                   htmlFor='pid'
@@ -275,7 +275,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                   />
                 </InputGroupField>
               </div>
-              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+              <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
                 <InputGroupField
                   label={t`Temperature Offset (°C)`}
                   htmlFor='temperatureOffset'
@@ -302,7 +302,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
               <Trans>Pump Parameters</Trans>
             </summary>
             <fieldset disabled={!!formData.machineProfileSelection} className='mt-4'>
-              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+              <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
                 <SettingsFormField
                   label={t`Pump Flow Coefficients`}
                   htmlFor='pumpModelCoeffs'
@@ -465,7 +465,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
       <PhysicalButtonsSection formData={formData} onChange={onChange} profiles={profiles} />
       {hardwareScaleAvailable.value && (
         <Section title={t`Scales`}>
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+          <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
             <SettingsFormField
               label={t`Preferred Scale Source`}
               htmlFor='preferredScaleSource'
@@ -625,7 +625,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
               </button>
             </div>
 
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+            <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
               <div>
                 <p className='text-base-content/60 mb-1 text-xs'>
                   {t`Current:`}{' '}
@@ -715,7 +715,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
               </p>
             </div>
           )}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+          <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
             <TankDistanceField
               id='emptyTankDistance'
               label={t`Distance from sensor to bottom of the tank`}
