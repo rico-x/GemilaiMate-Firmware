@@ -159,7 +159,7 @@ msgstr "1 год назад"
 
 #: src/app/appSettings.js
 msgid "A brew started on the machine."
-msgstr "В машине началась заварка."
+msgstr "На кофемашине начался пролив."
 
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "A cleaning warning is shown once either interval is reached; set an interval to 0 to turn it off. Running the cleaning profile to the end marks it complete."
@@ -167,7 +167,7 @@ msgstr "Предупреждение о чистке отображается п
 
 #: src/pages/SetupWizard/index.jsx
 msgid "A few brew profiles come pre-installed for use after configuring your machine:"
-msgstr "Несколько профилей заваривания предварительно установлены для использования после настройки вашей машины:"
+msgstr "После настройки кофемашины доступны несколько предустановленных профилей пролива:"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "A few profiles come pre-installed so you can start right away, from a classic 9 bar shot to lever-style pressure curves:"
@@ -187,7 +187,7 @@ msgstr "Действия для профиля {label}"
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Activate this if your coffee machine is equipped with momentary buttons. A momentary button set to Brew or a profile starts a flush instead when held."
-msgstr "Активируйте это, если ваша кофемашина оснащена кнопками мгновенного действия. Кнопка мгновенного действия, установленная на «Заваривание», или профиль вместо этого запускают промывку при удерживании."
+msgstr "Включите, если на кофемашине кнопки без фиксации. Такая кнопка, назначенная на «Пролив» или профиль, при удержании запускает промывку."
 
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgctxt "selected menu item"
@@ -678,7 +678,7 @@ msgstr "Фазы пролива"
 #: src/pages/ProfileEdit/ExtendedProfileForm.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgid "Brew phases configuration"
-msgstr "Конфигурация фаз заваривания"
+msgstr "Настройка фаз пролива"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Brew PID Values"
@@ -1349,7 +1349,7 @@ msgstr "Температура воды по умолчанию"
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Define behavior for physical buttons when pressed. Make sure they are wired to the buttons header. Pressing the brew and steam buttons together (or a third button wired to both) triggers the water button behavior."
-msgstr "Определите поведение физических кнопок при нажатии. Убедитесь, что они подключены к заголовку кнопок. Одновременное нажатие кнопок заваривания и пара (или третьей кнопки, подключенной к обеим) запускает функцию кнопки подачи воды."
+msgstr "Определите поведение физических кнопок при нажатии. Убедитесь, что они подключены к разъёму кнопок. Одновременное нажатие кнопок пролива и пара (или третьей кнопки, подключенной к обеим) запускает функцию кнопки подачи воды."
 
 #: src/pages/ProfileEdit/ProfileMainInformation.jsx
 msgid "degrees Celsius"
@@ -2874,7 +2874,7 @@ msgstr "Максимальное давление"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Max Recent Shots"
-msgstr "Макс. количество недавних заварок эспрессо"
+msgstr "Макс. число последних проливов"
 
 #: src/pages/ShotAnalyzer/components/library/libraryDisplay.js
 msgid "Maximum {MAX_PINNED_PROFILES} pinned profiles"
@@ -4802,7 +4802,7 @@ msgstr "Поделиться"
 
 #: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
 msgid "Shift = Range"
-msgstr "Сдвиг = Диапазон"
+msgstr "Shift = диапазон"
 
 #: src/pages/ShotHistory/index.jsx
 msgid "Shortest Duration"
@@ -5017,7 +5017,7 @@ msgstr "Показаны до 100 последних проливов. Уточ�
 
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "Shown when the scale briefly loses connection during the brew. In this case, weight is ignored for stop detection for that brew, even if the scale reconnects later."
-msgstr "Отображается, когда весы ненадолго теряют связь во время заваривания. В этом случае вес игнорируется при обнаружении остановки для этого напитка, даже если весы снова подключатся позже."
+msgstr "Отображается, когда весы ненадолго теряют связь во время пролива. В этом случае вес не учитывается при остановке этого пролива, даже если весы снова подключатся позже."
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Shuts off the process ahead of time based on the flow rate to account for any dripping or delays in the control."
@@ -5342,15 +5342,15 @@ msgstr "Остановить воспроизведение и восстано�
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Stop when"
-msgstr "Остановитесь, когда"
+msgstr "Остановить, когда"
 
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 msgid "Stopped: Manually"
-msgstr "Остановлено: вручную."
+msgstr "Остановлено: вручную"
 
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 msgid "Stopped: Safety timeout"
-msgstr "Остановлено: тайм-аут безопасности."
+msgstr "Остановлено: тайм-аут безопасности"
 
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 msgid "Stops"

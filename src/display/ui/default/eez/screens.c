@@ -2612,7 +2612,8 @@ void tick_screen_brew_screen() {
         }
     }
     {
-        char localized[640];
+        // Static: keeps the buffer off the ~6 KB UI task stack; lv_label_set_text copies it.
+        static char localized[640];
         const char *new_val = gm_display_tr_warnings(
             evalTextProperty(flowState, 43, 3, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.obj11);
@@ -6560,7 +6561,7 @@ void tick_screen_new_profile_screen() {
         }
     }
     {
-        char localized[32];
+        static char localized[32];
         const char *new_val = gm_display_tr_count(
             evalTextProperty(flowState, 14, 3, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.obj30);
@@ -6571,7 +6572,7 @@ void tick_screen_new_profile_screen() {
         }
     }
     {
-        char localized[32];
+        static char localized[32];
         const char *new_val = gm_display_tr_count(
             evalTextProperty(flowState, 15, 3, "Failed to evaluate Text in Label widget"), localized, sizeof(localized));
         const char *cur_val = lv_label_get_text(objects.obj31);

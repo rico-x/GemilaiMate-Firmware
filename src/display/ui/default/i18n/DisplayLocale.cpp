@@ -50,14 +50,16 @@ constexpr Translation translations[] = {
     {"Unknown error", "Неизвестная ошибка"},
     {"Waiting for controller...", "Ожидание контроллера…"},
     {"Starting...", "Запуск…"},
+    // Warning labels share a 240 px wide, 160 px high box (18 px font) on the brew confirm screen:
+    // each must fit one line so several active warnings stay visible. Measure new wording before changing it.
     {"Water tank low", "Мало воды в баке"},
-    {"Flush recommended", "Рекомендуется промывка"},
-    {"Steam switch is on", "Переключатель пара включён"},
+    {"Flush recommended", "Желательна промывка"},
+    {"Steam switch is on", "Пар включён"},
     {"Scale not connected", "Весы не подключены"},
     {"Scale battery low", "Весы разряжены"},
-    {"Temperature not stable", "Температура нестабильна"},
-    {"Backflush due", "Требуется обратная промывка"},
-    {"Descaling due", "Требуется удаление накипи"},
+    {"Temperature not stable", "Температура не готова"},
+    {"Backflush due", "Нужна обр. промывка"},
+    {"Descaling due", "Пора удалить накипь"},
 };
 
 Settings *settings = nullptr;
@@ -122,7 +124,7 @@ const char *gm_display_tr_warnings(const char *text, char *buffer, size_t capaci
     constexpr char prefix[] = "The following warnings are currently active:\n\n";
     if (!russian || std::strncmp(text, prefix, sizeof(prefix) - 1) != 0)
         return text;
-    std::snprintf(buffer, capacity, "Активные предупреждения:\n\n%s", text + sizeof(prefix) - 1);
+    std::snprintf(buffer, capacity, "Предупреждения:\n\n%s", text + sizeof(prefix) - 1);
     return buffer;
 }
 

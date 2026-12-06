@@ -20,11 +20,11 @@ mkdir fonts
 for size in 14 16 18 20 24 34; do
     npm exec --yes --package lv_font_conv@1.5.3 -- lv_font_conv \
         --font Montserrat-Medium.ttf --size "$size" --bpp 4 --format lvgl --lv-include lvgl.h \
-        --no-compress -r 0x0401 -r 0x0410-0x044F -r 0x0451 -r 0x2116 \
+        --no-compress -r 0x0401 -r 0x0410-0x044F -r 0x0451 -r 0x2026 -r 0x2116 \
         --lv-font-name "gm_ru_font_$size" -o "fonts/gm_ru_font_$size.c"
 done
 output="$root/src/display/ui/default/i18n/fonts"
 for font in fonts/*.c; do
     sed '${/^$/d;}' "$font" > "$output/${font##*/}"
 done
-sed 's/[[:blank:]]*$//' OFL.txt > "$output/OFL.txt"
+sed 's/[[:blank:]]*$//' OFL.txt | awk 1 > "$output/OFL.txt"
