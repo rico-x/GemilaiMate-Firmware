@@ -2204,6 +2204,10 @@ msgstr "GaggiMate (GM)"
 msgid "GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
 msgstr "O GaggiMate pode se conectar à sua casa inteligente, ao moedor e muito mais. Ative o que você precisa agora; é possível mudar isso depois nas configurações."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate controller channel"
+msgstr "Canal de atualização do controlador GaggiMate"
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "GaggiMate didn't accept the request. Check the connection and try again."
 msgstr "O GaggiMate não aceitou a solicitação. Verifique a conexão e tente novamente."
@@ -2239,6 +2243,10 @@ msgstr "gaggimate.local ou 192.168.1.20"
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Gear pump add-on"
 msgstr "Complemento de bomba de engrenagens"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GemilaiMate display releases"
+msgstr "Versões do ecrã GemilaiMate"
 
 #: src/pages/Settings/index.jsx
 msgid "General"

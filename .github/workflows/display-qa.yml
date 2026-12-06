@@ -42,7 +42,8 @@ jobs:
       - name: Build the display simulator
         run: |
           bash scripts/build_webui.sh
-          (cd web && npm exec lingui check -- sync --locale ru)
+          (cd web && npm exec lingui check -- sync)
+          (cd web && npm exec lingui check -- missing --locale en --mode catalog)
           (cd web && npm exec lingui check -- missing --locale ru --mode catalog)
           pio run -e display-sim
       - name: Capture the UI in English and Russian

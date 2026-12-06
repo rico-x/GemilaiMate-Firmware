@@ -2197,6 +2197,10 @@ msgstr "GaggiMate (GM)"
 msgid "GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
 msgstr "GaggiMate 可以连接你的智能家居、磨豆机等。现在启用你需要的功能，之后也可以随时在设置中更改。"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate controller channel"
+msgstr "GaggiMate 控制板更新渠道"
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "GaggiMate didn't accept the request. Check the connection and try again."
 msgstr "GaggiMate 未接受该请求。请检查连接后重试。"
@@ -2232,6 +2236,10 @@ msgstr "gaggimate.local 或 192.168.1.20"
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Gear pump add-on"
 msgstr "齿轮泵扩展"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GemilaiMate display releases"
+msgstr "GemilaiMate 显示屏固件发布"
 
 #: src/pages/Settings/index.jsx
 msgid "General"
