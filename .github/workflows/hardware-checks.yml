@@ -8,6 +8,7 @@ on:
       - 'tools/**'
       - 'README.gemilaimate.md'
       - 'requirements-dev.txt'
+      - '.gitignore'
       - '.github/workflows/hardware-checks.yml'
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - 'tools/**'
       - 'README.gemilaimate.md'
       - 'requirements-dev.txt'
+      - '.gitignore'
       - '.github/workflows/hardware-checks.yml'
   workflow_dispatch:
 permissions:
