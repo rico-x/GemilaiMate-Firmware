@@ -43,8 +43,7 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
     this->profileManager = _controller->getProfileManager();
     this->pluginManager = _pluginManager;
     this->ota = new GitHubOTA(
-        BUILD_GIT_VERSION, controller->getSystemInfo().version,
-        RELEASE_URL + (controller->getSettings().getOTAChannel() == "latest" ? "latest" : "tag/nightly"),
+        BUILD_GIT_VERSION, controller->getSettings().getOTAChannel() == "nightly", OTA_DISPLAY_FIRMWARE,
         [this](uint8_t phase) {
             pluginManager->trigger("ota:update:phase", "phase", phase);
             updateOTAProgress(phase, 0);
@@ -52,8 +51,7 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
         [this](uint8_t phase, int progress) {
             pluginManager->trigger("ota:update:progress", "progress", progress);
             updateOTAProgress(phase, progress);
-        },
-        OTA_DISPLAY_FIRMWARE, OTA_DISPLAY_FILESYSTEM, "board-firmware.bin");
+        });
     pluginManager->on("controller:wifi:connect", [this](Event const &event) {
         apMode = event.getInt("AP");
         start();
@@ -78,15 +76,17 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
 }
 
 void WebUIPlugin::loop() {
-    if (updating) {
-        // Pass which component is being flashed: a controller update streams the
-        // firmware over the controller link (BLE wants low latency), a display update
-        // is over Wi-Fi (wants BLE to stay out of the radio's way). "" = both.
-        pluginManager->trigger("ota:update:start", "component", updateComponent);
-        ota->update(updateComponent != "display", updateComponent != "controller",
-                    controller->getClientController()->getOtaSender());
-        pluginManager->trigger("ota:update:end");
-        updating = false;
+    const auto pendingUpdate = updateComponent.load();
+    if (pendingUpdate != UpdateComponent::None) {
+        const bool updateController = pendingUpdate == UpdateComponent::Controller;
+        if (controller->isActive()) {
+            updateOTAProgress(PHASE_FAILED, 0);
+        } else {
+            pluginManager->trigger("ota:update:start", "component", updateController ? "controller" : "display");
+            ota->update(updateController, !updateController, controller->getClientController()->getOtaSender());
+            pluginManager->trigger("ota:update:end");
+        }
+        updateComponent.store(UpdateComponent::None);
     }
     if (!serverRunning) {
         return;
@@ -96,11 +96,12 @@ void WebUIPlugin::loop() {
     // must not have the control loop stalled for the duration of the handshake, nor compete
     // with it for memory. isActive() is the reliable "a process is running" signal. Subtraction
     // (not now > last + interval) keeps the interval check millis()-rollover-safe.
-    if (!controller->isActive() && (lastUpdateCheck == 0 || now - lastUpdateCheck > UPDATE_CHECK_INTERVAL)) {
+    if (!apMode && !controller->isActive() &&
+        (otaRefreshRequested.exchange(false) || now - lastUpdateCheck > UPDATE_CHECK_INTERVAL)) {
         ota->checkForUpdates();
         pluginManager->trigger("ota:update:status", "value", ota->isUpdateAvailable() || ota->isUpdateAvailable(true));
         lastUpdateCheck = now;
-        updateOTAStatus(ota->getCurrentVersion());
+        updateOTAStatus();
     }
     wsHandler.loop(now);
     if (now > lastDns + DNS_PERIOD && dnsServer != nullptr) {
@@ -296,22 +297,27 @@ void WebUIPlugin::stop() {
 
 void WebUIPlugin::handleOTASettings(JsonDocument &request) {
     if (request["update"].as<bool>()) {
-        if (!request["channel"].isNull()) {
-            controller->getSettings().setOTAChannel(request["channel"].as<String>() == "latest" ? "latest" : "nightly");
-            ota->setReleaseUrl(RELEASE_URL + (controller->getSettings().getOTAChannel() == "latest" ? "latest" : "tag/nightly"));
-            lastUpdateCheck = 0;
+        const String channel = request["channel"].as<String>();
+        if (channel == "latest" || channel == "nightly") {
+            controller->getSettings().setOTAChannel(channel);
+            ota->setControllerNightly(channel == "nightly");
         }
+        otaRefreshRequested.store(true);
     }
-    updateOTAStatus("Checking...");
+    updateOTAStatus();
 }
 
 void WebUIPlugin::handleOTAStart(JsonDocument &request) {
-    updating = true;
-    if (request["cp"].is<String>()) {
-        updateComponent = request["cp"].as<String>();
-    } else {
-        updateComponent = "";
+    const String component = request["cp"].as<String>();
+    const bool updateController = component == "controller";
+    if ((!updateController && component != "display") || controller->isActive() ||
+        !ota->isUpdateAvailable(updateController)) {
+        if (updateComponent.load() == UpdateComponent::None)
+            updateOTAProgress(PHASE_FAILED, 0);
+        return;
     }
+    auto expected = UpdateComponent::None;
+    updateComponent.compare_exchange_strong(expected, updateController ? UpdateComponent::Controller : UpdateComponent::Display);
 }
 
 // Booleans are only touched when present, so a partial POST keeps the rest (GM-214).
@@ -971,21 +977,24 @@ void WebUIPlugin::handleBLEScaleInfo(AsyncWebServerRequest *request) {
     request->send(response);
 }
 
-void WebUIPlugin::updateOTAStatus(const String &version) {
+void WebUIPlugin::updateOTAStatus() {
     if (!wsHandler.hasClients())
         return;
     Settings const &settings = controller->getSettings();
     JsonDocument doc(&psramAllocator);
-    doc["latestVersion"] = ota->getCurrentVersion();
     doc["tp"] = "res:ota-settings";
-    doc["displayUpdateAvailable"] = ota->isUpdateAvailable(false);
-    doc["controllerUpdateAvailable"] = ota->isUpdateAvailable(true);
+    const auto displayRelease = ota->getRelease(false);
+    const auto controllerRelease = ota->getRelease(true);
+    doc["splitChannels"] = true;
+    doc["latestDisplayVersion"] = displayRelease.version;
+    doc["latestControllerVersion"] = controllerRelease.version;
+    doc["displayUpdateAvailable"] = displayRelease.available;
+    doc["controllerUpdateAvailable"] = controllerRelease.available;
     doc["displayVersion"] = BUILD_GIT_VERSION;
     doc["controllerVersion"] = controller->getSystemInfo().version;
     doc["hardware"] = controller->getSystemInfo().hardware;
-    doc["latestVersion"] = ota->getCurrentVersion();
     doc["channel"] = settings.getOTAChannel();
-    doc["updating"] = updating;
+    doc["updating"] = updateComponent.load() != UpdateComponent::None;
     // LittleFS usage metrics
     {
         size_t total = LittleFS.totalBytes();

@@ -1,0 +1,58 @@
+name: Display UI QA
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  display-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install build tools and virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev xvfb xauth
+          pip install platformio
+      - name: Check that the release channels stay separate
+        run: pio test -e native -f test_ota_release_channel
+      - name: Check the EEZ localization
+        run: |
+          python3 scripts/check_display_i18n.py
+          git fetch https://github.com/jniebuhr/gaggimate.git tag v1.10.0
+          git show v1.10.0:src/display/ui/default/eez/screens.c > "$RUNNER_TEMP/eez-screens.c"
+          python3 scripts/localize_display.py --input "$RUNNER_TEMP/eez-screens.c"
+          python3 scripts/localize_display.py --input "$RUNNER_TEMP/eez-screens.c" --check
+      - name: Build the display simulator
+        run: |
+          bash scripts/build_webui.sh
+          (cd web && npm exec lingui check -- sync --locale ru)
+          (cd web && npm exec lingui check -- missing --locale ru --mode catalog)
+          pio run -e display-sim
+      - name: Capture the UI in English and Russian
+        run: xvfb-run -a bash scripts/test_display_ui.sh
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: display-screens-en-ru
+          path: .pio/display-screenshots/
+          include-hidden-files: true
+          if-no-files-found: warn

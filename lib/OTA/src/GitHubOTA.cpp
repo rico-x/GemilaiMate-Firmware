@@ -1,9 +1,10 @@
 #include "GitHubOTA.h"
 #include "EspHttpTransport.h"
+#include "ReleaseChannel.h"
 #include "ResumableDownloader.h"
 #include "ca_bundle.h"
 #include "common.h"
-#include "semver_extensions.h"
+#include "semver.h"
 #include <esp_ota_ops.h>
 #include <esp_task_wdt.h>
 #include <sdkconfig.h>
@@ -17,19 +18,24 @@ struct OtaWatchdogRelax {
     ~OtaWatchdogRelax() { esp_task_wdt_init(CONFIG_ESP_TASK_WDT_TIMEOUT_S, true); }
 };
 
-GitHubOTA::GitHubOTA(const String &display_version, const String &controller_version, const String &release_url,
-                     const phase_callback_t &phase_callback, const progress_callback_t &progress_callback,
-                     const String &firmware_name, const String &filesystem_name, const String &controller_firmware_name) {
-    _version = from_string(display_version.substring(1).c_str());
-    _controller_version = from_string(controller_version.substring(1).c_str());
+namespace {
+bool newerRelease(const String &candidate, const String &installed) {
+    const char *current = installed.c_str();
+    if (installed.startsWith("v"))
+        ++current;
+    semver_t latest{}, running{};
+    const bool newer = semver_parse(candidate.c_str(), &latest) == 0 &&
+                       semver_parse(current, &running) == 0 && semver_compare(latest, running) > 0;
+    semver_free(&latest);
+    semver_free(&running);
+    return newer;
+}
+} // namespace
 
-    _release_url = release_url;
-    _firmware_name = firmware_name;
-    _filesystem_name = filesystem_name;
-    _controller_firmware_name = controller_firmware_name;
-    _phase_callback = phase_callback;
-    _progress_callback = progress_callback;
-
+GitHubOTA::GitHubOTA(const String &displayVersion, bool controllerNightly, const String &displayAsset,
+                     const phase_callback_t &phaseCallback, const progress_callback_t &progressCallback)
+    : displayVersion(displayVersion), displayAsset(displayAsset), controllerNightly(controllerNightly),
+      _phase_callback(phaseCallback), _progress_callback(progressCallback) {
     _wifi_client.setCACertBundle(gm_ca_bundle);
 }
 
@@ -37,108 +43,75 @@ void GitHubOTA::init() {
     _controller_ota.init([this](int progress) { _progress_callback(PHASE_CONTROLLER_FW, progress); });
 }
 
+GitHubOTA::Release GitHubOTA::checkRelease(bool controller, bool nightly) {
+    if (controller && nightly) {
+        String directory = String(gm_ota::controllerReleases.data()) + "download/nightly/";
+        String version = get_updated_version_via_txt_file(_wifi_client, directory);
+        return version.startsWith("v") ? Release{version.substring(1), directory} : Release{};
+    }
+
+    String url = String((controller ? gm_ota::controllerReleases : gm_ota::displayReleases).data()) + "latest";
+    const String redirect = get_redirect_location(_wifi_client, url);
+    const auto release = gm_ota::stableRelease(controller, redirect.c_str());
+    return release ? Release{release->version.c_str(), release->directory.c_str()} : Release{};
+}
+
 void GitHubOTA::checkForUpdates() {
-    const char *TAG = "checkForUpdates";
-
-    _latest_url = get_updated_base_url_via_redirect(_wifi_client, _release_url);
-    if (_latest_url != "") {
-        ESP_LOGI(TAG, "base_url %s\n", _latest_url.c_str());
-
-        auto last_slash = _latest_url.lastIndexOf('/', _latest_url.length() - 2);
-        auto semver_str = _latest_url.substring(last_slash + 1);
-        semver_str.replace("/", "");
-        if (semver_str.substring(0, 1) != "v") {
-            ESP_LOGW(TAG, "not a valid version URL");
-            return;
-        }
-        semver_str = semver_str.substring(1);
-        ESP_LOGI(TAG, "semver_str %s\n", semver_str.c_str());
-        _latest_version_string = semver_str;
-        semver_free(&_latest_version);
-        _latest_version = from_string(semver_str.c_str());
-        _screen_update_required = update_required(_latest_version, _version);
-        _controller_update_required = update_required(_latest_version, _controller_version);
-    } else {
-        _latest_url = _release_url + "/";
-        _latest_url.replace("tag", "download");
-        String version = get_updated_version_via_txt_file(_wifi_client, _latest_url);
-
-        if (version.length() == 0) {
-            ESP_LOGW(TAG, "version.txt did not return a valid version string");
-            return;
-        }
-
-        version = version.substring(1);
-        _latest_version_string = version;
-        semver_free(&_latest_version);
-        _latest_version = from_string(version.c_str());
-        _screen_update_required = update_required(_latest_version, _version);
-        _controller_update_required = update_required(_latest_version, _controller_version);
+    bool nightly;
+    {
+        std::lock_guard<std::mutex> lock(releaseMutex);
+        nightly = controllerNightly;
+    }
+    auto display = checkRelease(false, false);
+    auto controller = checkRelease(true, nightly);
+    std::lock_guard<std::mutex> lock(releaseMutex);
+    display.available = newerRelease(display.version, displayVersion);
+    displayRelease = std::move(display);
+    if (nightly == controllerNightly) {
+        controller.available = newerRelease(controller.version, controllerVersion);
+        controllerRelease = std::move(controller);
     }
 }
 
-String GitHubOTA::getCurrentVersion() const { return _latest_version_string; }
+GitHubOTA::Release GitHubOTA::getRelease(bool controller) const {
+    std::lock_guard<std::mutex> lock(releaseMutex);
+    return controller ? controllerRelease : displayRelease;
+}
 
 bool GitHubOTA::isUpdateAvailable(bool controller) const {
-    if (controller) {
-        return _controller_update_required;
-    }
-    return _screen_update_required;
+    std::lock_guard<std::mutex> lock(releaseMutex);
+    return (controller ? controllerRelease : displayRelease).available;
 }
 
-void GitHubOTA::setPhase(uint8_t newPhase) {
-    phase = newPhase;
-    _phase_callback(newPhase);
-}
+void GitHubOTA::setPhase(uint8_t phase) { _phase_callback(phase); }
 
 void GitHubOTA::update(bool controller, bool display, OtaSender *controllerLink) {
-    const char *TAG = "update";
-    OtaWatchdogRelax watchdogRelax;
-
-    bool updateExecuted = false;
-
-    // checkForUpdates() stores a server-provided Location; never let a downgraded redirect reach the downloads.
-    if (!_latest_url.startsWith("https://")) {
-        ESP_LOGE(TAG, "Refusing non-HTTPS release URL: %s", _latest_url.c_str());
+    const auto release = getRelease(controller);
+    if (controller == display || !release.available || !release.directory.startsWith("https://") ||
+        (controller && !controllerLink)) {
         setPhase(PHASE_FAILED);
         return;
     }
 
-    if (controller && update_required(_latest_version, _controller_version)) {
-        ESP_LOGI(TAG, "Controller update is required, running firmware update.");
-        setPhase(PHASE_CONTROLLER_FW);
-        if (!_controller_ota.update(controllerLink, _latest_url + _controller_firmware_name)) {
-            ESP_LOGE(TAG, "Controller update failed");
-            setPhase(PHASE_FAILED);
-            return;
-        }
-        ESP_LOGI(TAG, "Controller update successful.");
-        updateExecuted = true;
-    }
-
-    if (display && update_required(_latest_version, _version)) {
-        ESP_LOGI(TAG, "Update is required, running firmware update.");
-        setPhase(PHASE_DISPLAY_FW);
-        if (!flashDisplayFirmware(_latest_url + _firmware_name)) {
-            ESP_LOGE(TAG, "Display update failed");
-            setPhase(PHASE_FAILED);
-            return;
-        }
-        // The web UI ships inside the app image (GM-106); LittleFS (profiles + shots) is never touched by OTA.
-        ESP_LOGI(TAG, "Update successful. Restarting...\n");
-        updateExecuted = true;
-    }
-    setPhase(PHASE_FINISHED);
-
-    if (updateExecuted) {
+    OtaWatchdogRelax watchdogRelax;
+    setPhase(controller ? PHASE_CONTROLLER_FW : PHASE_DISPLAY_FW);
+    const bool ok = controller ? _controller_ota.update(controllerLink, release.directory + "board-firmware.bin")
+                               : flashDisplayFirmware(release.directory + displayAsset);
+    setPhase(ok ? PHASE_FINISHED : PHASE_FAILED);
+    if (ok) {
+        // App-only OTA leaves the settings, profiles and shot history on their existing partitions.
         delay(1000);
         ESP.restart();
     }
-
-    ESP_LOGI(TAG, "No updates found\n");
 }
 
-void GitHubOTA::setReleaseUrl(const String &release_url) { this->_release_url = release_url; }
+void GitHubOTA::setControllerNightly(bool nightly) {
+    std::lock_guard<std::mutex> lock(releaseMutex);
+    if (nightly != controllerNightly) {
+        controllerNightly = nightly;
+        controllerRelease = {};
+    }
+}
 
 bool GitHubOTA::flashDisplayFirmware(const String &url) {
     const char *TAG = "flashDisplayFirmware";
@@ -187,7 +160,7 @@ bool GitHubOTA::flashDisplayFirmware(const String &url) {
     EspDownloadEnv env;
     ResumableDownloader downloader(transport, env, url.c_str(), sink, [this](size_t received, size_t total) {
         if (total > 0 || received == 0) {
-            _progress_callback(phase, total > 0 ? static_cast<int>((static_cast<uint64_t>(received) * 100) / total) : 0);
+            _progress_callback(PHASE_DISPLAY_FW, total > 0 ? static_cast<int>((static_cast<uint64_t>(received) * 100) / total) : 0);
         }
     });
     if (!downloader.run() || downloader.received() == 0 || handle == 0) {
@@ -210,8 +183,8 @@ bool GitHubOTA::flashDisplayFirmware(const String &url) {
     return true;
 }
 
-void GitHubOTA::setControllerVersion(const String &controller_version) {
-    semver_free(&_controller_version);
-    _controller_version = from_string(controller_version.substring(1).c_str());
-    _controller_update_required = update_required(_latest_version, _controller_version);
+void GitHubOTA::setControllerVersion(const String &version) {
+    std::lock_guard<std::mutex> lock(releaseMutex);
+    controllerVersion = version;
+    controllerRelease.available = newerRelease(controllerRelease.version, controllerVersion);
 }

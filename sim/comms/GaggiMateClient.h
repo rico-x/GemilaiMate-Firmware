@@ -78,6 +78,7 @@ class GaggiMateClient {
 
     bool isReadyForConnection() const { return _initialized; }
     bool connectToServer();
+    void setLinkAvailable(bool available);
     bool isConnected() const { return _connected; }
     void disconnect() { _connected = false; }
 
@@ -157,6 +158,7 @@ class GaggiMateClient {
 
     bool _initialized = false;
     bool _connected = false;
+    bool _linkAvailable = true;
     bool _pendingConnect = false;
     bool _autotunePending = false;
     uint32_t _autotuneDueMs = 0;

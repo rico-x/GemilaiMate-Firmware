@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 #
-# Checks the Russian display localization (see docs/development.md, «Русский язык»).
+# Restores EEZ localization hooks during PlatformIO builds and checks the Cyrillic glyph coverage.
 #
-# EEZ Studio regenerates src/display/ui/default/eez/screens.c and silently drops the hand-applied
-# localization hooks, and lv_font_conv only renders the code points listed in build_ru_fonts.sh.
-# Runs standalone (`python3 scripts/check_display_i18n.py`) and as a PlatformIO pre-build hook,
-# so a lost hook or a translation glyph missing from every display font fails the build.
+# A standalone invocation checks without modifying files.
 #
 import os
 import re
 import sys
+import subprocess
 
 # Code points of LVGL's built-in Montserrat fonts (lv_font_montserrat_*), the primary display fonts.
 BUILTIN = set(range(0x20, 0x7F)) | {0xB0, 0x2022}
@@ -63,6 +61,7 @@ def check(root):
         "gm_display_add_language_button(objects.info_screen)": 1,
         "gm_display_tr_warnings(": 1,
         "gm_display_tr_count(": 2,
+        "gm_display_tr_units(": 15,
         "gm_display_tr(evalTextProperty(": 3,
         "gm_display_set_localized_label(obj, ": 9,
     }
@@ -76,7 +75,12 @@ def check(root):
     return errors
 
 
-errors = check(project_dir())
+root = project_dir()
+command = [sys.executable, os.path.join(root, "scripts/localize_display.py")]
+if "env" not in globals():
+    command.append("--check")
+subprocess.run(command, check=True)
+errors = check(root)
 if errors:
     print("Display localization check failed (EEZ regeneration or font generator?):", file=sys.stderr)
     for error in errors:

@@ -1,6 +1,7 @@
 #include "DisplayLocale.h"
 
 #include <display/core/Settings.h>
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -129,8 +130,6 @@ const char *gm_display_tr_warnings(const char *text, char *buffer, size_t capaci
 }
 
 const char *gm_display_tr_count(const char *text, char *buffer, size_t capacity) {
-    if (!russian)
-        return text;
     char *suffix;
     long count = std::strtol(text, &suffix, 10);
     if (suffix == text || count < 0)
@@ -143,8 +142,47 @@ const char *gm_display_tr_count(const char *text, char *buffer, size_t capacity)
     const bool teens = lastTwo >= 11 && lastTwo <= 14;
     const bool one = last == 1 && !teens;
     const bool few = last >= 2 && last <= 4 && !teens;
-    const char *noun = phases ? (one ? "фаза" : few ? "фазы" : "фаз") : (one ? "шаг" : few ? "шага" : "шагов");
-    std::snprintf(buffer, capacity, "%ld %s", count, noun);
+    const char *noun;
+    if (russian)
+        noun = phases ? (one ? "фаза" : few ? "фазы" : "фаз") : (one ? "шаг" : few ? "шага" : "шагов");
+    else
+        noun = phases ? (count == 1 ? "phase" : "phases") : (count == 1 ? "step" : "steps");
+    const int written = std::snprintf(buffer, capacity, "%ld %s", count, noun);
+    return written >= 0 && static_cast<size_t>(written) < capacity ? buffer : text;
+}
+
+const char *gm_display_tr_units(const char *text, char *buffer, size_t capacity) {
+    if (!russian || !capacity)
+        return text;
+    constexpr Translation units[] = {{"ml/s", "мл/с"}, {"bar", "бар"}, {"g", "г"}, {"s", "с"}};
+    size_t written = 0;
+    const char *cursor = text;
+    while (*cursor) {
+        if (written == capacity - 1)
+            return text;
+        const char byte = *cursor++;
+        buffer[written++] = byte;
+        if (!std::isdigit(static_cast<unsigned char>(byte)))
+            continue;
+        const char *unit = *cursor == ' ' ? cursor + 1 : cursor;
+        for (const auto &entry : units) {
+            const size_t length = std::strlen(entry.english);
+            if (std::strncmp(unit, entry.english, length) != 0)
+                continue;
+            const char following = unit[length];
+            if (following && following != ' ' && following != '/' && following != '\n')
+                continue;
+            const size_t translatedLength = std::strlen(entry.russian);
+            if (capacity - written < translatedLength + 2)
+                return text;
+            buffer[written++] = ' ';
+            std::memcpy(buffer + written, entry.russian, translatedLength);
+            written += translatedLength;
+            cursor = unit + length;
+            break;
+        }
+    }
+    buffer[written] = '\0';
     return buffer;
 }
 

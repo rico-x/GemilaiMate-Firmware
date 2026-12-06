@@ -100,7 +100,8 @@ function StorageAndMemorySection({ formData }) {
             </div>
             <div className='text-base-content/60 text-xs'>
               {formatUnit(((formData.spiffsUsed || 0) / 1024).toFixed(1), 'KB')} /{' '}
-              {formatUnit((formData.spiffsTotal / 1024).toFixed(1), 'KB')} ({formData.spiffsUsedPct}%)
+              {formatUnit((formData.spiffsTotal / 1024).toFixed(1), 'KB')} ({formData.spiffsUsedPct}
+              %)
             </div>
           </div>
         )}
@@ -118,7 +119,8 @@ function StorageAndMemorySection({ formData }) {
             </div>
             <div className='text-base-content/60 text-xs'>
               {formatUnit(((formData.sdUsed || 0) / 1024 / 1024).toFixed(1), 'MB')} /{' '}
-              {formatUnit((formData.sdTotal / 1024 / 1024).toFixed(1), 'MB')} ({formData.sdUsedPct}%)
+              {formatUnit((formData.sdTotal / 1024 / 1024).toFixed(1), 'MB')} ({formData.sdUsedPct}
+              %)
             </div>
           </div>
         )}
@@ -137,8 +139,8 @@ function StorageAndMemorySection({ formData }) {
               />
             </div>
             <div className='text-base-content/60 text-xs'>
-              {formatUnit(((formData.heapTotal - formData.heapFree || 0) / 1024).toFixed(1), 'KB')} /{' '}
-              {formatUnit((formData.heapTotal / 1024).toFixed(1), 'KB')} (
+              {formatUnit(((formData.heapTotal - formData.heapFree || 0) / 1024).toFixed(1), 'KB')}{' '}
+              / {formatUnit((formData.heapTotal / 1024).toFixed(1), 'KB')} (
               {(formData.heapTotal > 0
                 ? ((formData.heapTotal - formData.heapFree) / formData.heapTotal) * 100
                 : 0
@@ -351,6 +353,10 @@ export function SystemTab() {
     return <SystemTabSkeleton />;
   }
 
+  const { splitChannels, latestVersion } = formData;
+  const controllerVersion = splitChannels ? formData.latestControllerVersion : latestVersion;
+  const displayVersion = splitChannels ? formData.latestDisplayVersion : latestVersion;
+
   return (
     <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
       {/* Firmware updates channel */}
@@ -358,7 +364,11 @@ export function SystemTab() {
         <form ref={formRef} onSubmit={onSubmit} className='space-y-4'>
           <div className='form-control max-w-md'>
             <label htmlFor='channel' className='mb-2 block text-sm font-medium'>
-              <Trans>Update Channel</Trans>
+              {splitChannels ? (
+                <Trans>GaggiMate controller channel</Trans>
+              ) : (
+                <Trans>Update Channel</Trans>
+              )}
             </label>
             <div className='mb-2 flex w-full items-center gap-2'>
               <select id='channel' name='channel' className='select select-bordered grow'>
@@ -417,7 +427,7 @@ export function SystemTab() {
               {formData.controllerUpdateAvailable && (
                 <>
                   <FontAwesomeIcon icon={faCaretRight} className='text-primary' />
-                  <span className='text-primary text-sm font-bold'>{formData.latestVersion}</span>
+                  <span className='text-primary text-sm font-bold'>{controllerVersion}</span>
                 </>
               )}
             </div>
@@ -434,23 +444,32 @@ export function SystemTab() {
               {formData.displayUpdateAvailable && (
                 <>
                   <FontAwesomeIcon icon={faCaretRight} className='text-primary' />
-                  <span className='text-primary text-sm font-bold'>{formData.latestVersion}</span>
+                  <span className='text-primary text-sm font-bold'>{displayVersion}</span>
                 </>
               )}
             </div>
           </div>
           {/* Own grid row, so the update buttons below stay on one line */}
-          <div className='flex md:col-span-2'>
+          <div className='flex flex-wrap items-center gap-3 md:col-span-2'>
             <PatchNotes
               channel={formData.channel}
               // shortcut: when both are behind, the display wins even if the controller is older; both share one build.
               installedVersion={
-                formData.displayUpdateAvailable || !formData.controllerUpdateAvailable
-                  ? formData.displayVersion
-                  : formData.controllerVersion
+                splitChannels ||
+                (!formData.displayUpdateAvailable && formData.controllerUpdateAvailable)
+                  ? formData.controllerVersion
+                  : formData.displayVersion
               }
-              latestVersion={formData.latestVersion}
+              latestVersion={controllerVersion}
             />
+            {splitChannels && (
+              <a
+                className='link link-primary'
+                href='https://github.com/rico-x/GemilaiMate-Firmware/releases'
+              >
+                <Trans>GemilaiMate display releases</Trans>
+              </a>
+            )}
           </div>
           <button
             type='button'
@@ -468,19 +487,21 @@ export function SystemTab() {
           >
             {headless ? <Trans>Update Headless</Trans> : <Trans>Update Display</Trans>}
           </button>
-          <div className='flex flex-col space-y-2 md:col-span-2'>
-            <button
-              type='button'
-              className='btn btn-secondary btn-sm flex-auto'
-              disabled={
-                (!formData.controllerUpdateAvailable && !formData.displayUpdateAvailable) ||
-                submitting
-              }
-              onClick={() => onUpdate('both')}
-            >
-              <Trans>Update both</Trans>
-            </button>
-          </div>
+          {!splitChannels && (
+            <div className='flex flex-col space-y-2 md:col-span-2'>
+              <button
+                type='button'
+                className='btn btn-secondary btn-sm flex-auto'
+                disabled={
+                  (!formData.controllerUpdateAvailable && !formData.displayUpdateAvailable) ||
+                  submitting
+                }
+                onClick={() => onUpdate('both')}
+              >
+                <Trans>Update both</Trans>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className='alert alert-warning mt-6'>

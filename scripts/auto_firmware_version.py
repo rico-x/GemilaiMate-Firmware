@@ -6,9 +6,14 @@ import tempfile
 Import("env")
 
 def get_firmware_specifier_build_flag():
-    # Only v* release tags count; nightly, db and one-off release tags (scripts/release.sh) must not leak into the version.
-    ret = subprocess.run(["git", "describe", "--tags", "--dirty", "--match", "v*"], stdout=subprocess.PIPE, text=True)
-    build_version = ret.stdout.strip()
+    patterns = ["gemilaimate-v*", "v*"] if env["PIOENV"].startswith("display") else ["v*"]
+    build_version = ""
+    for pattern in patterns:
+        ret = subprocess.run(["git", "describe", "--tags", "--dirty", "--match", pattern],
+                             capture_output=True, text=True)
+        if ret.returncode == 0:
+            build_version = ret.stdout.strip().removeprefix("gemilaimate-")
+            break
     build_flag = "#define BUILD_GIT_VERSION \"" + build_version + "\""
     print ("Build version: " + build_version)
     return build_flag

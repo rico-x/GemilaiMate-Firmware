@@ -1,0 +1,60 @@
+name: GemilaiMate display release
+on:
+  push:
+    tags: ['gemilaimate-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    uses: ./.github/workflows/display-qa.yml
+  ota-testbench:
+    uses: ./.github/workflows/ota-testbench.yml
+  build:
+    needs: [qa, ota-testbench]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - name: Validate release tag
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^gemilaimate-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build display firmware
+        run: |
+          pip install platformio
+          bash scripts/build_webui.sh
+          pio run -e display -e display-headless -e display-headless-8m
+          mkdir release
+          cp .pio/build/display/firmware.bin release/gemilaimate-display-firmware.bin
+          cp .pio/build/display-headless/firmware.bin release/gemilaimate-headless-firmware.bin
+          cp .pio/build/display-headless-8m/firmware.bin release/gemilaimate-headless-8m-firmware.bin
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gemilaimate-display-release
+          path: release/*.bin
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: gemilaimate-display-release
+      - name: Publish display assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" --verify-tag --latest --generate-notes ./*.bin

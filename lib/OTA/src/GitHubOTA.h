@@ -3,8 +3,7 @@
 
 #include "ControllerOTA.h"
 #include <WiFiClientSecure.h>
-
-#include "semver.h"
+#include <mutex>
 
 constexpr uint8_t PHASE_IDLE = 0;
 constexpr uint8_t PHASE_DISPLAY_FW = 1;
@@ -18,39 +17,39 @@ using progress_callback_t = std::function<void(uint8_t phase, int progress)>;
 
 class GitHubOTA {
   public:
-    GitHubOTA(const String &display_version, const String &controller_version, const String &release_url,
-              const phase_callback_t &phase_callback, const progress_callback_t &progress_callback,
-              const String &firmware_name = "firmware.bin", const String &filesystem_name = "filesystem.bin",
-              const String &controller_firmware_name = "controller.bin");
+    struct Release {
+        String version;
+        String directory;
+        bool available = false;
+    };
+
+    GitHubOTA(const String &displayVersion, bool controllerNightly, const String &displayAsset,
+              const phase_callback_t &phaseCallback, const progress_callback_t &progressCallback);
 
     void init();
     void checkForUpdates();
+    Release getRelease(bool controller) const;
     bool isUpdateAvailable(bool controller = false) const;
-    String getCurrentVersion() const;
-    void update(bool controller = true, bool display = true, OtaSender *controllerLink = nullptr);
-    void setReleaseUrl(const String &release_url);
-    void setControllerVersion(const String &controller_version);
+    void update(bool controller, bool display, OtaSender *controllerLink);
+    void setControllerNightly(bool nightly);
+    void setControllerVersion(const String &version);
 
   private:
     bool flashDisplayFirmware(const String &url);
-    void setPhase(uint8_t newPhase);
+    Release checkRelease(bool controller, bool nightly);
+    void setPhase(uint8_t phase);
 
-    uint8_t phase = PHASE_IDLE;
-    semver_t _version;
-    semver_t _controller_version;
-    String _latest_version_string;
-    semver_t _latest_version = {0, 0, 0, nullptr, nullptr};
-    String _release_url;
-    String _latest_url;
-    String _firmware_name;
-    String _filesystem_name;
-    String _controller_firmware_name;
+    String displayVersion;
+    String controllerVersion;
+    String displayAsset;
+    Release displayRelease;
+    Release controllerRelease;
+    bool controllerNightly;
+    mutable std::mutex releaseMutex;
     WiFiClientSecure _wifi_client;
     ControllerOTA _controller_ota;
-    phase_callback_t _phase_callback = nullptr;
-    progress_callback_t _progress_callback = nullptr;
-    bool _controller_update_required = false;
-    bool _screen_update_required = false;
+    phase_callback_t _phase_callback;
+    progress_callback_t _progress_callback;
 };
 
 #endif

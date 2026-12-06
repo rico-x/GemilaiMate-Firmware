@@ -641,7 +641,7 @@ msgstr "Bluetooth, {rssi}dB (туда и обратно: {lat} мс, повто�
 
 #: src/app/notifications.js
 msgid "Boiler at {temperature} °C"
-msgstr "Котел при температуре {temperature} °C"
+msgstr "Бойлер достиг {temperature} °C"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Boiler Refill Plugin"
@@ -2197,6 +2197,10 @@ msgstr "GaggiMate (GM)"
 msgid "GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
 msgstr "GaggiMate может подключаться к вашему умному дому, кофемолке и многому другому. Включите то, что вам нужно сейчас; вы всегда можете изменить это позже в настройках."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate controller channel"
+msgstr "Канал обновлений контроллера GaggiMate"
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "GaggiMate didn't accept the request. Check the connection and try again."
 msgstr "GaggiMate не принял запрос. Проверьте соединение и повторите попытку."
@@ -2232,6 +2236,10 @@ msgstr "gaggimate.local или 192.168.1.20"
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Gear pump add-on"
 msgstr "Модуль шестерёнчатого насоса"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GemilaiMate display releases"
+msgstr "Релизы дисплея GemilaiMate"
 
 #: src/pages/Settings/index.jsx
 msgid "General"
@@ -2444,7 +2452,7 @@ msgstr "Имя хоста"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "How many ml/s to pump into the boiler during steaming"
-msgstr "Сколько мл/с закачивать в котел при пропаривании"
+msgstr "Сколько мл/с подавать в бойлер при подаче пара"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "HX711 Sample Rate"
@@ -5770,7 +5778,7 @@ msgstr "Бойлер достиг температуры пролива."
 
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "The boiler will heat at full power until its temperature inflection is detected, then the SIMC tuning rule derives PID gains. Typically 1–3 minutes depending on machine."
-msgstr "Котел будет нагреваться на полную мощность до тех пор, пока не будет обнаружен перепад его температуры, после чего правило настройки SIMC выводит коэффициенты ПИД-регулятора. Обычно 1–3 минуты в зависимости от машины."
+msgstr "Бойлер нагревается на полной мощности, пока система не обнаружит перегиб кривой температуры. Затем метод SIMC рассчитывает коэффициенты ПИД-регулятора. Обычно это занимает 1–3 минуты в зависимости от кофеварки."
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "The chart is not shown for utility profiles"

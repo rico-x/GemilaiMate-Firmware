@@ -7,24 +7,25 @@
 
 class OtaSender;
 
+constexpr uint8_t PHASE_FAILED = 5;
 using phase_callback_t = std::function<void(uint8_t phase)>;
 using progress_callback_t = std::function<void(uint8_t phase, int progress)>;
 
 class GitHubOTA {
   public:
-    GitHubOTA(const String &display_version, const String &controller_version, const String &release_url,
-              phase_callback_t = nullptr, progress_callback_t = nullptr, const String & = "firmware.bin",
-              const String & = "filesystem.bin", const String & = "controller.bin")
-        : _version(display_version) {}
+    struct Release {
+        String version;
+        String directory;
+        bool available = false;
+    };
+
+    GitHubOTA(const String &, bool, const String &, phase_callback_t, progress_callback_t) {}
 
     void init() {}
     void checkForUpdates() {}
     bool isUpdateAvailable(bool = false) const { return false; }
-    String getCurrentVersion() const { return _version; }
-    void update(bool = true, bool = true, OtaSender * = nullptr) {}
-    void setReleaseUrl(const String &) {}
+    Release getRelease(bool) const { return {}; }
+    void update(bool, bool, OtaSender *) {}
+    void setControllerNightly(bool) {}
     void setControllerVersion(const String &) {}
-
-  private:
-    String _version;
 };
