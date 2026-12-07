@@ -248,7 +248,8 @@ aside.info .kicker { font: 600 11px var(--mono); text-transform: uppercase; lett
       <li><b>J8 RobotDyn</b> — единственный PH на 6 позиций (5 и 6 пустые). <b>J10</b> (нагрев) не устанавливается: нагрев остаётся на штатной плате.</li>
       <li><b>Модули в гнёздах</b> ставить после пайки и проверки питания на пустых гнёздах: CJMCU, ADS1115, MAX31855 по одному.</li>
       <li><b>J19 CJMCU-0102</b>: ряд A (3,3 В, VA) — с квадратной площадкой 1, ряд B (5 В, VB) напротив, обе GND на одном торце. Перевёрнутый модуль подаёт 5 В на VCCA.</li>
-      <li><b>OE и ADS1115.</b> В актуальном BOM R43 — 1 кОм. <a href="https://github.com/rico-x/GemilaiMate-Firmware/blob/gemilaimate/docs/compact-bench-2026-12-04.md">Стенд, замеры и проверка холодного включения</a>.</li>
+      <li><b>OE и ADS1115.</b> В актуальном BOM R43 — 1 кОм. <a href="https://github.com/rico-x/GemilaiMate-Firmware/blob/gemilaimate/docs/compact-bench-2026-12-04.md">Замеры и проверка ADS1115</a>.</li>
+      <li><b>J8 и J9.</b> Подключение помпы и клапана отложено до исправления повторного включения после сброса Compact. <a href="https://github.com/rico-x/GemilaiMate-Firmware/blob/gemilaimate/docs/compact-bench-2026-12-07.md">Результаты испытаний и критерий приёмки</a>.</li>
       <li><b>Жгуты вдоль платы.</b> <a href="https://github.com/rico-x/GemilaiMate-Firmware/blob/gemilaimate/docs/compact-right-angle-connectors.md">Угловые THT PH/XH</a> используют те же кабельные штекеры. Перед пайкой проверить габариты с надетыми штекерами.</li>
       <li><b>J3 MAX31855</b>: VIN — квадратная площадка 1, подписи «CLK ... VIN», клемма термопары к нижнему краю.</li>
       <li><b>J5</b>: кабель USB-C только для питания экрана, VBUS/GND прозвонить.</li>

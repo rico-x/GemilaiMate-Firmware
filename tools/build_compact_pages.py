@@ -221,7 +221,7 @@ def landing(D):
                   "GaggiMate Pro PCB Rev 1.1, ID=4.",
              links=[("compact.html", "Обзор и распиновка", True), ("compact-wiring.html", "Подключение и 3D", False),
                     ("compact-purchase.html", "Закупка", False), ("compact-assembly.html", "Пошаговый монтаж", False),
-                    (BLOB + "docs/compact-bench-2026-12-04.md", "Стенд Compact и правка R43", False)]),
+                    (BLOB + "docs/compact-bench-2026-12-07.md", "Протокол испытаний Compact", False)]),
     ]
     cards_html = "".join(
         f'<section class="sheet card{c["cls"]}"><div class="ver">{c["ver"]}</div><h2>{c["name"]}</h2><p>{c["text"]}</p>'
@@ -243,7 +243,8 @@ def landing(D):
         '<td>Один Shield собран. На стенде с GaggiMate v1.10.0 проверены USB, ID=3, BLE, температура, '
         'ADS1115 и нулевое давление; кнопки проверены сборщиком. Силовая часть и машина требуют испытаний.</td>'
         '<td>Один экземпляр проверен с GaggiMate v1.10.0. USB, ID=4, BLE, MAX31855 и ADS1115 с R43 1 кОм. '
-        'Холодные пуски и работа в машине остаются отдельными проверками.</td></tr></table></div></section>')
+        'Холодные пуски и J8/J9 проверены на стенде. Повторное включение J8/J9 после сброса блокирует '
+        'подключение помпы и клапана.</td></tr></table></div></section>')
     common = (
         '<section class="sheet"><h2>Общее для всех плат</h2><ul>'
         '<li>Программная база — <a href="https://github.com/jniebuhr/gaggimate/releases/tag/v1.10.0">GaggiMate v1.10.0</a>. '
@@ -320,7 +321,9 @@ def overview(D):
     body = (f'<section class="sheet"><h2>Коротко</h2>{spec_html}{links}</section>'
             '<p class="warn"><b>Проверен один экземпляр на низковольтном стенде.</b> USB, ID=4, BLE, MAX31855 и ADC '
             'проверены с GaggiMate v1.10.0 и установленным R43 1 кОм. После USB RESET канал давления выдал '
-            '500 отсчётов/с без ошибок и пропусков. Холодные пуски и работа в машине требуют отдельной проверки.</p>'
+            '500 отсчётов/с без ошибок и пропусков. Холодные пуски и J8/J9 проверены на стенде. '
+            'Подключение помпы и клапана отложено до устранения повторного включения J8/J9 после сброса. '
+            f'<a href="{BLOB}docs/compact-bench-2026-12-07.md">Результаты испытаний и критерий приёмки</a>.</p>'
             + renders + marks + pins)
     return page(D, title=f"GemilaiMate Compact {D['rev']}", desc="Compact Shield GemilaiMate: рендеры, сборочные виды, "
                 "распиновка разъёмов и ссылки на производственные файлы.",
@@ -664,6 +667,8 @@ def assembly(D):
               "Порядок рассчитан на ручную пайку: сначала все SMD сверху, затем "
               "гнёзда модулей и кабельные разъёмы, модули — последними. Интерактивная версия с картами позиций и "
               f"отметками: [{PAGES}compact-assembly.html]({PAGES}compact-assembly.html).\n")
+    md.append("**Подключение помпы и клапана отложено.** J8 и J9 повторно включились после сброса Compact "
+              "во время пролива. См. [результаты испытаний и критерий приёмки](compact-bench-2026-12-07.md).\n")
     md.append("Печать 1:1: [сверху](../hardware/shield-compact/previews/assembly-1to1.pdf), "
               "[снизу](../hardware/shield-compact/previews/assembly-bottom-1to1.pdf). Закупка: "
               f"[{PAGES}compact-purchase.html]({PAGES}compact-purchase.html), "
@@ -719,7 +724,10 @@ def assembly(D):
              'подогрева или фена, WROOM лучше отдать на монтаж.</p>'
              '<p>Каждый шаг заканчивается проверкой: не переходить дальше, пока она не пройдена. Отметки сохраняются только '
              f'в этом браузере. <a href="{BLOB}docs/compact-assembly.md">Текстовая версия</a> лежит в репозитории.</p>'
-             f'<p><a href="{BLOB}docs/compact-bench-2026-12-04.md">Результаты живого стенда и исправление OE</a>.</p>'
+             f'<p><a href="{BLOB}docs/compact-bench-2026-12-04.md">Измерительная часть и исправление OE</a>.</p>'
+             '<p class="warn"><b>Подключение помпы и клапана отложено.</b> '
+             'J8 и J9 повторно включились после сброса Compact во время пролива. '
+             f'<a href="{BLOB}docs/compact-bench-2026-12-07.md">Результаты испытаний и критерий приёмки</a>.</p>'
              '<ul class="links"><li><a class="primary" href="' + RAW + 'hardware/shield-compact/previews/assembly-1to1.pdf">'
              'Печать 1:1 сверху</a></li><li><a href="' + RAW + 'hardware/shield-compact/previews/assembly-bottom-1to1.pdf">'
              '1:1 снизу</a></li><li><a href="compact-purchase.html">Что купить</a></li></ul></section></div>')
