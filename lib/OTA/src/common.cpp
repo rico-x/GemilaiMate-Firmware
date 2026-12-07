@@ -80,6 +80,26 @@ String get_updated_version_via_txt_file(WiFiClientSecure &wifi_client, String &_
     return version;
 }
 
+String get_text_file(WiFiClientSecure &wifi_client, const String &url, size_t max_length) {
+    const char *TAG = "get_text_file";
+    HTTPClient https;
+    https.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+    if (!https.begin(wifi_client, url)) {
+        ESP_LOGE(TAG, "[HTTPS] Unable to connect to %s", url.c_str());
+        return "";
+    }
+    const int httpCode = https.GET();
+    const int size = https.getSize();
+    if (httpCode != HTTP_CODE_OK || size > static_cast<int>(max_length)) {
+        ESP_LOGW(TAG, "%s: HTTP %d, %d bytes", url.c_str(), httpCode, size);
+        https.end();
+        return "";
+    }
+    String body = https.getString();
+    https.end();
+    return body.length() <= max_length ? body : String();
+}
+
 bool update_required(semver_t _new_version, semver_t _current_version) {
     ESP_LOGI("update_required", "Comparing versions %s > %s", render_to_string(_new_version).c_str(),
              render_to_string(_current_version).c_str());

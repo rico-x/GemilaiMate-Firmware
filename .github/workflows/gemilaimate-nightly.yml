@@ -30,6 +30,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
+      - name: Check verified GaggiMate controllers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/controller_protocols.py
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -44,10 +48,7 @@ jobs:
           cp .pio/build/display/firmware.bin release/gemilaimate-display-firmware.bin
           cp .pio/build/display-headless/firmware.bin release/gemilaimate-headless-firmware.bin
           cp .pio/build/display-headless-8m/firmware.bin release/gemilaimate-headless-8m-firmware.bin
-          # The version the firmware reports (scripts/auto_firmware_version.py); devices compare it with theirs.
-          version="$(sed -n 's/^#define BUILD_GIT_VERSION "\(.*\)"$/\1/p' src/version.h)"
-          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]] || { echo "Unexpected version '$version': fetch the gemilaimate-v*/v* tags"; exit 1; }
-          echo "$version" > release/version.txt
+          bash scripts/write_release_manifest.sh release
       - uses: actions/upload-artifact@v7
         with:
           name: gemilaimate-display-nightly
@@ -74,7 +75,9 @@ jobs:
               --title "GemilaiMate nightly" --notes "$notes"
           fi
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true
-          # version.txt goes last: devices only see a new version once its firmware is in place.
+          # Images first, then the manifest that pins them, then version.txt for older displays. A display that
+          # installs while this runs gets other bytes than its manifest lists, cancels and checks again.
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber ./*.bin
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber manifest.txt
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber version.txt
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "GemilaiMate nightly ${version}" --notes "$notes"

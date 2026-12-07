@@ -89,6 +89,9 @@ void WebUIPlugin::loop() {
             else
                 ota->update(updateController, !updateController, controller->getClientController()->getOtaSender());
             pluginManager->trigger("ota:update:end");
+            // Still running, so the update failed or only the controller changed: check again, which also offers
+            // the newer build that replaced an image during the update.
+            otaRefreshRequested.store(true);
         }
         updateComponent.store(UpdateComponent::None);
     }
@@ -1000,6 +1003,24 @@ void WebUIPlugin::updateOTAStatus() {
         doc["vanillaDisplayVersion"] = vanillaRelease.version;
     doc["displayUpdateAvailable"] = displayRelease.available;
     doc["controllerUpdateAvailable"] = controllerRelease.available;
+    if (controllerRelease.blocked) {
+        // Why a newer GaggiMate controller is not offered: the WebUI explains it next to the controller version.
+        switch (static_cast<gm_ota::ControllerCheck>(controllerRelease.check)) {
+        case gm_ota::ControllerCheck::OutsideSeries:
+            doc["controllerBlocked"] = "series";
+            doc["controllerSeries"] = String(gm_ota::controllerSeries.data(), gm_ota::controllerSeries.size()) + "x";
+            break;
+        case gm_ota::ControllerCheck::OtherProtocol:
+            doc["controllerBlocked"] = "protocol-mismatch";
+            if (const auto *verified = gm_ota::findVerifiedController(controllerRelease.version.c_str()))
+                doc["controllerBlockedProtocol"] = verified->protocol;
+            break;
+        default:
+            doc["controllerBlocked"] = "protocol-unknown";
+            break;
+        }
+        doc["controllerProtocol"] = gm_ota::controllerProtocol;
+    }
     doc["displayVersion"] = BUILD_GIT_VERSION;
     doc["controllerVersion"] = controller->getSystemInfo().version;
     doc["hardware"] = controller->getSystemInfo().hardware;

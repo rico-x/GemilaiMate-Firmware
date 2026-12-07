@@ -234,6 +234,26 @@ function MaintenanceSection({
 }
 
 // Rolls the display back to the official GaggiMate firmware of the supported series; two clicks, as it is one-way.
+// Why the display does not offer a newer GaggiMate controller (WebUIPlugin::updateOTAStatus).
+function ControllerBlocked({ status }) {
+  const { t } = useLingui();
+  const version = status.latestControllerVersion;
+  const reason = status.controllerBlocked;
+  if (!reason || !version) return null;
+  const series = status.controllerSeries;
+  const protocol = status.controllerBlockedProtocol;
+  const expected = status.controllerProtocol;
+  let text;
+  if (reason === 'series') {
+    text = t`GaggiMate ${version} is not offered: this display supports the ${series} series.`;
+  } else if (reason === 'protocol-mismatch') {
+    text = t`GaggiMate ${version} is not offered: it uses Bluetooth protocol ${protocol}, this display needs ${expected}.`;
+  } else {
+    text = t`GaggiMate ${version} is not offered: its Bluetooth protocol is not verified for this display.`;
+  }
+  return <p className='text-warning text-xs'>{text}</p>;
+}
+
 function VanillaRollback({ version, disabled, onInstall }) {
   const [confirming, setConfirming] = useState(false);
   return (
@@ -441,8 +461,7 @@ export function SystemTab() {
               <p className='text-base-content/60 text-xs'>
                 <Trans>
                   One channel for both: the display updates from GemilaiMate, the controller from
-                  GaggiMate releases compatible with this display. Nightly builds of the controller
-                  may still be incompatible.
+                  GaggiMate builds whose Bluetooth protocol is verified for this display.
                 </Trans>
               </p>
             )}
@@ -494,6 +513,7 @@ export function SystemTab() {
                 </>
               )}
             </div>
+            <ControllerBlocked status={formData} />
           </div>
 
           <div className='flex flex-col space-y-2'>

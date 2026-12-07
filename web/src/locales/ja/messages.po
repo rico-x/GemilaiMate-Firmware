@@ -2349,6 +2349,18 @@ msgstr "g/s"
 msgid "GaggiMate (GM)"
 msgstr "GaggiMate (GM)"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate {version} is not offered: it uses Bluetooth protocol {protocol}, this display needs {expected}."
+msgstr "GaggiMate {version} は提供されません：Bluetooth プロトコル {protocol} を使用していますが、このディスプレイには {expected} が必要です。"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate {version} is not offered: its Bluetooth protocol is not verified for this display."
+msgstr "GaggiMate {version} は提供されません：Bluetooth プロトコルがこのディスプレイで検証されていません。"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate {version} is not offered: this display supports the {series} series."
+msgstr "GaggiMate {version} は提供されません：このディスプレイは {series} シリーズに対応しています。"
+
 #: src/pages/SetupWizard/PluginsStep.jsx
 msgid "GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
 msgstr "GaggiMate はスマートホームやグラインダーなどと連携できます。必要なものを今すぐ有効にしてください。あとから設定でいつでも変更できます。"
@@ -3645,8 +3657,8 @@ msgid "On this network"
 msgstr "このネットワーク上"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
-msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate releases compatible with this display. Nightly builds of the controller may still be incompatible."
-msgstr "両方に共通のチャンネルです。ディスプレイは GemilaiMate から、コントローラーはこのディスプレイと互換性のある GaggiMate リリースから更新されます。コントローラーのナイトリービルドは互換性がない場合があります。"
+msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate builds whose Bluetooth protocol is verified for this display."
+msgstr "両方に共通のチャンネル：ディスプレイは GemilaiMate から、コントローラーはこのディスプレイで Bluetooth プロトコルが検証済みの GaggiMate ビルドから更新されます。"
 
 #: src/pages/ShotAnalyzer/components/library/libraryImport.js
 msgid "Only profile files can be imported in the profile field."

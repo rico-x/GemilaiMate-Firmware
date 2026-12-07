@@ -20,12 +20,18 @@ jobs:
           fetch-depth: 0
           submodules: recursive
           persist-credentials: false
+      - name: Fetch GaggiMate release tags
+        run: git fetch --no-tags https://github.com/jniebuhr/gaggimate.git '+refs/tags/v*:refs/tags/v*'
       - name: Validate release tag
         run: |
           [[ "$GITHUB_REF_NAME" =~ ^gemilaimate-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
+      - name: Check verified GaggiMate controllers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/controller_protocols.py
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -40,10 +46,15 @@ jobs:
           cp .pio/build/display/firmware.bin release/gemilaimate-display-firmware.bin
           cp .pio/build/display-headless/firmware.bin release/gemilaimate-headless-firmware.bin
           cp .pio/build/display-headless-8m/firmware.bin release/gemilaimate-headless-8m-firmware.bin
+          bash scripts/write_release_manifest.sh release
+          # Displays reject a stable manifest whose version differs from the release tag.
+          [[ "$(cat release/version.txt)" == "v${GITHUB_REF_NAME#gemilaimate-v}" ]]
       - uses: actions/upload-artifact@v7
         with:
           name: gemilaimate-display-release
-          path: release/*.bin
+          path: |
+            release/*.bin
+            release/manifest.txt
           if-no-files-found: error
   publish:
     needs: build
@@ -57,4 +68,4 @@ jobs:
       - name: Publish display assets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" --verify-tag --latest --generate-notes ./*.bin
+        run: gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" --verify-tag --latest --generate-notes ./*.bin manifest.txt

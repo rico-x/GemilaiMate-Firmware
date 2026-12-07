@@ -1,6 +1,7 @@
 // Host shim for GitHubOTA: firmware OTA is unavailable in the simulator.
 #pragma once
 
+#include "../../lib/OTA/src/ReleaseChannel.h" // std-only: the WebUI reports gm_ota checks in the sim too
 #include "WString.h"
 #include <cstdint>
 #include <functional>
@@ -17,6 +18,9 @@ class GitHubOTA {
         String version;
         String directory;
         bool available = false;
+        String sha256;
+        uint8_t check = 0;
+        bool blocked = false;
     };
 
     GitHubOTA(const String &, bool, const String &, const String &, phase_callback_t, progress_callback_t) {}

@@ -53,6 +53,15 @@ IDE (CLion/VSCode) it shows up under the `display-sim` environment as the
   # convert to PNG on macOS: sips -s format png shot.bmp --out shot.png
   ```
 
+- **Documentation screens** (`docs/assets/screens/display-*.png`): heats the mock boiler, pulls a shot with the
+  default profile and captures standby, menu, brew, profiles, running and finished shot, steam, water and grind.
+  The mock boiler heats in real time, so it takes a few minutes. The shot is saved to `sim_data/` in the current
+  folder, like any other sim run; start from an empty folder for a clean history.
+
+  ```shell
+  ./.pio/build/display-sim/program --docs-screens shots ru
+  ```
+
 - **SD card**: start with `GAGGIMATE_SIM_SD=1` to mount a simulated card backed by `sim_data/sdcard`
   (profile images, history on SD). Without it the sim behaves like a panel without a card.
 - **Bluetooth scale**: keys `3` (empty scale), `4` (empty dosing cup, 62.4 g), `5` / `6` (cup with 18.0 g / 20.5 g),

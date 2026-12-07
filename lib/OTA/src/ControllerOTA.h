@@ -17,14 +17,18 @@ class ControllerOTA {
     ~ControllerOTA() = default;
     void init(const ctr_progress_callback_t &progress_callback);
 
-    bool update(OtaSender *sender, const String &release_url);
+    // sha256: the image the release lists; a download with other bytes is never sent to the controller.
+    bool update(OtaSender *sender, const String &release_url, const String &sha256);
+    // The last update stopped because the downloaded image did not match the listed SHA-256.
+    bool imageChanged() const { return lastImageChanged; }
 
   private:
     bool downloadFile(const String &release_url);
-    static bool computeMd5(File &file, uint8_t out[OtaSender::MD5_LEN]);
-    bool transfer(OtaSender &sender);
+    static bool computeDigests(File &file, uint8_t md5[OtaSender::MD5_LEN], String &sha256);
+    bool transfer(OtaSender &sender, const String &sha256);
 
     ctr_progress_callback_t progressCallback = nullptr;
+    bool lastImageChanged = false;
 };
 
 #endif // CONTROLLEROTA_H

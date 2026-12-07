@@ -24,6 +24,7 @@ int main(int argc, char **argv) {
     const char *qaDir = nullptr;
     const char *qaLocale = nullptr;
     bool verifyQaRestart = false;
+    bool docsScreens = false; // `--docs-screens`: realistic screens for the documentation
     bool apMode = false; // `--ap`: no Wi-Fi credentials, so setupWifi() falls back to the access point
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--qa-screens") == 0) {
@@ -33,6 +34,15 @@ int main(int argc, char **argv) {
             }
             qaDir = argv[++i];
             qaLocale = argv[++i];
+        }
+        if (strcmp(argv[i], "--docs-screens") == 0) {
+            if (i + 2 >= argc || (strcmp(argv[i + 2], "ru") && strcmp(argv[i + 2], "en"))) {
+                std::fprintf(stderr, "Usage: --docs-screens <directory> <en|ru>\n");
+                return 2;
+            }
+            qaDir = argv[++i];
+            qaLocale = argv[++i];
+            docsScreens = true;
         }
         if (strcmp(argv[i], "--verify-qa-restart") == 0)
             verifyQaRestart = true;
@@ -125,6 +135,8 @@ int main(int argc, char **argv) {
         drv->pumpAndRender();
         delay(5);
     };
+    if (docsScreens)
+        return runDocsScreens(controller, *drv, pump, qaDir);
     if (qaDir)
         return runDisplayQa(controller, *drv, pump, qaDir, strcmp(qaLocale, "ru") == 0, verifyQaRestart);
 

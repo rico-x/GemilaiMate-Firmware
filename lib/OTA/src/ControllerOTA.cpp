@@ -1,6 +1,7 @@
 #include "ControllerOTA.h"
 #include "EspHttpTransport.h"
 #include "ResumableDownloader.h"
+#include "Sha256.h"
 #include <LittleFS.h>
 #include <MD5Builder.h>
 #include <esp_app_format.h>
@@ -10,7 +11,8 @@ void ControllerOTA::init(const ctr_progress_callback_t &progress_callback) {
     progressCallback = progress_callback;
 }
 
-bool ControllerOTA::update(OtaSender *sender, const String &release_url) {
+bool ControllerOTA::update(OtaSender *sender, const String &release_url, const String &sha256) {
+    lastImageChanged = false;
     // Fail before the download
     if (sender == nullptr || !sender->isLinkUp()) {
         ESP_LOGE("ControllerOTA", "Controller not connected, skipping update");
@@ -24,7 +26,7 @@ bool ControllerOTA::update(OtaSender *sender, const String &release_url) {
         ESP_LOGE("ControllerOTA", "Download of firmware file failed");
         return false;
     }
-    return transfer(*sender);
+    return transfer(*sender, sha256);
 }
 
 bool ControllerOTA::downloadFile(const String &release_url) {
@@ -64,8 +66,9 @@ bool ControllerOTA::downloadFile(const String &release_url) {
     return true;
 }
 
-bool ControllerOTA::computeMd5(File &file, uint8_t out[OtaSender::MD5_LEN]) {
+bool ControllerOTA::computeDigests(File &file, uint8_t md5Out[OtaSender::MD5_LEN], String &sha256) {
     MD5Builder md5;
+    Sha256 sha;
     md5.begin();
     file.seek(0);
     uint8_t buf[512];
@@ -75,15 +78,17 @@ bool ControllerOTA::computeMd5(File &file, uint8_t out[OtaSender::MD5_LEN]) {
         if (n == 0)
             break;
         md5.add(buf, n);
+        sha.add(buf, n);
         total += n;
     }
     md5.calculate();
-    md5.getBytes(out);
+    md5.getBytes(md5Out);
+    sha256 = sha.hex();
     file.seek(0);
-    return total == file.size();
+    return total == file.size() && sha256.length();
 }
 
-bool ControllerOTA::transfer(OtaSender &sender) {
+bool ControllerOTA::transfer(OtaSender &sender, const String &sha256) {
     File file = LittleFS.open(CONTROLLER_FIRMWARE_PATH, FILE_READ);
     if (!file) {
         ESP_LOGE("ControllerOTA", "Could not open the downloaded firmware file");
@@ -91,9 +96,18 @@ bool ControllerOTA::transfer(OtaSender &sender) {
     }
     const uint32_t size = file.size();
     uint8_t md5[OtaSender::MD5_LEN];
-    if (!computeMd5(file, md5)) {
+    String received;
+    if (!computeDigests(file, md5, received)) {
         ESP_LOGE("ControllerOTA", "Could not read back the downloaded firmware file");
         file.close();
+        return false;
+    }
+    if (received != sha256) {
+        // Another image than the verified one, e.g. a nightly published after the check: keep the controller as is.
+        ESP_LOGE("ControllerOTA", "SHA-256 %s does not match the verified image (%s)", received.c_str(), sha256.c_str());
+        lastImageChanged = true;
+        file.close();
+        LittleFS.remove(CONTROLLER_FIRMWARE_PATH);
         return false;
     }
     ESP_LOGI("ControllerOTA", "Sending %u byte image to the controller", static_cast<unsigned>(size));

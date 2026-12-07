@@ -2349,6 +2349,18 @@ msgstr "г/с"
 msgid "GaggiMate (GM)"
 msgstr "GaggiMate (GM)"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate {version} is not offered: it uses Bluetooth protocol {protocol}, this display needs {expected}."
+msgstr "GaggiMate {version} не предлагается: он использует Bluetooth-протокол {protocol}, а этому дисплею нужен {expected}."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate {version} is not offered: its Bluetooth protocol is not verified for this display."
+msgstr "GaggiMate {version} не предлагается: его Bluetooth-протокол не проверен с этим дисплеем."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate {version} is not offered: this display supports the {series} series."
+msgstr "GaggiMate {version} не предлагается: этот дисплей поддерживает серию {series}."
+
 #: src/pages/SetupWizard/PluginsStep.jsx
 msgid "GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
 msgstr "GaggiMate может подключаться к вашему умному дому, кофемолке и многому другому. Включите то, что вам нужно сейчас; вы всегда можете изменить это позже в настройках."
@@ -3645,8 +3657,8 @@ msgid "On this network"
 msgstr "В этой сети"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
-msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate releases compatible with this display. Nightly builds of the controller may still be incompatible."
-msgstr "Один канал для обоих: дисплей обновляется из GemilaiMate, контроллер — из совместимых с этим дисплеем релизов GaggiMate. Ночные сборки контроллера всё равно могут оказаться несовместимыми."
+msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate builds whose Bluetooth protocol is verified for this display."
+msgstr "Один канал для обоих: дисплей обновляется из GemilaiMate, контроллер — из сборок GaggiMate с проверенным для этого дисплея Bluetooth-протоколом."
 
 #: src/pages/ShotAnalyzer/components/library/libraryImport.js
 msgid "Only profile files can be imported in the profile field."
