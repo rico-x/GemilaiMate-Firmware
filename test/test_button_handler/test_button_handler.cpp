@@ -111,6 +111,42 @@ void test_tap_inside_window_delivers_both_edges() {
     rig.expect({{0, Event::PRESS}, {0, Event::RELEASE}});
 }
 
+// A controller reset re-reports a switch left on: no new action until it is turned off and on again.
+void test_latching_repeated_on_is_ignored() {
+    Rig rig(latching());
+    rig.raw(0, true);
+    rig.expect({{0, Event::PRESS}});
+    rig.raw(0, true);
+    rig.advance(1000);
+    rig.expect({});
+    rig.raw(0, false);
+    rig.raw(0, true);
+    rig.expect({{0, Event::RELEASE}, {0, Event::PRESS}});
+}
+
+void test_latching_repeated_on_is_ignored_in_combo_window_and_combo() {
+    Rig rig(latching(true));
+    rig.raw(0, true);
+    rig.raw(0, true); // repeated inside the window
+    rig.advance(ButtonHandler::COMBO_WINDOW_MS);
+    rig.expect({{0, Event::PRESS}});
+    rig.raw(0, true);
+    rig.expect({});
+    rig.raw(0, false);
+    rig.expect({{0, Event::RELEASE}});
+
+    rig.raw(0, true);
+    rig.raw(1, true);
+    rig.expect({{2, Event::PRESS}});
+    rig.raw(0, true);
+    rig.raw(1, true);
+    rig.advance(1000);
+    rig.expect({});
+    rig.raw(1, false);
+    rig.raw(0, false);
+    rig.expect({{2, Event::RELEASE}});
+}
+
 // --- momentary buttons ------------------------------------------------------
 
 void test_momentary_without_long_press_clicks_on_press() {
@@ -205,6 +241,8 @@ int main(int, char **) {
     RUN_TEST(test_latching_both_switches_within_window_is_third_button);
     RUN_TEST(test_second_switch_after_window_is_a_plain_press);
     RUN_TEST(test_tap_inside_window_delivers_both_edges);
+    RUN_TEST(test_latching_repeated_on_is_ignored);
+    RUN_TEST(test_latching_repeated_on_is_ignored_in_combo_window_and_combo);
     RUN_TEST(test_momentary_without_long_press_clicks_on_press);
     RUN_TEST(test_momentary_with_long_press_clicks_on_release);
     RUN_TEST(test_momentary_long_press_fires_after_timeout_and_suppresses_click);

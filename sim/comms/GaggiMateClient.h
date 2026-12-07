@@ -82,6 +82,14 @@ class GaggiMateClient {
     bool isLinkAvailable() const { return _linkAvailable; }
     bool isConnected() const { return _connected; }
     void disconnect() { _connected = false; }
+    // Sim only: drop and restore the link at once, losing the disconnect event the way a fast BLE flap can on the
+    // device (Endpoint::handleConnection resets the dispatch queue). The app sees only the new connection.
+    void flapLink();
+    // Sim only: flap the link while the display builds its next pump command, after it has read the link session:
+    // on the device the logic task can be there when the BLE host task reconnects.
+    void flapLinkWhileBuildingPump() { _flapOnPumpBuild = true; }
+    // Like Endpoint::session(): changes on every link up or down.
+    uint32_t getSession() const { return _session; }
 
     uint32_t getLatencyMs() const { return 18; }
     uint32_t getLastLatencyMs() const { return 18; }
@@ -133,10 +141,26 @@ class GaggiMateClient {
 
     void send(const gm::Payload &payload);
     void sendBatch(const gm::Payload *payloads, size_t count);
+    // Queues the batch only while the link session is still `session` (see Endpoint::sendBatch).
+    bool sendBatch(const gm::Payload *payloads, size_t count, uint32_t session);
+
+    // Sim only: pump and relay commands the mock controller received, in delivery order.
+    struct ControlFrame {
+        unsigned long at;
+        uint32_t session;
+        gm::Payload payload;
+    };
+    const std::vector<ControlFrame> &getControlLog() const { return _controlLog; }
+    void clearControlLog() { _controlLog.clear(); }
 
     void onIncompatibleController(IncompatibleCallback cb) { _incompatibleCb = std::move(cb); }
     void onConnectionChanged(ConnectionCallback cb) { _connCb = std::move(cb); }
-    void onSendFailed(std::function<void()>) {} // the mocked link never drops a frame
+    void onSendFailed(std::function<void()> cb) { _sendFailedCb = std::move(cb); }
+    // Sim only: a reliable frame ran out of retries on a live link.
+    void simulateSendFailed() {
+        if (_sendFailedCb)
+            _sendFailedCb();
+    }
     void onSystemInfo(SystemInfoCallback cb) { _systemInfoCb = std::move(cb); }
     void onSensorData(SensorCallback cb) { _sensorCb = std::move(cb); }
     void onButtonState(ButtonCallback cb) { _buttonCb = std::move(cb); }
@@ -161,6 +185,10 @@ class GaggiMateClient {
     bool _connected = false;
     bool _linkAvailable = true;
     bool _pendingConnect = false;
+    uint32_t _session = 0;
+    bool _flapOnPumpBuild = false;
+    std::function<void()> _sendFailedCb;
+    std::vector<ControlFrame> _controlLog;
     bool _autotunePending = false;
     uint32_t _autotuneDueMs = 0;
 

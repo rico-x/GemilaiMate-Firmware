@@ -290,6 +290,8 @@ void Controller::setupBluetooth() {
         steamLevelKnown = false;
         controlStateSent = false;
         settleResendAt = 0;
+        // The link session has changed: a running process stops instead of resuming on the new link.
+        endStaleProcess();
         if (connected) {
             waitingForController = false;
             applyConnectionPriority(true);
@@ -703,7 +705,8 @@ void Controller::loopLogic() {
                 brewProcess->updateWaterPumped(currentWaterPumped);
             }
             currentProcess->progress();
-            if (!isActiveLocked()) {
+            // Also ends a process whose link dropped while the disconnect event was lost (see endStaleProcess()).
+            if (!isActiveLocked() || processSession != comms.getSession()) {
                 deactivateLocked(events);
                 processEnded = true;
             }
@@ -850,6 +853,7 @@ void Controller::startProcessLocked(std::unique_ptr<Process> process, std::vecto
     }
     processCompleted = false;
     this->currentProcess = std::move(process);
+    processSession = comms.getSession(); // the process drives only this link (see updateControl())
     applyConnectionPriority(); // shot started -> tight BLE interval
     events.push_back("controller:process:start");
     updateLastAction();
@@ -1087,8 +1091,11 @@ void Controller::updateControl() {
     // can delete the process mid-computation (GM-147). comms sends are queued
     // (pumped from comms.loop()), so no cross-task blocking happens under the lock.
     std::lock_guard<std::recursive_mutex> guard(processMutex);
+    // A process started on an earlier link never drives this one: after a controller reset or a BLE flap the
+    // outputs stay off until a new start, even before the connection callback has run (Compact bench, J8/J9).
+    const uint32_t session = comms.getSession();
     Process *proc = currentProcess.get();
-    bool active = isActiveLocked();
+    bool active = isActiveLocked() && processSession == session;
 
     float targetTemp = getTargetTemp();
     if (targetTemp > .0f) {
@@ -1211,8 +1218,9 @@ void Controller::updateControl() {
     if (full || altRelayActive != lastAlt)
         batch[count++] = comms.buildRelayControl(1, altRelayActive); // index 1 = alt relay
 
-    if (count > 0)
-        comms.sendBatch(batch, count);
+    // The link can change while the batch is built; then it is refused and the new link gets a full state.
+    if (count > 0 && !comms.sendBatch(batch, count, session))
+        controlStateSent = false;
 
     lastBoiler = boiler;
     lastPump = pump;
@@ -1302,6 +1310,20 @@ void Controller::afterDeactivate() {
         comms.tare(); // shots tare on history:shot:recorded, once their final weight is written
     relaxPending = true;
     relaxRequestedAt = millis();
+}
+
+void Controller::endStaleProcess() {
+    std::vector<const char *> events;
+    {
+        std::lock_guard<std::recursive_mutex> guard(processMutex);
+        if (currentProcess != nullptr && processSession != comms.getSession()) {
+            ESP_LOGW(LOG_TAG, "Controller link changed, ending the running process");
+            deactivateLocked(events);
+        }
+    }
+    if (!events.empty())
+        afterDeactivate();
+    dispatchEvents(events);
 }
 
 void Controller::deactivateLocked(std::vector<const char *> &events) {
