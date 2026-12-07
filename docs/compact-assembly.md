@@ -2,6 +2,8 @@
 
 **Один экземпляр проверен на низковольтном стенде с установленным R43 1 кОм.** Результаты и правка R43 приведены в [протоколе Compact](compact-bench-2026-12-04.md). Порядок рассчитан на ручную пайку: сначала все SMD сверху, затем гнёзда модулей и кабельные разъёмы, модули — последними. Интерактивная версия с картами позиций и отметками: [https://rico-x.github.io/GemilaiMate/compact-assembly.html](https://rico-x.github.io/GemilaiMate/compact-assembly.html).
 
+**Подключение помпы и клапана отложено.** J8 и J9 повторно включились после сброса Compact во время пролива. См. [результаты испытаний и критерий приёмки](compact-bench-2026-12-07.md).
+
 Печать 1:1: [сверху](../hardware/shield-compact/previews/assembly-1to1.pdf), [снизу](../hardware/shield-compact/previews/assembly-bottom-1to1.pdf). Закупка: [https://rico-x.github.io/GemilaiMate/compact-purchase.html](https://rico-x.github.io/GemilaiMate/compact-purchase.html), [разница с прежним комплектом](compact-purchase-delta.md). Ограничения платы: [Compact Shield](compact-shield.md).
 
 ![Плата после SMD-этапа](../hardware/shield-compact/previews/smd-top.png)
