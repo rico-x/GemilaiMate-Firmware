@@ -1,6 +1,7 @@
 #include "DisplayQa.h"
 #include "SdlDriver.h"
 #include <SDL.h>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <display/core/Controller.h>
@@ -212,6 +213,82 @@ int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<
     } catch (const std::exception &error) {
         driver.screenshot((std::filesystem::path(output) / "failure.bmp").string().c_str());
         std::fprintf(stderr, "Display QA: %s\n", error.what());
+        return 1;
+    }
+}
+
+int runDocsScreens(Controller &controller, SdlDriver &driver, const std::function<void()> &pump, const char *output) {
+    const auto wait = [&](unsigned long duration) {
+        const auto start = millis();
+        do {
+            pump();
+        } while (millis() - start < duration && !driver.shouldQuit());
+    };
+    const auto await = [&](const std::function<bool()> &predicate, const char *message, unsigned long timeout = 8000) {
+        const auto start = millis();
+        while (!predicate() && millis() - start < timeout && !driver.shouldQuit())
+            pump();
+        require(predicate(), message);
+    };
+    const auto onScreen = [](ScreensEnum id) { return lv_scr_act() == ((lv_obj_t **)&objects)[id - 1]; };
+    const auto capture = [&](const char *name) {
+        const auto file = std::filesystem::path(output) / (std::string(name) + ".bmp");
+        driver.screenshot(file.string().c_str());
+        std::printf("Captured %s\n", file.filename().string().c_str());
+    };
+
+    try {
+        std::filesystem::create_directories(output);
+        await([&] { return controller.getSystemState() == SYSTEM_READY; }, "Controller did not connect");
+        auto &ui = *controller.getUI();
+        await([] { return lv_disp_get_default()->scr_to_load == nullptr; }, "Startup fade did not finish");
+        const auto show = [&](ScreensEnum id) {
+            ui.changeScreen(id);
+            await([&] { return onScreen(id); }, "Requested LVGL screen did not open");
+            wait(350);
+        };
+        // The mock boiler settles with a 12 s time constant, so a mode change takes up to a minute.
+        const auto heat = [&](int mode) {
+            controller.setMode(mode);
+            await([&] { return std::fabs(controller.getCurrentTemp() - controller.getTargetTemp()) < 0.5f; },
+                  "Boiler did not reach its target", 180000);
+        };
+
+        controller.activateStandby();
+        wait(1500);
+        capture("standby");
+        controller.deactivateStandby();
+        show(SCREEN_ID_MENU_SCREEN_NEW);
+        capture("menu");
+        heat(MODE_BREW);
+        show(SCREEN_ID_BREW_SCREEN);
+        capture("brew");
+        show(SCREEN_ID_NEW_PROFILE_SCREEN);
+        capture("profiles");
+        show(SCREEN_ID_BREW_SCREEN);
+
+        controller.activate(true);
+        await([&] { return onScreen(SCREEN_ID_STATUS_SCREEN); }, "Shot did not open the status screen");
+        wait(15000);
+        capture("brew-running");
+        await([&] { return !controller.isActive(); }, "Shot did not finish", 180000);
+        wait(1500);
+        capture("brew-done");
+        controller.clear();
+
+        heat(MODE_STEAM);
+        show(SCREEN_ID_STEAM_SCREEN);
+        capture("steam");
+        heat(MODE_WATER);
+        show(SCREEN_ID_WATER_SCREEN);
+        capture("water");
+        controller.setMode(MODE_GRIND);
+        show(SCREEN_ID_GRIND_SCREEN);
+        capture("grind");
+        return 0;
+    } catch (const std::exception &error) {
+        driver.screenshot((std::filesystem::path(output) / "failure.bmp").string().c_str());
+        std::fprintf(stderr, "Docs screens: %s\n", error.what());
         return 1;
     }
 }

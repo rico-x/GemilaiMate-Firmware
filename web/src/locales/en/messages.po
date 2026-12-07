@@ -2348,6 +2348,18 @@ msgstr "g/s"
 msgid "GaggiMate (GM)"
 msgstr "GaggiMate (GM)"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate {version} is not offered: it uses Bluetooth protocol {protocol}, this display needs {expected}."
+msgstr "GaggiMate {version} is not offered: it uses Bluetooth protocol {protocol}, this display needs {expected}."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate {version} is not offered: its Bluetooth protocol is not verified for this display."
+msgstr "GaggiMate {version} is not offered: its Bluetooth protocol is not verified for this display."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate {version} is not offered: this display supports the {series} series."
+msgstr "GaggiMate {version} is not offered: this display supports the {series} series."
+
 #: src/pages/SetupWizard/PluginsStep.jsx
 msgid "GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
 msgstr "GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
@@ -3644,8 +3656,8 @@ msgid "On this network"
 msgstr "On this network"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
-msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate releases compatible with this display. Nightly builds of the controller may still be incompatible."
-msgstr "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate releases compatible with this display. Nightly builds of the controller may still be incompatible."
+msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate builds whose Bluetooth protocol is verified for this display."
+msgstr "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate builds whose Bluetooth protocol is verified for this display."
 
 #: src/pages/ShotAnalyzer/components/library/libraryImport.js
 msgid "Only profile files can be imported in the profile field."

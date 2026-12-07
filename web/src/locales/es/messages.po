@@ -2349,6 +2349,18 @@ msgstr "g/s"
 msgid "GaggiMate (GM)"
 msgstr "GaggiMate (GM)"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate {version} is not offered: it uses Bluetooth protocol {protocol}, this display needs {expected}."
+msgstr "GaggiMate {version} no se ofrece: usa el protocolo Bluetooth {protocol} y esta pantalla necesita el {expected}."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate {version} is not offered: its Bluetooth protocol is not verified for this display."
+msgstr "GaggiMate {version} no se ofrece: su protocolo Bluetooth no está verificado para esta pantalla."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GaggiMate {version} is not offered: this display supports the {series} series."
+msgstr "GaggiMate {version} no se ofrece: esta pantalla admite la serie {series}."
+
 #: src/pages/SetupWizard/PluginsStep.jsx
 msgid "GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
 msgstr "GaggiMate puede conectarse a tu hogar inteligente, a tu molino y más. Activa ahora lo que necesites; siempre puedes cambiarlo más tarde en los ajustes."
@@ -3645,8 +3657,8 @@ msgid "On this network"
 msgstr "En esta red"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
-msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate releases compatible with this display. Nightly builds of the controller may still be incompatible."
-msgstr "Un canal para ambos: la pantalla se actualiza desde GemilaiMate y el controlador desde las versiones de GaggiMate compatibles con esta pantalla. Las compilaciones nightly del controlador aún pueden ser incompatibles."
+msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate builds whose Bluetooth protocol is verified for this display."
+msgstr "Un canal para ambos: la pantalla se actualiza desde GemilaiMate y el controlador desde compilaciones de GaggiMate cuyo protocolo Bluetooth está verificado para esta pantalla."
 
 #: src/pages/ShotAnalyzer/components/library/libraryImport.js
 msgid "Only profile files can be imported in the profile field."

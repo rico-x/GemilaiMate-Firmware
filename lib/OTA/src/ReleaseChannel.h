@@ -1,9 +1,12 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
+#include <iterator>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace gm_ota {
 inline constexpr std::string_view displayReleases = "https://github.com/rico-x/GemilaiMate-Firmware/releases/";
@@ -18,14 +21,35 @@ inline std::string nightlyDirectory(bool controller) {
            std::string(controller ? controllerNightlyTag : displayNightlyTag) + "/";
 }
 
-// The display only offers controller releases of the upstream series it was built against, so a GaggiMate
-// release with a newer BLE protocol cannot lock the controller out of this display. After rebasing onto a new
-// GaggiMate release, update both values; GitHubOTA.cpp fails the build while the protocol differs.
+// The upstream series this display was built against and the BLE protocol it speaks. After rebasing onto a new
+// GaggiMate release, update both values and verifiedControllers; GitHubOTA.cpp fails the build while the protocol
+// differs.
 inline constexpr std::string_view controllerSeries = "1.10.";
 inline constexpr uint32_t controllerProtocol = 16;
 
-// Rolling a display back to the official firmware: the newest GaggiMate release of the supported series, or the
-// release this fork is based on while GitHub is out of reach or the latest release left the series.
+// GaggiMate publishes no BLE protocol with its releases, so the display only installs controller images listed here.
+// Each protocol was read from the GaggiMate source of that exact build and the SHA-256 is the one of its
+// board-firmware.bin, so a replaced or newer image is never installed under the listed version.
+// scripts/controller_protocols.py checks the entries and prints new ones.
+struct VerifiedController {
+    std::string_view version;
+    uint32_t protocol;
+    std::string_view sha256;
+};
+inline constexpr VerifiedController verifiedControllers[] = {
+    {"1.10.0", 16, "bdb1382f08dc285abface6ceeb498abecb177e21a617f0a8a9efc9783cb6b5fa"},
+    {"1.10.0-11-g459b16fc", 16, "831b835b1e328d40971fed6f7b801a0d927163918f3d76015da4e8f80ada2971"}, // nightly
+};
+
+enum class ControllerCheck : uint8_t {
+    Compatible,      // listed with this display's protocol
+    OutsideSeries,   // another GaggiMate series
+    UnknownProtocol, // this series, but the protocol of this image was never checked
+    OtherProtocol,   // this series, checked, and it speaks another protocol
+};
+
+// Rolling a display back to the official firmware: the newest stable GaggiMate release of the supported series
+// with an image for this display, or the release this fork is based on while the release list is out of reach.
 inline constexpr std::string_view vanillaBaseVersion = "1.10.0";
 
 inline std::string releaseDirectory(bool controller, std::string_view version) {
@@ -33,10 +57,146 @@ inline std::string releaseDirectory(bool controller, std::string_view version) {
            std::string(controller ? "v" : displayTagPrefix) + std::string(version) + "/";
 }
 
-inline bool compatibleController(std::string_view version) {
+inline std::string_view withoutV(std::string_view version) {
     if (!version.empty() && version.front() == 'v')
         version.remove_prefix(1);
+    return version;
+}
+
+inline bool inControllerSeries(std::string_view version) {
+    version = withoutV(version);
     return version.substr(0, controllerSeries.size()) == controllerSeries;
+}
+
+inline const VerifiedController *findVerifiedController(std::string_view version,
+                                                        const VerifiedController *first = std::begin(verifiedControllers),
+                                                        const VerifiedController *last = std::end(verifiedControllers)) {
+    version = withoutV(version);
+    for (auto it = first; it != last; ++it)
+        if (it->version == version)
+            return it;
+    return nullptr;
+}
+
+inline ControllerCheck checkController(std::string_view version,
+                                       const VerifiedController *first = std::begin(verifiedControllers),
+                                       const VerifiedController *last = std::end(verifiedControllers)) {
+    if (!inControllerSeries(version))
+        return ControllerCheck::OutsideSeries;
+    const auto *verified = findVerifiedController(version, first, last);
+    if (!verified)
+        return ControllerCheck::UnknownProtocol;
+    return verified->protocol == controllerProtocol ? ControllerCheck::Compatible : ControllerCheck::OtherProtocol;
+}
+
+inline bool compatibleController(std::string_view version) {
+    return checkController(version) == ControllerCheck::Compatible;
+}
+
+// Strict "X.Y.Z": decimal fields without leading zeros.
+inline std::optional<std::array<uint32_t, 3>> parseVersionCore(std::string_view core) {
+    std::array<uint32_t, 3> fields{};
+    for (int field = 0; field < 3; ++field) {
+        const auto dot = core.find('.');
+        const auto number = core.substr(0, dot);
+        if (number.empty() || number.size() > 9 || number.find_first_not_of("0123456789") != std::string_view::npos ||
+            (number.size() > 1 && number.front() == '0') || (dot == std::string_view::npos) != (field == 2))
+            return std::nullopt;
+        fields[field] = static_cast<uint32_t>(std::stoul(std::string(number)));
+        if (field < 2)
+            core.remove_prefix(dot + 1);
+    }
+    return fields;
+}
+
+// GitHub's release list, reduced to what the rollback needs.
+struct PublishedRelease {
+    std::string tag;
+    bool prerelease = false;
+    bool draft = false;
+    std::vector<std::string> assets;
+};
+
+// The newest stable GaggiMate release of the supported series that ships `asset`, the official image of this
+// display variant; the fork's base release when the list has none.
+inline std::string vanillaVersion(const std::vector<PublishedRelease> &releases, std::string_view asset) {
+    std::string best(vanillaBaseVersion);
+    auto bestCore = parseVersionCore(best);
+    for (const auto &release : releases) {
+        if (release.prerelease || release.draft || release.tag.size() < 2 || release.tag.front() != 'v')
+            continue;
+        const auto version = std::string_view(release.tag).substr(1);
+        const auto core = parseVersionCore(version);
+        if (!core || !inControllerSeries(version) || (bestCore && *core <= *bestCore))
+            continue;
+        bool shipsAsset = false;
+        for (const auto &name : release.assets)
+            shipsAsset = shipsAsset || name == asset;
+        if (shipsAsset) {
+            best = std::string(version);
+            bestCore = core;
+        }
+    }
+    return best;
+}
+
+// manifest.txt next to the GemilaiMate display images ties a build to the exact bytes of each image:
+//   version v1.10.0-9-ge0dddc63
+//   file gemilaimate-display-firmware.bin 3982800 <64 hex digits SHA-256>
+struct ManifestEntry {
+    std::string version; // without the leading "v"
+    uint32_t size = 0;
+    std::string sha256;
+};
+
+inline bool isSha256(std::string_view hex) {
+    return hex.size() == 64 && hex.find_first_not_of("0123456789abcdef") == std::string_view::npos;
+}
+
+inline std::optional<ManifestEntry> manifestEntry(std::string_view text, std::string_view asset) {
+    std::optional<std::string> version;
+    std::optional<ManifestEntry> file;
+    while (!text.empty()) {
+        const auto end = text.find('\n');
+        auto line = text.substr(0, end);
+        text.remove_prefix(end == std::string_view::npos ? text.size() : end + 1);
+        if (!line.empty() && line.back() == '\r')
+            line.remove_suffix(1);
+        if (line.empty())
+            continue;
+        const auto space = line.find(' ');
+        const auto key = line.substr(0, space);
+        const auto value = space == std::string_view::npos ? std::string_view() : line.substr(space + 1);
+        if (key == "version") {
+            if (version || value.size() < 2 || value.front() != 'v' || value.size() > 64 ||
+                value.find_first_not_of("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.-+", 1) !=
+                    std::string_view::npos)
+                return std::nullopt;
+            version = std::string(value.substr(1));
+        } else if (key == "file") {
+            const auto first = value.find(' ');
+            const auto second = first == std::string_view::npos ? first : value.find(' ', first + 1);
+            if (second == std::string_view::npos)
+                return std::nullopt;
+            const auto name = value.substr(0, first);
+            const auto size = value.substr(first + 1, second - first - 1);
+            const auto sha256 = value.substr(second + 1);
+            if (size.empty() || size.size() > 9 || size.find_first_not_of("0123456789") != std::string_view::npos ||
+                !isSha256(sha256))
+                return std::nullopt;
+            if (name == asset) {
+                if (file)
+                    return std::nullopt;
+                file = ManifestEntry{{}, static_cast<uint32_t>(std::stoul(std::string(size))), std::string(sha256)};
+            }
+        } else {
+            return std::nullopt;
+        }
+    }
+    if (!version || !file)
+        return std::nullopt;
+    file->version = *version;
+    return file;
 }
 
 struct ReleaseLocation {
@@ -56,16 +216,8 @@ inline std::optional<ReleaseLocation> stableRelease(bool controller, std::string
         version.find_first_not_of("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.-+") != std::string_view::npos)
         return std::nullopt;
     const auto core = version.substr(0, version.find_first_of("-+"));
-    auto remaining = core;
-    for (int field = 0; field < 3; ++field) {
-        const auto dot = remaining.find('.');
-        const auto number = remaining.substr(0, dot);
-        if (number.empty() || number.size() > 9 || number.find_first_not_of("0123456789") != std::string_view::npos ||
-            (number.size() > 1 && number.front() == '0') || (dot == std::string_view::npos) != (field == 2))
-            return std::nullopt;
-        if (field < 2)
-            remaining.remove_prefix(dot + 1);
-    }
+    if (!parseVersionCore(core))
+        return std::nullopt;
     if (!controller && core != version)
         return std::nullopt;
     return ReleaseLocation{std::string(version),

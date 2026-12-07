@@ -282,7 +282,11 @@ function getChartData(shot) {
           max: 16,
           position: 'right',
           ticks: {
-            callback: value => `${formatUnit(value.toFixed(), 'bar')} / ${unitLabel('ml/s')}`,
+            // The axis is shared by pressure, pump/puck flow and, with a scale, weight flow.
+            callback: value =>
+              [formatUnit(value.toFixed(), 'bar'), unitLabel('ml/s')]
+                .concat(hasWeightFlow ? [unitLabel('g/s')] : [])
+                .join(' / '),
             font: {
               size: window.innerWidth < 640 ? 10 : 12,
             },
