@@ -290,7 +290,9 @@ void Controller::setupBluetooth() {
         steamLevelKnown = false;
         controlStateSent = false;
         settleResendAt = 0;
-        // The link session has changed: a running process stops instead of resuming on the new link.
+        // The link session has changed: a running process stops instead of resuming on the new link, and presses made
+        // on the old link fire nothing more.
+        buttons.setSession(comms.getSession());
         endStaleProcess();
         if (connected) {
             waitingForController = false;
@@ -356,6 +358,7 @@ void Controller::setupBluetooth() {
         }
         ESP_LOGV(LOG_TAG, "Button %d changed to %d", index, pressed);
         buttons.setConfig(buttonConfig()); // settings may have changed since the last edge
+        buttons.setSession(comms.getSession());
         buttons.onRawState(index, pressed, millis());
         // Raw edges for Settings -> Diagnostics; the steam level line (index 3) stays in evt:status.
         Event event;
@@ -621,7 +624,8 @@ void Controller::loop() {
 
     warnings.loop();
     pluginManager->loop();
-    buttons.loop(millis()); // deferred combo presses + long-press timing
+    buttons.setSession(comms.getSession()); // a link change drops the deferred events of presses made before it
+    buttons.loop(millis());                 // deferred combo presses + long-press timing
 
     if (screenReady && !initialized) {
         connect();
@@ -681,10 +685,13 @@ void Controller::loopLogic() {
         return;
     }
 
-    // Check if steam is ready
+    // Steam starts by itself once hot, but only on the link it was armed on (see setMode()): after a controller
+    // reset or a BLE flap, even one whose disconnect event was lost, the pump waits for a new user action.
     if (mode == MODE_STEAM && !steamReady && currentTemp + 5.f > getTargetTemp()) {
-        activate();
         steamReady = true;
+        const uint32_t session = steamSession;
+        if (session == comms.getSession())
+            activateOnLink(session, false);
     }
 
     // Process lifecycle under the lock (GM-147); events and NVS writes deferred past unlock.
@@ -833,7 +840,9 @@ void Controller::autotune(int testTime, int samples, int heaterWattage) {
     pluginManager->trigger("controller:autotune:start");
 }
 
-void Controller::startProcess(Process *process) {
+void Controller::startProcess(Process *process) { startProcess(process, comms.getSession()); }
+
+void Controller::startProcess(Process *process, uint32_t session) {
     std::unique_ptr<Process> owned(process);
     if (!isMachineHardwareReady()) {
         return;
@@ -841,19 +850,21 @@ void Controller::startProcess(Process *process) {
     std::vector<const char *> events;
     {
         std::lock_guard<std::recursive_mutex> guard(processMutex);
-        startProcessLocked(std::move(owned), events);
+        startProcessLocked(std::move(owned), events, session);
     }
     updateControl(); // queue the pump/valve command now instead of on the next logic cycle
     dispatchEvents(events);
 }
 
-void Controller::startProcessLocked(std::unique_ptr<Process> process, std::vector<const char *> &events) {
+void Controller::startProcessLocked(std::unique_ptr<Process> process, std::vector<const char *> &events, uint32_t session) {
     if (isActiveLocked() || !isReady()) {
         return;
     }
     processCompleted = false;
     this->currentProcess = std::move(process);
-    processSession = comms.getSession(); // the process drives only this link (see updateControl())
+    // The process drives only the link it was requested on (see updateControl()); requested on one that has gone
+    // since, it never drives an output and the logic task ends it.
+    processSession = session;
     applyConnectionPriority(); // shot started -> tight BLE interval
     events.push_back("controller:process:start");
     updateLastAction();
@@ -1228,7 +1239,9 @@ void Controller::updateControl() {
     lastAlt = altRelayActive;
 }
 
-void Controller::activate(bool ignoreWarnings) {
+void Controller::activate(bool ignoreWarnings) { activateOnLink(comms.getSession(), ignoreWarnings); }
+
+void Controller::activateOnLink(uint32_t session, bool ignoreWarnings) {
     // Never create a process while startup is incomplete or the controller is
     // absent. The UI can be reached by tapping through the startup screen, and
     // previously its Start action ran against a half-initialized BLE session.
@@ -1263,13 +1276,14 @@ void Controller::activate(bool ignoreWarnings) {
                                      profileManager->getSelectedProfile().isVolumetric() && isVolumetricAvailable()
                                          ? ProcessTarget::VOLUMETRIC
                                          : ProcessTarget::TIME,
-                                     settings.getBrewDelay()));
+                                     settings.getBrewDelay()),
+                     session);
         break;
     case MODE_STEAM:
-        startProcess(new SteamProcess(STEAM_SAFETY_DURATION_MS, settings.getSteamPumpPercentage()));
+        startProcess(new SteamProcess(STEAM_SAFETY_DURATION_MS, settings.getSteamPumpPercentage()), session);
         break;
     case MODE_WATER:
-        startProcess(new PumpProcess());
+        startProcess(new PumpProcess(), session);
         break;
     default:;
     }
@@ -1445,6 +1459,7 @@ void Controller::setMode(int newMode) {
     }
     if (mode == MODE_BREW && previousMode != MODE_BREW)
         flushPending = true; // entering brew mode, including wake-up from standby
+    steamSession = comms.getSession(); // arms the steam auto-start on this link (see loopLogic())
     steamReady = false;
 
     updateLastAction();
@@ -1666,6 +1681,7 @@ bool Controller::isHardwareScaleHealthy() const {
 }
 
 void Controller::onFlush() {
+    const uint32_t session = comms.getSession(); // the link the flush is requested on (see startProcessLocked())
     if (!isMachineHardwareReady())
         return;
     // Allocate outside the lock; reachable from the UI, AsyncTCP and BLE tasks (GM-147).
@@ -1682,7 +1698,7 @@ void Controller::onFlush() {
             return;
         }
         clearLocked(events);
-        startProcessLocked(std::move(flush), events);
+        startProcessLocked(std::move(flush), events, session);
         flushPending = false;
         events.push_back("controller:brew:start");
     }

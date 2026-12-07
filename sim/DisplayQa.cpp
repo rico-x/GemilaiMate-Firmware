@@ -82,13 +82,19 @@ bool drivesShot(GaggiMateClient &link) {
     return pump && valve && valve->relay.open && (pump->pump.mode != PumpControlMode::Power || pump->pump.power > 0.0f);
 }
 
-// Every pump and valve command since the log was cleared must be off: pump 0 in power mode, brew and alt valves
-// closed. Both the first full state and the settle re-send must be among them. Returns the first violation.
-std::string outputsOnAfterReconnect(GaggiMateClient &link, unsigned long since) {
-    size_t pumps = 0;
-    size_t valves = 0;
+// The last pump command drives the pump, as steam does with the brew valve closed.
+bool drivesPump(GaggiMateClient &link) {
+    const auto *pump = lastControl(link, gm::Payload::Pump);
+    return pump && (pump->pump.mode != PumpControlMode::Power || pump->pump.power > 0.0f);
+}
+
+// The first pump or valve command from `from` on that turns an output on: pump 0 not off in power mode, brew or alt
+// valve open. Counts the commands that keep them off.
+std::string firstOutputOn(GaggiMateClient &link, unsigned long since, unsigned long from, size_t &pumps, size_t &valves) {
     char message[160];
     for (const auto &frame : link.getControlLog()) {
+        if (frame.at < from)
+            continue;
         const auto at = static_cast<long>(frame.at - since);
         if (frame.payload.type == gm::Payload::Pump) {
             const auto &pump = frame.payload.pump;
@@ -112,7 +118,19 @@ std::string outputsOnAfterReconnect(GaggiMateClient &link, unsigned long since) 
             valves += relay.index == 0;
         }
     }
+    return {};
+}
+
+// Every pump and valve command since the log was cleared must be off. Both the first full state and the settle
+// re-send must be among them. Returns the first violation.
+std::string outputsOnAfterReconnect(GaggiMateClient &link, unsigned long since) {
+    size_t pumps = 0;
+    size_t valves = 0;
+    auto violation = firstOutputOn(link, since, 0, pumps, valves);
+    if (!violation.empty())
+        return violation;
     if (pumps < 2 || valves < 2) {
+        char message[160];
         std::snprintf(message, sizeof(message), "%zu pump and %zu valve commands after reconnect, expected the first and the "
                       "settle re-send", pumps, valves);
         return message;
@@ -179,14 +197,35 @@ void runBleShotReset(Controller &controller, const Wait &wait, const Await &awai
         failures.push_back(std::string(scenario) + ": " + what);
         std::fprintf(stderr, "BLE shot reset FAIL %s\n", failures.back().c_str());
     };
+    // A failure leaves a process running: stop it, so the rest of the matrix still starts from a clean state.
+    const auto stopLeftover = [&] {
+        if (!controller.isActive())
+            return;
+        controller.deactivate();
+        controller.clear();
+        await([&] { return !controller.isActive() && !drivesPump(link); }, "Cannot stop the process a failure left");
+    };
     const auto observe = [&](unsigned long since) {
         wait(BLE_SETTLE_OBSERVE_MS);
         const auto violation = outputsOnAfterReconnect(link, since);
         check(violation.empty(), violation);
-        check(!controller.isActive(), "shot still active after the reset");
-        // The screen and the web UI's status stream both show the running shot from getProcess().
-        check(controller.getProcess() == nullptr, "screen and web UI still show the shot after the reset");
+        check(!controller.isActive(), "process active after the reset");
+        // The screen and the web UI's status stream both show the running process from getProcess().
+        check(controller.getProcess() == nullptr, "screen and web UI still show a process after the reset");
         std::printf("BLE shot reset %s: %s\n", scenario, violation.empty() ? "outputs stayed off" : violation.c_str());
+        stopLeftover();
+    };
+    // Releasing a button pressed before the reset is no new action either.
+    const auto releaseAndCheck = [&](uint8_t button, unsigned long since) {
+        const auto from = millis();
+        link.simulateButton(button, false);
+        wait(300);
+        size_t pumps = 0;
+        size_t valves = 0;
+        const auto violation = firstOutputOn(link, since, from, pumps, valves);
+        check(violation.empty(), "after the button release: " + violation);
+        check(!controller.isActive(), "the button release started a process");
+        stopLeftover();
     };
 
     struct PumpCase {
@@ -267,6 +306,79 @@ void runBleShotReset(Controller &controller, const Wait &wait, const Await &awai
         link.simulateButton(0, false);
         await([&] { return !controller.isActive() && !drivesShot(link); }, "BREW switch off did not stop the shot");
         controller.clear();
+    }
+
+    // Push buttons ("momentary buttons"). A held button is re-reported after the reset, and a press made before the
+    // reset has deferred actions (hold-to-flush, long press, click on release): none of them may run after it.
+    // Released and pressed again, the button works as before.
+    auto &settings = controller.getSettings();
+    const bool momentaryBefore = settings.isMomentaryButtons();
+    const auto behaviorsBefore = settings.getButtonBehaviorList();
+    const int flushBefore = settings.getFlushDuration();
+    settings.setMomentaryButtons(true);
+    settings.setButtonBehavior(0, "flush");
+    settings.setFlushDuration(0); // hold to flush
+    for (const auto reset : {LinkReset::Disconnect, LinkReset::LostDisconnect}) {
+        std::snprintf(scenario, sizeof(scenario), "FLUSH button held, %s", linkResetName(reset));
+        controller.setMode(MODE_BREW);
+        wait(200);
+        link.clearControlLog();
+        link.simulateButton(0, true);
+        await([&] { return controller.isActive() && drivesShot(link); }, "FLUSH button did not start the flush");
+        wait(1000);
+        const auto since = resetLink(controller, link, reset, wait, await);
+        link.simulateButton(0, true);
+        observe(since);
+        releaseAndCheck(0, since);
+        link.simulateButton(0, true);
+        await([&] { return controller.isActive() && drivesShot(link); }, "FLUSH button pressed again did not flush");
+        link.simulateButton(0, false);
+        await([&] { return !controller.isActive() && !drivesShot(link); }, "FLUSH button release did not end the flush");
+    }
+
+    // A push BREW button flushes on a long press and starts the shot on release; held through a fast flap, neither.
+    std::snprintf(scenario, sizeof(scenario), "BREW button held, %s", linkResetName(LinkReset::LostDisconnect));
+    settings.setButtonBehavior(0, "brew");
+    settings.setFlushDuration(DEFAULT_FLUSH_DURATION_S);
+    controller.setMode(MODE_BREW);
+    wait(200);
+    link.simulateButton(0, true);
+    {
+        const auto since = resetLink(controller, link, LinkReset::LostDisconnect, wait, await);
+        link.simulateButton(0, true);
+        observe(since);
+        releaseAndCheck(0, since);
+        link.simulateButton(0, true);
+        link.simulateButton(0, false);
+        await([&] { return controller.isActive() && drivesShot(link); }, "BREW button pressed again did not start the shot");
+        link.simulateButton(0, true);
+        link.simulateButton(0, false);
+        await([&] { return !controller.isActive() && !drivesShot(link); }, "Second BREW click did not stop the shot");
+        controller.clear();
+    }
+    settings.setMomentaryButtons(momentaryBefore);
+    settings.setButtonBehaviorList(behaviorsBefore);
+    settings.setFlushDuration(flushBefore);
+
+    // Steam heating up through the reset: once hot it starts the pump by itself, but only after a new user action.
+    const float steamHot = static_cast<float>(settings.getTargetSteamTemp() + settings.getTemperatureOffset());
+    for (const auto reset : {LinkReset::Disconnect, LinkReset::LostDisconnect}) {
+        std::snprintf(scenario, sizeof(scenario), "steam heating up, %s", linkResetName(reset));
+        link.simulateTemperature(100.0f);
+        await([&] { return controller.getCurrentTemp() < 110.0f; }, "Simulated boiler did not cool down");
+        controller.setMode(MODE_STEAM);
+        wait(500);
+        require(!controller.isActive(), "Steam started before it was hot");
+        const auto since = resetLink(controller, link, reset, wait, await);
+        link.simulateTemperature(steamHot); // hot only after the reconnect
+        observe(since);
+        controller.setMode(MODE_STEAM);
+        await([&] { return controller.isActive() && drivesPump(link); }, "Steam did not start after a new user action");
+        controller.deactivate();
+        await([&] { return !controller.isActive() && !drivesPump(link); }, "Steam stop left the pump on");
+        controller.setMode(MODE_STANDBY); // via standby: leaving steam for brew mode would run the steam boiler fill
+        controller.setMode(MODE_BREW);
+        link.simulateTemperature(NAN);
     }
     require(profiles.selectProfile(previous), "Cannot restore the selected profile");
     if (!failures.empty())
