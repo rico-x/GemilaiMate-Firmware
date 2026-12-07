@@ -5,6 +5,31 @@ void ButtonHandler::setConfig(const Config &cfg) {
     config = cfg;
 }
 
+void ButtonHandler::setSession(uint32_t linkSession) {
+    std::lock_guard<std::mutex> guard(mutex);
+    if (linkSession == session)
+        return;
+    session = linkSession;
+    for (uint8_t i = 0; i < COMBO_BUTTON; i++) {
+        State &s = state[i];
+        if (s.pending) { // its press was never delivered and now never will be
+            s.pending = false;
+            s.stale = true;
+        }
+        // A push button acts on release and after a hold, both deferred: drop its press. A latching switch keeps it,
+        // so turning the switch off still turns its function off.
+        if (config.momentary && (s.logical || s.consumed)) {
+            s.logical = false;
+            s.consumed = false;
+            s.stale = true;
+        }
+    }
+    if (config.momentary) {
+        state[COMBO_BUTTON].logical = false;
+        comboActive = false;
+    }
+}
+
 void ButtonHandler::onRawState(uint8_t index, bool pressed, unsigned long now) {
     if (index >= BUTTON_COUNT)
         return;
@@ -13,9 +38,11 @@ void ButtonHandler::onRawState(uint8_t index, bool pressed, unsigned long now) {
         std::lock_guard<std::mutex> guard(mutex);
         State &s = state[index];
         const bool comboCandidate = config.combo && index < COMBO_BUTTON;
-        if (pressed && !config.momentary && (s.logical || s.pending || s.consumed)) {
-            // A latching switch reports a level: "on" again without an "off" in between, as the controller reports
-            // it after a reset, is no new action. Off and on again is.
+        if (pressed && (s.logical || s.pending || s.consumed || s.stale)) {
+            // The controller reports a level: "pressed" again without a release in between, as it reports a held
+            // button or a switch left on after a reset, is no new action. Release and press again is.
+        } else if (!pressed && s.stale) {
+            s.stale = false; // released a button pressed on the old link: nothing to deliver
         } else if (pressed) {
             if (comboCandidate) {
                 State &other = state[1 - index];

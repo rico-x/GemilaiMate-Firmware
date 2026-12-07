@@ -34,8 +34,12 @@ class ButtonHandler {
 
     void setCallback(Callback cb) { callback = std::move(cb); }
     void setConfig(const Config &cfg);
-    // Raw edge from the controller (index 0 = brew, 1 = steam). Safe to call from any task. A latching switch that
-    // is already on ignores a repeated "on".
+    // Controller link session (changes on every link up or down). Call before onRawState() and loop(). On a change,
+    // presses made on the old link fire nothing more: no held-back combo press, no long press, no click on release.
+    // A push button held through the change stays ignored until it is released; a latching switch still reports off.
+    void setSession(uint32_t session);
+    // Raw edge from the controller (index 0 = brew, 1 = steam). Safe to call from any task. A button that is already
+    // down ignores a repeated "pressed", as the controller reports it again after a reset.
     void onRawState(uint8_t index, bool pressed, unsigned long now);
     // Emits deferred presses and long presses; call frequently (every ~50 ms).
     void loop(unsigned long now);
@@ -49,6 +53,7 @@ class ButtonHandler {
         bool logical = false;  // press delivered and not yet released
         bool pending = false;  // raw press held back for the combo window
         bool consumed = false; // raw release belongs to a combo, do not deliver
+        bool stale = false;    // pressed on an earlier link session: ignored until released
         bool longFired = false;
         bool clickFired = false;
         unsigned long pressedAt = 0;
@@ -63,6 +68,7 @@ class ButtonHandler {
     Callback callback;
     State state[BUTTON_COUNT];
     bool comboActive = false;
+    uint32_t session = 0;
 };
 
 #endif // BUTTONHANDLER_H

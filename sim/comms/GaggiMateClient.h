@@ -169,6 +169,8 @@ class GaggiMateClient {
         if (_buttonCb)
             _buttonCb(index, pressed);
     }
+    // Sim only: hold the boiler temperature the controller reports; NAN lets it follow the thermal model again.
+    void simulateTemperature(float celsius) { _mock.pinTemperature(celsius); }
     void onAutotuneResult(AutotuneResultCallback cb) { _autotuneResultCb = std::move(cb); }
     void onVolumetricMeasurement(VolumetricCallback cb) { _volumetricCb = std::move(cb); }
     void onScaleMeasurement(ScaleCallback cb) { _scaleCb = std::move(cb); }

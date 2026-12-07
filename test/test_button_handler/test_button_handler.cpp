@@ -228,6 +228,107 @@ void test_momentary_combo_long_press() {
     rig.expect({{2, Event::LONG_PRESS_END}});
 }
 
+// A held push button is re-reported after a controller reset: no new click until it is released and pressed again.
+void test_momentary_repeated_press_is_ignored() {
+    auto cfg = momentary();
+    cfg.clickOnPress[0] = true; // hold-to-flush
+    Rig rig(cfg);
+    rig.raw(0, true);
+    rig.expect({{0, Event::CLICK}});
+    rig.raw(0, true);
+    rig.advance(1000);
+    rig.expect({});
+    rig.raw(0, false);
+    rig.raw(0, true);
+    rig.expect({{0, Event::CLICK_END}, {0, Event::CLICK}});
+}
+
+// --- controller link changes --------------------------------------------------
+
+// A push button pressed before a link change fires neither its long press nor its click on release.
+void test_link_change_drops_long_press_and_click_on_release() {
+    auto cfg = momentary();
+    cfg.longPress[0] = true;
+    Rig rig(cfg);
+    rig.raw(0, true);
+    rig.handler.setSession(1);
+    rig.advance(1000);
+    rig.raw(0, true); // the controller re-reports the held button
+    rig.raw(0, false);
+    rig.expect({});
+
+    rig.raw(0, true);
+    rig.handler.setSession(2);
+    rig.advance(100);
+    rig.raw(0, false);
+    rig.expect({});
+
+    rig.raw(0, true); // released and pressed again: works as before
+    rig.advance(ButtonHandler::LONG_PRESS_MS);
+    rig.raw(0, false);
+    rig.expect({{0, Event::LONG_PRESS}, {0, Event::LONG_PRESS_END}});
+    rig.raw(0, true);
+    rig.raw(0, false);
+    rig.expect({{0, Event::CLICK}});
+}
+
+void test_link_change_drops_held_hold_to_flush() {
+    auto cfg = momentary();
+    cfg.clickOnPress[0] = true;
+    Rig rig(cfg);
+    rig.raw(0, true);
+    rig.expect({{0, Event::CLICK}});
+    rig.handler.setSession(1);
+    rig.raw(0, true);
+    rig.raw(0, false); // the flush ended with the link, its release belongs to it
+    rig.expect({});
+    rig.raw(0, true);
+    rig.expect({{0, Event::CLICK}});
+}
+
+void test_link_change_drops_held_back_combo_press() {
+    Rig rig(latching(true));
+    rig.raw(0, true);
+    rig.handler.setSession(1);
+    rig.advance(1000);
+    rig.raw(0, true);
+    rig.raw(0, false);
+    rig.expect({});
+    rig.raw(0, true);
+    rig.advance(ButtonHandler::COMBO_WINDOW_MS);
+    rig.expect({{0, Event::PRESS}});
+}
+
+void test_link_change_drops_momentary_combo() {
+    auto cfg = momentary(true);
+    cfg.longPress[2] = true;
+    Rig rig(cfg);
+    rig.raw(0, true);
+    rig.raw(1, true);
+    rig.handler.setSession(1);
+    rig.advance(1000);
+    rig.raw(1, false);
+    rig.raw(0, false);
+    rig.expect({});
+    rig.raw(1, true);
+    rig.raw(0, true);
+    rig.advance(ButtonHandler::LONG_PRESS_MS);
+    rig.expect({{2, Event::LONG_PRESS}});
+}
+
+// Turning a latching switch off still turns its function off after a link change.
+void test_link_change_keeps_latching_switch_off() {
+    Rig rig(latching());
+    rig.raw(0, true);
+    rig.expect({{0, Event::PRESS}});
+    rig.handler.setSession(1);
+    rig.raw(0, true);
+    rig.expect({});
+    rig.raw(0, false);
+    rig.raw(0, true);
+    rig.expect({{0, Event::RELEASE}, {0, Event::PRESS}});
+}
+
 void test_release_without_press_is_ignored() {
     Rig rig(momentary());
     rig.raw(1, false);
@@ -250,6 +351,12 @@ int main(int, char **) {
     RUN_TEST(test_momentary_click_on_press_blocks_long_press);
     RUN_TEST(test_momentary_combo_clicks_third_button_on_release);
     RUN_TEST(test_momentary_combo_long_press);
+    RUN_TEST(test_momentary_repeated_press_is_ignored);
+    RUN_TEST(test_link_change_drops_long_press_and_click_on_release);
+    RUN_TEST(test_link_change_drops_held_hold_to_flush);
+    RUN_TEST(test_link_change_drops_held_back_combo_press);
+    RUN_TEST(test_link_change_drops_momentary_combo);
+    RUN_TEST(test_link_change_keeps_latching_switch_off);
     RUN_TEST(test_release_without_press_is_ignored);
     return UNITY_END();
 }

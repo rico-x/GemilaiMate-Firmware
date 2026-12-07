@@ -216,7 +216,11 @@ class Controller {
     // collect the event ids to fire; the public wrappers dispatch them after unlocking
     // so plugin handlers never run under the lock (avoids lock-order inversions).
     bool isActiveLocked() const { return currentProcess != nullptr && currentProcess->isActive(); }
-    void startProcessLocked(std::unique_ptr<Process> process, std::vector<const char *> &events);
+    // Starts a process requested on the controller link `session` (see processSession).
+    void startProcess(Process *process, uint32_t session);
+    void startProcessLocked(std::unique_ptr<Process> process, std::vector<const char *> &events, uint32_t session);
+    // activate() for a start requested on the controller link `session`, such as the steam auto-start.
+    void activateOnLink(uint32_t session, bool ignoreWarnings);
     void deactivateLocked(std::vector<const char *> &events);
     void afterDeactivate();
     // Ends a process started on an earlier controller link (processSession != the link session).
@@ -334,6 +338,7 @@ class Controller {
     std::atomic<bool> brewHeaterTestActive{false};
     bool steamHeaterActive = false;
     bool steamReady = false;
+    std::atomic<uint32_t> steamSession{0}; // controller link session steam mode was entered on (see loopLogic())
     bool steamSwitchOn = false;
     bool flushPending = false; // no flush since entering brew mode, waking up, or the last shot
     bool waterValveActive = false;
