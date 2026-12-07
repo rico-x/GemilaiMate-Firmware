@@ -219,6 +219,8 @@ class Controller {
     void startProcessLocked(std::unique_ptr<Process> process, std::vector<const char *> &events);
     void deactivateLocked(std::vector<const char *> &events);
     void afterDeactivate();
+    // Ends a process started on an earlier controller link (processSession != the link session).
+    void endStaleProcess();
     // Relax the BLE interval only once the stop command has been acknowledged (see afterDeactivate()).
     bool relaxPending = false;
     unsigned long relaxRequestedAt = 0;
@@ -301,6 +303,7 @@ class Controller {
     mutable std::recursive_mutex processMutex;
     std::unique_ptr<Process> currentProcess;
     std::unique_ptr<Process> lastProcess;
+    uint32_t processSession = 0; // controller link session currentProcess started on (under processMutex)
 
     unsigned long grindActiveUntil = 0;
     unsigned long lastPing = 0;

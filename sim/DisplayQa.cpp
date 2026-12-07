@@ -1,5 +1,6 @@
 #include "DisplayQa.h"
 #include "SdlDriver.h"
+#include <ArduinoJson.h>
 #include <SDL.h>
 #include <cmath>
 #include <cstdio>
@@ -9,6 +10,7 @@
 #include <filesystem>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace {
 void require(bool condition, const char *message) {
@@ -56,6 +58,219 @@ void mouseEdge(uint32_t type, lv_coord_t x, lv_coord_t y) {
     event.button.x = x;
     event.button.y = y;
     require(SDL_PushEvent(&event) == 1, "Cannot inject the simulated touch");
+}
+
+using Wait = std::function<void(unsigned long)>;
+using Await = std::function<void(const std::function<bool()> &, const char *)>;
+
+// The controller seeds a fresh session with a full state at once and again once the link settles (5 s later).
+constexpr unsigned long BLE_SETTLE_OBSERVE_MS = 6500;
+
+const gm::Payload *lastControl(GaggiMateClient &link, gm::Payload::Type type) {
+    const auto &log = link.getControlLog();
+    for (auto it = log.rbegin(); it != log.rend(); ++it) {
+        if (it->payload.type == type && (type == gm::Payload::Pump || it->payload.relay.index == 0))
+            return &it->payload;
+    }
+    return nullptr;
+}
+
+// The last pump and brew-valve commands keep water flowing.
+bool drivesShot(GaggiMateClient &link) {
+    const auto *pump = lastControl(link, gm::Payload::Pump);
+    const auto *valve = lastControl(link, gm::Payload::Relay);
+    return pump && valve && valve->relay.open && (pump->pump.mode != PumpControlMode::Power || pump->pump.power > 0.0f);
+}
+
+// Every pump and valve command since the log was cleared must be off: pump 0 in power mode, brew and alt valves
+// closed. Both the first full state and the settle re-send must be among them. Returns the first violation.
+std::string outputsOnAfterReconnect(GaggiMateClient &link, unsigned long since) {
+    size_t pumps = 0;
+    size_t valves = 0;
+    char message[160];
+    for (const auto &frame : link.getControlLog()) {
+        const auto at = static_cast<long>(frame.at - since);
+        if (frame.payload.type == gm::Payload::Pump) {
+            const auto &pump = frame.payload.pump;
+            if (pump.index != 0 || pump.mode != PumpControlMode::Power || pump.power != 0.0f) {
+                static const char *const modes[] = {"power", "pressure", "flow"};
+                const auto mode = static_cast<unsigned>(pump.mode);
+                std::snprintf(message, sizeof(message),
+                              "pump command +%ld ms after reconnect: index %u, mode %s, power %.0f, %.1f bar, %.1f ml/s", at,
+                              static_cast<unsigned>(pump.index), mode < 3 ? modes[mode] : "?", pump.power, pump.pressure,
+                              pump.flow);
+                return message;
+            }
+            pumps++;
+        } else {
+            const auto &relay = frame.payload.relay;
+            if (relay.index <= 1 && relay.open) {
+                std::snprintf(message, sizeof(message), "valve %u opened +%ld ms after reconnect",
+                              static_cast<unsigned>(relay.index), at);
+                return message;
+            }
+            valves += relay.index == 0;
+        }
+    }
+    if (pumps < 2 || valves < 2) {
+        std::snprintf(message, sizeof(message), "%zu pump and %zu valve commands after reconnect, expected the first and the "
+                      "settle re-send", pumps, valves);
+        return message;
+    }
+    return {};
+}
+
+enum class LinkReset {
+    Disconnect,       // the controller resets: the link drops and comes back
+    LostDisconnect,   // a fast flap whose disconnect event is lost on the way to the app
+    WhileBuildingPump // a flap while the logic task is building a control batch for the old link
+};
+
+const char *linkResetName(LinkReset reset) {
+    switch (reset) {
+    case LinkReset::Disconnect:
+        return "disconnect";
+    case LinkReset::LostDisconnect:
+        return "lost disconnect event";
+    case LinkReset::WhileBuildingPump:
+        return "flap while building a command";
+    }
+    return "?";
+}
+
+// Drops the link during a running shot and waits until the display is connected again.
+unsigned long resetLink(Controller &controller, GaggiMateClient &link, LinkReset reset, const Wait &wait,
+                        const Await &await) {
+    switch (reset) {
+    case LinkReset::Disconnect:
+        link.setLinkAvailable(false);
+        await([&] { return controller.getSystemState() == SYSTEM_WAITING_CONTROLLER; }, "BLE loss not reflected");
+        wait(300);
+        link.clearControlLog();
+        link.setLinkAvailable(true);
+        break;
+    case LinkReset::LostDisconnect:
+        link.clearControlLog();
+        link.flapLink();
+        break;
+    case LinkReset::WhileBuildingPump:
+        link.clearControlLog();
+        link.flapLinkWhileBuildingPump();
+        link.simulateSendFailed(); // the full re-send it asks for is the batch the flap interrupts
+        break;
+    }
+    const auto since = millis();
+    await([&] { return controller.getSystemState() == SYSTEM_READY && link.isConnected(); }, "BLE did not reconnect");
+    return since;
+}
+
+// Compact bench (J8 pump, J9 brew valve): a controller reset during a 35 s shot must end the shot. From the reconnect
+// until a new user start no pump or valve command may turn the outputs on again, whatever the profile drives.
+// Every scenario runs even after a failure, so a report shows the whole matrix.
+void runBleShotReset(Controller &controller, const Wait &wait, const Await &await) {
+    auto &link = *controller.getClientController();
+    auto &profiles = *controller.getProfileManager();
+    const String previous = profiles.getSelectedProfile().id;
+    std::vector<std::string> failures;
+    char scenario[96];
+    const auto check = [&](bool ok, const std::string &what) {
+        if (ok)
+            return;
+        failures.push_back(std::string(scenario) + ": " + what);
+        std::fprintf(stderr, "BLE shot reset FAIL %s\n", failures.back().c_str());
+    };
+    const auto observe = [&](unsigned long since) {
+        wait(BLE_SETTLE_OBSERVE_MS);
+        const auto violation = outputsOnAfterReconnect(link, since);
+        check(violation.empty(), violation);
+        check(!controller.isActive(), "shot still active after the reset");
+        // The screen and the web UI's status stream both show the running shot from getProcess().
+        check(controller.getProcess() == nullptr, "screen and web UI still show the shot after the reset");
+        std::printf("BLE shot reset %s: %s\n", scenario, violation.empty() ? "outputs stayed off" : violation.c_str());
+    };
+
+    struct PumpCase {
+        const char *name;
+        const char *pump;
+        PumpControlMode mode;
+    };
+    const PumpCase cases[] = {
+        {"power", "100", PumpControlMode::Power},
+        {"pressure", R"({"target":"pressure","pressure":9,"flow":0})", PumpControlMode::Pressure},
+        {"flow", R"({"target":"flow","pressure":0,"flow":2})", PumpControlMode::Flow},
+    };
+    for (const auto &pumpCase : cases) {
+        const std::string json = std::string(R"({"label":"BLE reset )") + pumpCase.name +
+                                 R"(","type":"pro","temperature":93,"phases":[{"name":"Hold","phase":"brew","valve":1,)" +
+                                 R"("duration":35,"pump":)" + pumpCase.pump + "}]}";
+        JsonDocument doc;
+        require(!deserializeJson(doc, json), "Cannot parse the BLE reset profile");
+        Profile shot;
+        require(parseProfile(doc.as<JsonObject>(), shot), "BLE reset profile rejected");
+        require(profiles.saveProfile(shot) && profiles.selectProfile(shot.id), "Cannot select the BLE reset profile");
+        for (const auto reset : {LinkReset::Disconnect, LinkReset::LostDisconnect, LinkReset::WhileBuildingPump}) {
+            std::snprintf(scenario, sizeof(scenario), "%s profile, %s", pumpCase.name, linkResetName(reset));
+            controller.setMode(MODE_BREW);
+            wait(200);
+            link.clearControlLog();
+            controller.activate(true);
+            await([&] { return controller.isActive() && drivesShot(link); }, "Profile did not drive the pump and valve");
+            require(lastControl(link, gm::Payload::Pump)->pump.mode == pumpCase.mode, "Profile drove the pump in the wrong mode");
+            wait(1000);
+            // A frame lost on a live link is still re-sent in full, the running shot included.
+            link.clearControlLog();
+            link.simulateSendFailed();
+            wait(300);
+            check(drivesShot(link) && link.getControlLog().front().session == link.getSession(),
+                  "a lost frame on a live link was not re-sent with the running shot");
+            const auto since = resetLink(controller, link, reset, wait, await);
+            observe(since);
+            if (reset == LinkReset::Disconnect)
+                check(controller.getMode() == MODE_STANDBY, "display left standby");
+
+            controller.setMode(MODE_BREW);
+            wait(200);
+            controller.activate(true);
+            await([&] { return controller.isActive() && drivesShot(link); },
+                  "New start after the BLE reset did not drive the pump");
+            controller.deactivate();
+            controller.clear();
+            await([&] { return !controller.isActive() && !drivesShot(link); }, "Stop after the BLE reset left the pump on");
+        }
+    }
+
+    // A latching BREW switch left on through the reset: the controller's report of its state is no new action.
+    // Off and on again is; from standby that first wakes the machine, as on vanilla GaggiMate.
+    for (const auto reset : {LinkReset::Disconnect, LinkReset::LostDisconnect}) {
+        const bool lostDisconnect = reset == LinkReset::LostDisconnect;
+        std::snprintf(scenario, sizeof(scenario), "BREW switch left on, %s", linkResetName(reset));
+        controller.setMode(MODE_BREW);
+        wait(200);
+        link.clearControlLog();
+        link.simulateButton(0, true);
+        await([&] { return controller.isActive() && drivesShot(link); }, "BREW switch did not start the shot");
+        wait(1000);
+        const auto since = resetLink(controller, link, reset, wait, await);
+        link.simulateButton(0, true);
+        observe(since);
+        if (!lostDisconnect) {
+            check(controller.getMode() == MODE_STANDBY, "switch report woke the machine");
+            link.simulateButton(0, false);
+            link.simulateButton(0, true);
+            wait(300);
+            check(controller.getMode() == MODE_BREW && !controller.isActive(), "switch off and on did not just wake the machine");
+        }
+        link.simulateButton(0, false);
+        wait(300);
+        link.simulateButton(0, true);
+        await([&] { return controller.isActive() && drivesShot(link); }, "BREW switch off and on did not start a new shot");
+        link.simulateButton(0, false);
+        await([&] { return !controller.isActive() && !drivesShot(link); }, "BREW switch off did not stop the shot");
+        controller.clear();
+    }
+    require(profiles.selectProfile(previous), "Cannot restore the selected profile");
+    if (!failures.empty())
+        throw std::runtime_error(std::to_string(failures.size()) + " BLE shot reset failures, first: " + failures.front());
 }
 } // namespace
 
@@ -209,6 +424,9 @@ int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<
         wait(500);
         require(!findLabel(lv_scr_act(), gm_display_tr("Waiting for controller...")), "BLE wait message did not clear");
         capture("ble-reconnected");
+        // The reset scenario does not depend on the language: the English pass runs it.
+        if (!russian)
+            runBleShotReset(controller, wait, await);
         return 0;
     } catch (const std::exception &error) {
         driver.screenshot((std::filesystem::path(output) / "failure.bmp").string().c_str());

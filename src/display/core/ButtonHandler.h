@@ -34,7 +34,8 @@ class ButtonHandler {
 
     void setCallback(Callback cb) { callback = std::move(cb); }
     void setConfig(const Config &cfg);
-    // Raw edge from the controller (index 0 = brew, 1 = steam). Safe to call from any task.
+    // Raw edge from the controller (index 0 = brew, 1 = steam). Safe to call from any task. A latching switch that
+    // is already on ignores a repeated "on".
     void onRawState(uint8_t index, bool pressed, unsigned long now);
     // Emits deferred presses and long presses; call frequently (every ~50 ms).
     void loop(unsigned long now);

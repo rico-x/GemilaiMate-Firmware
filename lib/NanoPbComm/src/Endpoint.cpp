@@ -86,10 +86,20 @@ void Endpoint::send(const gm::Payload &payload, uint8_t priority) {
     requestPump();
 }
 
-void Endpoint::sendBatch(const gm::Payload *payloads, size_t count) {
+void Endpoint::sendBatch(const gm::Payload *payloads, size_t count) { queueBatch(payloads, count, false, 0); }
+
+bool Endpoint::sendBatch(const gm::Payload *payloads, size_t count, uint32_t session) {
+    return queueBatch(payloads, count, true, session);
+}
+
+bool Endpoint::queueBatch(const gm::Payload *payloads, size_t count, bool checkSession, uint32_t session) {
     if (payloads == nullptr || count == 0)
-        return;
+        return true;
     lock();
+    if (checkSession && session != _session.load()) {
+        unlock();
+        return false;
+    }
     bool queued = true;
     for (size_t i = 0; i < count; i++)
         queued &= _queue.upsert(gm_proto::coalescingKey(payloads[i]), gm_proto::defaultPriority(payloads[i].which_content),
@@ -98,6 +108,7 @@ void Endpoint::sendBatch(const gm::Payload *payloads, size_t count) {
     if (!queued)
         ESP_LOGW(ENDPOINT_TAG, "Outbound queue full, dropped part of a batch");
     requestPump();
+    return true;
 }
 
 void Endpoint::sendUnreliable(const gm::Payload &payload) { sendUnreliable(&payload, 1); }
@@ -314,6 +325,7 @@ void Endpoint::handleData(const uint8_t *data, size_t length) {
 
 void Endpoint::handleConnection(bool connected) {
     lock();
+    _session.fetch_add(1); // batches built for the old link are refused from here on
     _inFlight = false;
     _retries = 0;
     _timeoutShift = 0;

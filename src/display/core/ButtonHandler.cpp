@@ -13,7 +13,10 @@ void ButtonHandler::onRawState(uint8_t index, bool pressed, unsigned long now) {
         std::lock_guard<std::mutex> guard(mutex);
         State &s = state[index];
         const bool comboCandidate = config.combo && index < COMBO_BUTTON;
-        if (pressed) {
+        if (pressed && !config.momentary && (s.logical || s.pending || s.consumed)) {
+            // A latching switch reports a level: "on" again without an "off" in between, as the controller reports
+            // it after a reset, is no new action. Off and on again is.
+        } else if (pressed) {
             if (comboCandidate) {
                 State &other = state[1 - index];
                 if (other.pending) { // both edges inside the window: one virtual third button
