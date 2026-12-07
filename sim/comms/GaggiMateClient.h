@@ -59,7 +59,8 @@ class GaggiMateClient {
     using SensorCallback =
         std::function<void(float temperature, float temperature2, float pressure, float puckFlow, float pumpFlow,
                            float puckResistance, float pumpPower, float heaterPower, float waterPumped)>;
-    using ButtonCallback = std::function<void(uint8_t index, bool pressed)>;
+    // `session`: the link session the report was received on (see getSession()).
+    using ButtonCallback = std::function<void(uint8_t index, bool pressed, uint32_t session)>;
     using AutotuneResultCallback = std::function<void(float kp, float ki, float kd, float kf)>;
     using VolumetricCallback = std::function<void(float volume)>;
     using ScaleCallback =
@@ -167,11 +168,19 @@ class GaggiMateClient {
     void onSystemInfo(SystemInfoCallback cb) { _systemInfoCb = std::move(cb); }
     void onSensorData(SensorCallback cb) { _sensorCb = std::move(cb); }
     void onButtonState(ButtonCallback cb) { _buttonCb = std::move(cb); }
-    // Sim only: inject a physical button edge as if the controller board reported it.
+    // Sim only: inject a physical button edge as if the controller board reported it on the current link.
     void simulateButton(uint8_t index, bool pressed) {
+        const uint32_t session = _session; // taken on receipt, like Endpoint::payloadSession()
+        if (_flapBeforeButtonDispatch) {
+            _flapBeforeButtonDispatch = false;
+            flapLink();
+        }
         if (_buttonCb)
-            _buttonCb(index, pressed);
+            _buttonCb(index, pressed, session);
     }
+    // Sim only: flap the link after the next button report was received and before the display handles it, as the
+    // BLE host task can on the device while the dispatch task holds the report.
+    void flapLinkBeforeNextButtonDispatch() { _flapBeforeButtonDispatch = true; }
     // Sim only: hold the boiler temperature the controller reports; NAN lets it follow the thermal model again.
     void simulateTemperature(float celsius) { _mock.pinTemperature(celsius); }
     void onAutotuneResult(AutotuneResultCallback cb) { _autotuneResultCb = std::move(cb); }
@@ -193,6 +202,7 @@ class GaggiMateClient {
     uint32_t _session = 0;
     bool _flapOnPumpBuild = false;
     mutable bool _flapOnSessionRead = false;
+    bool _flapBeforeButtonDispatch = false;
     std::function<void()> _sendFailedCb;
     std::vector<ControlFrame> _controlLog;
     bool _autotunePending = false;

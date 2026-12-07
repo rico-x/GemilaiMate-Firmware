@@ -40,9 +40,10 @@ class ButtonHandler {
     // presses made on the old link fire nothing more: no held-back combo press, no long press, no click on release.
     // A push button held through the change stays ignored until it is released; a latching switch still reports off.
     void setSession(uint32_t session);
-    // Raw edge from the controller (index 0 = brew, 1 = steam, 2 = third input). Safe to call from any task. A button
-    // that is already down ignores a repeated "pressed", as the controller reports it again after a reset.
-    void onRawState(uint8_t index, bool pressed, unsigned long now);
+    // Raw edge from the controller (index 0 = brew, 1 = steam, 2 = third input), received on link `session`. Safe to
+    // call from any task. An edge of an earlier link is ignored; one of a newer link first acts as setSession(). A
+    // button that is already down ignores a repeated "pressed", as the controller reports it again after a reset.
+    void onRawState(uint8_t index, bool pressed, unsigned long now, uint32_t session);
     // Emits deferred presses and long presses; call frequently (every ~50 ms).
     void loop(unsigned long now);
 
@@ -64,6 +65,7 @@ class ButtonHandler {
 
     void press(uint8_t index, State &s, unsigned long now, std::vector<Pending> &out);
     void release(uint8_t index, State &s, std::vector<Pending> &out);
+    void changeSession(uint32_t linkSession);
     void dropPress(State &s);
     void emit(const std::vector<Pending> &events);
 

@@ -26,7 +26,8 @@ class GaggiMateClient {
     using SensorCallback =
         std::function<void(float temperature, float temperature2, float pressure, float puckFlow, float pumpFlow,
                            float puckResistance, float pumpPower, float heaterPower, float waterPumped)>;
-    using ButtonCallback = std::function<void(uint8_t index, bool pressed)>;
+    // `session`: the link session the report was received on (see getSession()).
+    using ButtonCallback = std::function<void(uint8_t index, bool pressed, uint32_t session)>;
     using AutotuneResultCallback = std::function<void(float kp, float ki, float kd, float kf)>;
     using VolumetricCallback = std::function<void(float volume)>;
     using ScaleCallback =

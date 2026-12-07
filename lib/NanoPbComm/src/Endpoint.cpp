@@ -50,6 +50,7 @@ void Endpoint::dispatchTaskFn(void *arg) {
             if (self->_connHandler)
                 self->_connHandler(event.connected);
         } else {
+            self->_dispatchSession = event.session;
             self->dispatch(event.payload);
         }
     }
@@ -266,6 +267,7 @@ void Endpoint::handleData(const uint8_t *data, size_t length) {
 
     bool duplicate = false;
     lock();
+    const uint32_t session = _session.load(); // the link this frame came in on, kept with its payloads
     if (ack != 0 && _inFlight && ack == _inFlightId) {
         // Sample RTT only when the frame was ACKed without a retransmit -- after
         // a retransmit we can't tell which copy this ACK answers (Karn's rule).
@@ -305,6 +307,7 @@ void Endpoint::handleData(const uint8_t *data, size_t length) {
             for (pb_size_t i = 0; i < n; i++) {
                 DispatchEvent event;
                 event.payload = _rxFrame.payloads[i];
+                event.session = session;
                 xQueueSend(_rxQueue, &event, 0);
             }
         }

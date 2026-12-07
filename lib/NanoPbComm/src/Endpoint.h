@@ -90,6 +90,9 @@ class Endpoint {
     bool isConnected() const { return _transport.isConnected(); }
     // Link session: changes on every connect and disconnect, before the outbound queue of the old one is dropped.
     uint32_t session() const { return _session; }
+    // Inside a payload handler: the link session the payload was received on. Compare it with session() to tell a
+    // payload of a link that has gone since, which a fast flap can still hand to the dispatch task.
+    uint32_t payloadSession() const { return _dispatchSession; }
 
     // Reliable-delivery round-trip latency (ms): time from transmitting a frame
     // to receiving its ACK. Derived for free from the stop-and-wait reliability
@@ -151,9 +154,11 @@ class Endpoint {
 
     struct DispatchEvent {
         gm::Payload payload{};
+        uint32_t session = 0; // link session the payload was received on
         bool isConnection = false;
         bool connected = false;
     };
+    uint32_t _dispatchSession = 0; // session of the payload being dispatched (dispatch task only)
 
     // Inbound payloads and connection changes originate on the transport
     // thread, then drain through one dispatch task. A connection change resets

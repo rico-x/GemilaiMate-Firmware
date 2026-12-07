@@ -192,6 +192,7 @@ class Controller {
     SystemInfo getSystemInfo() const { return systemInfo; }
 
     GaggiMateClient *getClientController() { return &comms; }
+    PluginManager *getPluginManager() { return pluginManager; }
 
   private:
     // Initialization methods
