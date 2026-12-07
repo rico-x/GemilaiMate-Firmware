@@ -88,8 +88,11 @@ class GaggiMateClient {
     // Sim only: flap the link while the display builds its next pump command, after it has read the link session:
     // on the device the logic task can be there when the BLE host task reconnects.
     void flapLinkWhileBuildingPump() { _flapOnPumpBuild = true; }
+    // Sim only: flap the link right after the next session read, as the BLE host task can on the device between a
+    // task taking the session and acting on it.
+    void flapLinkAfterNextSessionRead() { _flapOnSessionRead = true; }
     // Like Endpoint::session(): changes on every link up or down.
-    uint32_t getSession() const { return _session; }
+    uint32_t getSession() const;
 
     uint32_t getLatencyMs() const { return 18; }
     uint32_t getLastLatencyMs() const { return 18; }
@@ -189,6 +192,7 @@ class GaggiMateClient {
     bool _pendingConnect = false;
     uint32_t _session = 0;
     bool _flapOnPumpBuild = false;
+    mutable bool _flapOnSessionRead = false;
     std::function<void()> _sendFailedCb;
     std::vector<ControlFrame> _controlLog;
     bool _autotunePending = false;

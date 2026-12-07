@@ -336,6 +336,27 @@ void runBleShotReset(Controller &controller, const Wait &wait, const Await &awai
         await([&] { return !controller.isActive() && !drivesShot(link); }, "FLUSH button release did not end the flush");
     }
 
+    // The link changes after the button handler has taken the session and before the display acts on the FLUSH click:
+    // the click belongs to the old link and starts nothing on the new one. Without a combo action the click is decided
+    // on the edge itself, not after the combo window.
+    std::snprintf(scenario, sizeof(scenario), "FLUSH click while the link changes");
+    settings.setButtonBehavior(ButtonHandler::COMBO_BUTTON, "none");
+    controller.setMode(MODE_BREW);
+    wait(200);
+    link.clearControlLog();
+    link.flapLinkAfterNextSessionRead();
+    link.simulateButton(0, true);
+    {
+        const auto since = millis();
+        await([&] { return controller.getSystemState() == SYSTEM_READY && link.isConnected(); }, "BLE did not reconnect");
+        observe(since);
+        releaseAndCheck(0, since);
+        link.simulateButton(0, true);
+        await([&] { return controller.isActive() && drivesShot(link); }, "FLUSH button pressed again did not flush");
+        link.simulateButton(0, false);
+        await([&] { return !controller.isActive() && !drivesShot(link); }, "FLUSH button release did not end the flush");
+    }
+
     // A push BREW button flushes on a long press and starts the shot on release; held through a fast flap, neither.
     std::snprintf(scenario, sizeof(scenario), "BREW button held, %s", linkResetName(LinkReset::LostDisconnect));
     settings.setButtonBehavior(0, "brew");
