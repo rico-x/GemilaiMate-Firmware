@@ -352,15 +352,19 @@ void Controller::setupBluetooth() {
         tankLevelKnown = present;
     });
     comms.onSteamLevel([this](bool low) { onSteamLevelRead(low); });
-    comms.onButtonState([this](uint8_t index, bool pressed) {
+    comms.onButtonState([this](uint8_t index, bool pressed, uint32_t session) {
+        // A report received on a link that has gone since describes the old link and acts on nothing here.
+        if (session != comms.getSession()) {
+            ESP_LOGW(LOG_TAG, "Button %d report from an earlier controller link dropped", index);
+            return;
+        }
         if (index == 3) {
             onSteamLevelRead(pressed);
             return;
         }
         ESP_LOGV(LOG_TAG, "Button %d changed to %d", index, pressed);
         buttons.setConfig(buttonConfig()); // settings may have changed since the last edge
-        buttons.setSession(comms.getSession());
-        buttons.onRawState(index, pressed, millis());
+        buttons.onRawState(index, pressed, millis(), session);
         // Raw edges for Settings -> Diagnostics; the steam level line (index 3) stays in evt:status.
         Event event;
         event.id = "controller:button:change";
@@ -871,6 +875,7 @@ bool Controller::startProcessLocked(std::unique_ptr<Process> process, std::vecto
     applyConnectionPriority(); // shot started -> tight BLE interval
     events.push_back("controller:process:start");
     updateLastAction();
+    return true;
 }
 
 void Controller::dispatchEvents(const std::vector<const char *> &events) {

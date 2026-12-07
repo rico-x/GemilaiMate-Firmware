@@ -8,6 +8,7 @@
 #include <display/core/Controller.h>
 #include <display/ui/default/i18n/DisplayLocale.h>
 #include <filesystem>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -318,6 +319,20 @@ void runBleShotReset(Controller &controller, const Wait &wait, const Await &awai
     settings.setMomentaryButtons(true);
     settings.setButtonBehavior(0, "flush");
     settings.setFlushDuration(0); // hold to flush
+    // A flush that starts announces itself once; one that is refused not at all.
+    const auto brewStarts = std::make_shared<int>(0);
+    controller.getPluginManager()->on("controller:brew:start", [brewStarts](Event &) { (*brewStarts)++; });
+    const auto noStartAnnounced = [&] {
+        check(*brewStarts == 0, "the old press announced " + std::to_string(*brewStarts) + " flush start(s)");
+    };
+    const auto flushAgain = [&] {
+        *brewStarts = 0;
+        link.simulateButton(0, true);
+        await([&] { return controller.isActive() && drivesShot(link); }, "FLUSH button pressed again did not flush");
+        check(*brewStarts == 1, "a new flush announced " + std::to_string(*brewStarts) + " starts, expected one");
+        link.simulateButton(0, false);
+        await([&] { return !controller.isActive() && !drivesShot(link); }, "FLUSH button release did not end the flush");
+    };
     for (const auto reset : {LinkReset::Disconnect, LinkReset::LostDisconnect}) {
         std::snprintf(scenario, sizeof(scenario), "FLUSH button held, %s", linkResetName(reset));
         controller.setMode(MODE_BREW);
@@ -327,34 +342,37 @@ void runBleShotReset(Controller &controller, const Wait &wait, const Await &awai
         await([&] { return controller.isActive() && drivesShot(link); }, "FLUSH button did not start the flush");
         wait(1000);
         const auto since = resetLink(controller, link, reset, wait, await);
+        *brewStarts = 0;
         link.simulateButton(0, true);
         observe(since);
         releaseAndCheck(0, since);
-        link.simulateButton(0, true);
-        await([&] { return controller.isActive() && drivesShot(link); }, "FLUSH button pressed again did not flush");
-        link.simulateButton(0, false);
-        await([&] { return !controller.isActive() && !drivesShot(link); }, "FLUSH button release did not end the flush");
+        noStartAnnounced();
+        flushAgain();
     }
 
-    // The link changes after the button handler has taken the session and before the display acts on the FLUSH click:
-    // the click belongs to the old link and starts nothing on the new one. Without a combo action the click is decided
-    // on the edge itself, not after the combo window.
-    std::snprintf(scenario, sizeof(scenario), "FLUSH click while the link changes");
+    // The link changes while a FLUSH press is on its way. Without a combo action the click is decided on the edge
+    // itself, not after the combo window. Either way the press belongs to the old link and starts nothing on the new one:
+    // - after the button handler has taken the session, before the display acts on the click;
+    // - after the report was received, before the display handles it.
     settings.setButtonBehavior(ButtonHandler::COMBO_BUTTON, "none");
-    controller.setMode(MODE_BREW);
-    wait(200);
-    link.clearControlLog();
-    link.flapLinkAfterNextSessionRead();
-    link.simulateButton(0, true);
-    {
-        const auto since = millis();
+    for (const bool received : {false, true}) {
+        std::snprintf(scenario, sizeof(scenario), "%s",
+                      received ? "FLUSH report received before the link changes" : "FLUSH click while the link changes");
+        controller.setMode(MODE_BREW);
+        wait(200);
+        link.clearControlLog();
+        *brewStarts = 0;
+        if (received)
+            link.flapLinkBeforeNextButtonDispatch();
+        else
+            link.flapLinkAfterNextSessionRead();
+        const auto since = millis(); // the link changes inside the report
+        link.simulateButton(0, true);
         await([&] { return controller.getSystemState() == SYSTEM_READY && link.isConnected(); }, "BLE did not reconnect");
         observe(since);
         releaseAndCheck(0, since);
-        link.simulateButton(0, true);
-        await([&] { return controller.isActive() && drivesShot(link); }, "FLUSH button pressed again did not flush");
-        link.simulateButton(0, false);
-        await([&] { return !controller.isActive() && !drivesShot(link); }, "FLUSH button release did not end the flush");
+        noStartAnnounced();
+        flushAgain();
     }
 
     // A push BREW button flushes on a long press and starts the shot on release; held through a fast flap, neither.

@@ -7,6 +7,10 @@ void ButtonHandler::setConfig(const Config &cfg) {
 
 void ButtonHandler::setSession(uint32_t linkSession) {
     std::lock_guard<std::mutex> guard(mutex);
+    changeSession(linkSession);
+}
+
+void ButtonHandler::changeSession(uint32_t linkSession) {
     if (linkSession == session)
         return;
     session = linkSession;
@@ -32,12 +36,15 @@ void ButtonHandler::dropPress(State &s) {
     }
 }
 
-void ButtonHandler::onRawState(uint8_t index, bool pressed, unsigned long now) {
+void ButtonHandler::onRawState(uint8_t index, bool pressed, unsigned long now, uint32_t edgeSession) {
     if (index >= BUTTON_COUNT)
         return;
     std::vector<Pending> events;
     {
         std::lock_guard<std::mutex> guard(mutex);
+        if (static_cast<int32_t>(edgeSession - session) < 0)
+            return; // received on a link that has gone since
+        changeSession(edgeSession);
         State &s = state[index];
         const bool comboCandidate = config.combo && index < COMBO_BUTTON;
         if (pressed && (s.logical || s.pending || s.consumed || s.stale)) {
