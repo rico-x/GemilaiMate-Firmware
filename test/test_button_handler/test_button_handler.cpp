@@ -3,6 +3,7 @@
 
 #include <unity.h>
 
+#include <functional>
 #include <vector>
 
 #include "display/core/ButtonHandler.cpp"
@@ -12,11 +13,18 @@ using Event = ButtonHandler::Event;
 struct Rig {
     ButtonHandler handler;
     std::vector<std::pair<uint8_t, Event>> events;
+    std::vector<uint32_t> sessions; // link session each event was decided on
+    std::function<void()> onEvent;  // runs inside the callback, after the event was decided
     unsigned long now = 1000;
 
     explicit Rig(const ButtonHandler::Config &cfg) {
         handler.setConfig(cfg);
-        handler.setCallback([this](uint8_t index, Event event) { events.emplace_back(index, event); });
+        handler.setCallback([this](uint8_t index, Event event, uint32_t session) {
+            events.emplace_back(index, event);
+            sessions.push_back(session);
+            if (onEvent)
+                onEvent();
+        });
     }
     void raw(uint8_t index, bool pressed) { handler.onRawState(index, pressed, now); }
     // Advance time in 50 ms ticks like the main loop does.
@@ -36,6 +44,7 @@ struct Rig {
             i++;
         }
         events.clear();
+        sessions.clear();
     }
 };
 
@@ -329,6 +338,65 @@ void test_link_change_keeps_latching_switch_off() {
     rig.expect({{0, Event::RELEASE}, {0, Event::PRESS}});
 }
 
+// The event names the link it was decided on, even when the link changes before the callback acts on it.
+void test_event_carries_the_session_it_was_decided_on() {
+    auto cfg = momentary();
+    cfg.clickOnPress[0] = true;
+    Rig rig(cfg);
+    rig.handler.setSession(1);
+    rig.onEvent = [&] { rig.handler.setSession(2); };
+    rig.raw(0, true);
+    TEST_ASSERT_EQUAL_UINT32(1, rig.sessions.at(0));
+    rig.expect({{0, Event::CLICK}});
+    rig.onEvent = nullptr;
+    rig.raw(0, false); // pressed on link 1: silent
+    rig.raw(0, true);
+    TEST_ASSERT_EQUAL_UINT32(2, rig.sessions.at(0));
+    rig.expect({{0, Event::CLICK}});
+}
+
+// GaggiMate Max reports its water button as input 2, the index of the virtual brew + steam button: a link change
+// must keep the held input, not reset it like the combo.
+void test_third_input_held_through_link_change() {
+    Rig rig(momentary(true));
+    rig.raw(2, true);
+    rig.expect({{2, Event::CLICK}});
+    rig.handler.setSession(1);
+    rig.raw(2, true);
+    rig.advance(1000);
+    rig.raw(2, false);
+    rig.expect({});
+    rig.raw(2, true);
+    rig.expect({{2, Event::CLICK}});
+
+    Rig latched(latching(true));
+    latched.raw(2, true);
+    latched.expect({{2, Event::PRESS}});
+    latched.handler.setSession(1);
+    latched.raw(2, true);
+    latched.expect({});
+    latched.raw(2, false);
+    latched.expect({{2, Event::RELEASE}});
+}
+
+// The third input and the virtual brew + steam button share an index, not a state.
+void test_third_input_and_combo_keep_separate_state() {
+    Rig rig(momentary(true));
+    rig.raw(2, true);
+    rig.expect({{2, Event::CLICK}});
+    rig.raw(0, true);
+    rig.raw(1, true);
+    rig.expect({{2, Event::CLICK}});
+    rig.raw(2, false);
+    rig.expect({{2, Event::CLICK_END}});
+    rig.raw(2, true); // the combo is still held, the input is free again
+    rig.expect({{2, Event::CLICK}});
+    rig.raw(0, false);
+    rig.raw(1, false);
+    rig.raw(2, false);
+    rig.expect({{2, Event::CLICK_END}, {2, Event::CLICK_END}});
+}
+
 void test_release_without_press_is_ignored() {
     Rig rig(momentary());
     rig.raw(1, false);
@@ -357,6 +425,9 @@ int main(int, char **) {
     RUN_TEST(test_link_change_drops_held_back_combo_press);
     RUN_TEST(test_link_change_drops_momentary_combo);
     RUN_TEST(test_link_change_keeps_latching_switch_off);
+    RUN_TEST(test_event_carries_the_session_it_was_decided_on);
+    RUN_TEST(test_third_input_held_through_link_change);
+    RUN_TEST(test_third_input_and_combo_keep_separate_state);
     RUN_TEST(test_release_without_press_is_ignored);
     return UNITY_END();
 }

@@ -135,7 +135,8 @@ void Controller::setup() {
 
     pluginManager->on("profiles:profile:select", [this](Event const &event) { this->handleProfileUpdate(); });
 
-    buttons.setCallback([this](uint8_t index, ButtonHandler::Event event) { onButtonEvent(index, event); });
+    buttons.setCallback(
+        [this](uint8_t index, ButtonHandler::Event event, uint32_t session) { onButtonEvent(index, event, session); });
 
 #ifndef GAGGIMATE_HEADLESS
     ui->init();
@@ -856,14 +857,16 @@ void Controller::startProcess(Process *process, uint32_t session) {
     dispatchEvents(events);
 }
 
-void Controller::startProcessLocked(std::unique_ptr<Process> process, std::vector<const char *> &events, uint32_t session) {
-    if (isActiveLocked() || !isReady()) {
-        return;
+bool Controller::startProcessLocked(std::unique_ptr<Process> process, std::vector<const char *> &events, uint32_t session) {
+    // A start requested on a link that has gone since is refused: after a controller reset or a BLE flap only a new
+    // user action starts a process.
+    if (isActiveLocked() || !isReady() || session != comms.getSession()) {
+        return false;
     }
     processCompleted = false;
     this->currentProcess = std::move(process);
-    // The process drives only the link it was requested on (see updateControl()); requested on one that has gone
-    // since, it never drives an output and the logic task ends it.
+    // The process drives only this link (see updateControl()); should the link change right now, it never drives an
+    // output and the logic task ends it.
     processSession = session;
     applyConnectionPriority(); // shot started -> tight BLE interval
     events.push_back("controller:process:start");
@@ -1245,7 +1248,7 @@ void Controller::activateOnLink(uint32_t session, bool ignoreWarnings) {
     // Never create a process while startup is incomplete or the controller is
     // absent. The UI can be reached by tapping through the startup screen, and
     // previously its Start action ran against a half-initialized BLE session.
-    if (isActive() || !loaded || !comms.isConnected() || !isReady())
+    if (isActive() || !loaded || !comms.isConnected() || !isReady() || session != comms.getSession())
         return;
     if (mode == MODE_BREW && profileManager->getSelectedProfile().phases.empty()) {
         ESP_LOGW(LOG_TAG, "Brew requested but profile id %s has no phases", profileManager->getSelectedProfile().id.c_str());
@@ -1437,7 +1440,9 @@ bool Controller::isBrewActive() const {
 
 int Controller::getMode() const { return mode; }
 
-void Controller::setMode(int newMode) {
+void Controller::setMode(int newMode) { setModeOnLink(newMode, comms.getSession()); }
+
+void Controller::setModeOnLink(int newMode, uint32_t session) {
     if (systemInfo.capabilities.dualBoiler && (newMode == MODE_STEAM || newMode == MODE_WATER))
         newMode = MODE_BREW;
     if (newMode == MODE_STANDBY) {
@@ -1459,7 +1464,7 @@ void Controller::setMode(int newMode) {
     }
     if (mode == MODE_BREW && previousMode != MODE_BREW)
         flushPending = true; // entering brew mode, including wake-up from standby
-    steamSession = comms.getSession(); // arms the steam auto-start on this link (see loopLogic())
+    steamSession = session; // arms the steam auto-start on this link (see loopLogic())
     steamReady = false;
 
     updateLastAction();
@@ -1680,9 +1685,10 @@ bool Controller::isHardwareScaleHealthy() const {
     return lastMeasurement != 0 && millis() - lastMeasurement < HARDWARE_GRACE_PERIOD_MS;
 }
 
-void Controller::onFlush() {
-    const uint32_t session = comms.getSession(); // the link the flush is requested on (see startProcessLocked())
-    if (!isMachineHardwareReady())
+void Controller::onFlush() { flushOnLink(comms.getSession()); }
+
+void Controller::flushOnLink(uint32_t session) {
+    if (!isMachineHardwareReady() || session != comms.getSession())
         return;
     // Allocate outside the lock; reachable from the UI, AsyncTCP and BLE tasks (GM-147).
     const int duration = settings.getFlushDuration();
@@ -1698,9 +1704,10 @@ void Controller::onFlush() {
             return;
         }
         clearLocked(events);
-        startProcessLocked(std::move(flush), events, session);
-        flushPending = false;
-        events.push_back("controller:brew:start");
+        if (startProcessLocked(std::move(flush), events, session)) {
+            flushPending = false;
+            events.push_back("controller:brew:start");
+        }
     }
     updateControl(); // same immediate send as startProcess()
     dispatchEvents(events);
@@ -1740,51 +1747,57 @@ ButtonHandler::Config Controller::buttonConfig() const {
     return cfg;
 }
 
-void Controller::onButtonEvent(uint8_t index, ButtonHandler::Event event) {
+void Controller::onButtonEvent(uint8_t index, ButtonHandler::Event event, uint32_t session) {
     using Event = ButtonHandler::Event;
+    // An event decided on a link that has gone since is no action on this one. Starts below are bound to `session`
+    // too, so a link change after this check cannot start one either (see startProcessLocked()).
+    if (session != comms.getSession()) {
+        ESP_LOGW(LOG_TAG, "Button %d event from an earlier controller link dropped", index);
+        return;
+    }
     const String behavior = settings.getButtonBehavior(index);
     ESP_LOGV(LOG_TAG, "Button %d event %d, behavior: %s", index, static_cast<int>(event), behavior.c_str());
     switch (event) {
     case Event::PRESS:
     case Event::CLICK:
-        runButtonBehavior(behavior, true);
+        runButtonBehavior(behavior, true, session);
         break;
     case Event::RELEASE:
-        runButtonBehavior(behavior, false);
+        runButtonBehavior(behavior, false, session);
         break;
     case Event::LONG_PRESS:
-        handleFlushButton(true);
+        handleFlushButton(true, session);
         break;
     case Event::LONG_PRESS_END:
-        handleFlushButton(false);
+        handleFlushButton(false, session);
         break;
     case Event::CLICK_END:
         if (behavior == "flush")
             onFlushRelease();
         else if (behavior == "water" && systemInfo.capabilities.dualBoiler)
-            handleWaterButton(false);
+            handleWaterButton(false, session);
         break;
     }
 }
 
-void Controller::runButtonBehavior(const String &behavior, bool pressed) {
+void Controller::runButtonBehavior(const String &behavior, bool pressed, uint32_t session) {
     if (behavior == "" || behavior == "none") {
         return;
     }
     if (behavior == "brew") {
-        handleBrewButton(pressed);
+        handleBrewButton(pressed, session);
     } else if (behavior == "steam") {
-        handleSteamButton(pressed);
+        handleSteamButton(pressed, session);
     } else if (behavior == "water") {
-        handleWaterButton(pressed);
+        handleWaterButton(pressed, session);
     } else if (behavior == "flush") {
-        handleFlushButton(pressed);
+        handleFlushButton(pressed, session);
     } else {
-        handleProfileButton(pressed, behavior); // anything else is a profile id
+        handleProfileButton(pressed, behavior, session); // anything else is a profile id
     }
 }
 
-void Controller::handleBrewButton(bool pressed) {
+void Controller::handleBrewButton(bool pressed, uint32_t session) {
     if (!pressed) { // latching switch flipped off
         if (getMode() == MODE_BREW) {
             deactivate();
@@ -1804,18 +1817,18 @@ void Controller::handleBrewButton(bool pressed) {
             // Match the warning screen's Ignore action: a second momentary brew
             // switch activation confirms the brew with activate(true).
             if (settings.isMomentaryButtons() && ui != nullptr && ui->isBrewConfirmVisible()) {
-                activate(true);
+                activateOnLink(session, true);
                 break;
             }
 #endif
-            activate();
+            activateOnLink(session, false);
         } else if (settings.isMomentaryButtons()) { // second press stops the shot
             deactivate();
             clear();
         }
         break;
     case MODE_WATER:
-        activate();
+        activateOnLink(session, false);
         break;
     case MODE_STEAM:
         deactivate();
@@ -1826,7 +1839,7 @@ void Controller::handleBrewButton(bool pressed) {
     }
 }
 
-void Controller::handleSteamButton(bool pressed) {
+void Controller::handleSteamButton(bool pressed, uint32_t session) {
     if (systemInfo.capabilities.dualBoiler) {
         if (pressed)
             toggleSteamHeater();
@@ -1834,7 +1847,7 @@ void Controller::handleSteamButton(bool pressed) {
     }
     if (pressed) {
         if (getMode() != MODE_STEAM) {
-            setMode(MODE_STEAM);
+            setModeOnLink(MODE_STEAM, session); // arms the steam auto-start on the button's link
         } else if (settings.isMomentaryButtons()) { // second press leaves steam mode
             deactivate();
             setMode(MODE_BREW);
@@ -1848,7 +1861,7 @@ void Controller::handleSteamButton(bool pressed) {
     }
 }
 
-void Controller::handleWaterButton(bool pressed) {
+void Controller::handleWaterButton(bool pressed, uint32_t session) {
     if (systemInfo.capabilities.dualBoiler) {
         if (getMode() == MODE_STANDBY) {
             waterButtonPressed = false;
@@ -1877,7 +1890,7 @@ void Controller::handleWaterButton(bool pressed) {
         if (getMode() != MODE_WATER) {
             setMode(MODE_WATER);
         } else if (!isActive()) {
-            activate();
+            activateOnLink(session, false);
         } else if (settings.isMomentaryButtons()) { // second press stops the water
             deactivate();
         }
@@ -1886,7 +1899,7 @@ void Controller::handleWaterButton(bool pressed) {
     }
 }
 
-void Controller::handleFlushButton(bool pressed) {
+void Controller::handleFlushButton(bool pressed, uint32_t session) {
     if (!pressed) {
         onFlushRelease(); // ends a hold-to-flush, otherwise nothing: a release must not cut a flush short
         return;
@@ -1897,10 +1910,10 @@ void Controller::handleFlushButton(bool pressed) {
     if (getMode() != MODE_BREW && !isActive()) {
         setMode(MODE_BREW); // land in brew mode so the flush UI renders, never mid-process
     }
-    onFlush(); // no-op while a process runs, so repeated presses don't queue
+    flushOnLink(session); // no-op while a process runs, so repeated presses don't queue
 }
 
-void Controller::handleProfileButton(bool pressed, const String &id) {
+void Controller::handleProfileButton(bool pressed, const String &id, uint32_t session) {
     if (!pressed) { // latching switch flipped off
         deactivate();
         clear();
@@ -1920,7 +1933,7 @@ void Controller::handleProfileButton(bool pressed, const String &id) {
     }
     std::vector<String> profileIds = profileManager->listProfiles();
     if (std::find(profileIds.begin(), profileIds.end(), id) != profileIds.end() && profileManager->selectProfile(id)) {
-        activate();
+        activateOnLink(session, false);
     }
 }
 
@@ -1964,6 +1977,7 @@ void Controller::toggleSteamHeater() {
 void Controller::toggleWaterValve() {
     if (!systemInfo.capabilities.dualBoiler || mode == MODE_STANDBY)
         return;
-    handleWaterButton(true);
-    handleWaterButton(false);
+    const uint32_t session = comms.getSession();
+    handleWaterButton(true, session);
+    handleWaterButton(false, session);
 }

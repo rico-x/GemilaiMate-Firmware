@@ -38,6 +38,15 @@ void GaggiMateClient::flapLink() {
     _pendingConnect = true;
 }
 
+uint32_t GaggiMateClient::getSession() const {
+    const uint32_t session = _session;
+    if (_flapOnSessionRead) {
+        _flapOnSessionRead = false;
+        const_cast<GaggiMateClient *>(this)->flapLink(); // the client itself is never const, only this accessor
+    }
+    return session;
+}
+
 bool GaggiMateClient::connectToServer() {
     if (!_linkAvailable)
         return false;
