@@ -47,12 +47,16 @@ const LazyCalibrationTab = lazy(() =>
 const LazyPluginsTab = lazy(() => import('./tabs/PluginsTab.jsx').then(m => m.PluginsTab));
 const LazyBluetoothTab = lazy(() => import('./tabs/BluetoothTab.jsx').then(m => m.BluetoothTab));
 const LazySystemTab = lazy(() => import('./tabs/SystemTab.jsx').then(m => m.SystemTab));
+const LazyDiagnosticsTab = lazy(() =>
+  import('./tabs/DiagnosticsTab.jsx').then(m => m.DiagnosticsTab),
+);
 
 const loadMachineTab = () => import('./tabs/MachineTab.jsx');
 const loadCalibrationTab = () => import('./tabs/CalibrationTab.jsx');
 const loadPluginsTab = () => import('./tabs/PluginsTab.jsx');
 const loadBluetoothTab = () => import('./tabs/BluetoothTab.jsx');
 const loadSystemTab = () => import('./tabs/SystemTab.jsx');
+const loadDiagnosticsTab = () => import('./tabs/DiagnosticsTab.jsx');
 
 // Icons
 import { faSliders } from '@fortawesome/free-solid-svg-icons/faSliders';
@@ -61,6 +65,7 @@ import { faCrosshairs } from '@fortawesome/free-solid-svg-icons/faCrosshairs';
 import { faPuzzlePiece } from '@fortawesome/free-solid-svg-icons/faPuzzlePiece';
 import { faBluetoothB } from '@fortawesome/free-brands-svg-icons/faBluetoothB';
 import { faRotate } from '@fortawesome/free-solid-svg-icons/faRotate';
+import { faStethoscope } from '@fortawesome/free-solid-svg-icons/faStethoscope';
 import { isApp } from '../../app/platform.js';
 import {
   CHECKBOX_KEYS,
@@ -500,6 +505,12 @@ export function Settings() {
     { id: 'plugins', label: t`Plugins`, icon: faPuzzlePiece, preload: loadPluginsTab },
     { id: 'bluetooth', label: 'Bluetooth', icon: faBluetoothB, preload: loadBluetoothTab },
     { id: 'system', label: t`System & Updates`, icon: faRotate, preload: loadSystemTab },
+    {
+      id: 'diagnostics',
+      label: t`Diagnostics`,
+      icon: faStethoscope,
+      preload: loadDiagnosticsTab,
+    },
   ];
 
   const importName = importNotice?.name;
@@ -689,6 +700,7 @@ export function Settings() {
       )}
       {tab === 'bluetooth' && (isLoading ? <BluetoothTabSkeleton /> : <LazyBluetoothTab />)}
       {tab === 'system' && (isLoading ? <SystemTabSkeleton /> : <LazySystemTab />)}
+      {tab === 'diagnostics' && <LazyDiagnosticsTab />}
     </PageLayout>
   );
 }

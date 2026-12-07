@@ -5,18 +5,20 @@ GaggiMate publishes no BLE protocol with its releases, so the display installs o
 ReleaseChannel.h. Each entry pins a version to the protocol in the GaggiMate source of that exact build and to the
 SHA-256 of its board-firmware.bin.
 
+The version and the SHA-256 come from the same downloaded bytes: GaggiMate stores its build version in the image
+("\0v1.10.0-11-g459b16fc\0"). The nightly release is replaced asset by asset, so version.txt and the image can
+belong to different builds for a while; then --add nightly fails instead of pairing one build's version with the
+other's hash.
+
     scripts/controller_protocols.py              check every entry against the source and the published image
     scripts/controller_protocols.py --add v1.10.1
     scripts/controller_protocols.py --add nightly  print the entry for a release, to paste into ReleaseChannel.h
-
-Set GH_TOKEN (or GITHUB_TOKEN) to avoid the anonymous GitHub API rate limit.
 """
 
 from __future__ import annotations
 
 import argparse
-import json
-import os
+import hashlib
 import re
 import subprocess
 import sys
@@ -26,10 +28,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = ROOT / "lib/OTA/src/ReleaseChannel.h"
 UPSTREAM = "https://github.com/jniebuhr/gaggimate.git"
-API = "https://api.github.com/repos/jniebuhr/gaggimate/releases/tags/"
 DOWNLOAD = "https://github.com/jniebuhr/gaggimate/releases/download/"
 PROTOCOL_FILE = "lib/NanoPbComm/src/Protocol.h"
 ENTRY = re.compile(r'\{"([^"]+)",\s*(\d+),\s*"([0-9a-f]{64})"\}')
+# BUILD_GIT_VERSION as the controller firmware stores it; the ESP-IDF version ("v4.4.7-dirty") does not match.
+IMAGE_VERSION = re.compile(rb"\x00v(\d+\.\d+\.\d+(?:-\d+-g[0-9a-f]{7,40})?)\x00")
+
+
+class ImageMismatch(Exception):
+    """The published image is not the build of the version asked for."""
 
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -60,28 +67,29 @@ def protocol_at(commit: str) -> int:
     return int(match.group(1))
 
 
-def fetch(url: str, api: bool = False) -> bytes:
-    headers = {"User-Agent": "GemilaiMate"}
-    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-    if api:
-        headers["Accept"] = "application/vnd.github+json"
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as response:
+def fetch(url: str) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": "GemilaiMate"})
+    with urllib.request.urlopen(request, timeout=60) as response:
         return response.read()
 
 
-def published_image(version: str) -> str | None:
-    """SHA-256 of the published board-firmware.bin of this version; None once a nightly moved on."""
-    nightly = "-g" in version
-    tag = "nightly" if nightly else f"v{version}"
-    if nightly and fetch(f"{DOWNLOAD}nightly/version.txt").decode().strip() != f"v{version}":
-        return None
-    release = json.loads(fetch(API + tag, api=True))
-    for asset in release["assets"]:
-        if asset["name"] == "board-firmware.bin" and str(asset.get("digest", "")).startswith("sha256:"):
-            return asset["digest"].removeprefix("sha256:")
-    sys.exit(f"No board-firmware.bin digest in release {tag}")
+def image_versions(image: bytes) -> set[str]:
+    """GaggiMate build versions stored in a controller image: one for a complete image."""
+    return {match.decode() for match in IMAGE_VERSION.findall(image)}
+
+
+def published_image(version: str) -> str:
+    """SHA-256 of the published board-firmware.bin, computed over bytes that carry this version.
+
+    Raises ImageMismatch when the image is another build: a nightly that moved on or is being replaced.
+    """
+    tag = "nightly" if "-g" in version else f"v{version}"
+    image = fetch(f"{DOWNLOAD}{tag}/board-firmware.bin")
+    found = image_versions(image)
+    if found != {version}:
+        built = ", ".join(sorted(found)) or "no version"
+        raise ImageMismatch(f"{tag}/board-firmware.bin is {built}, not {version}")
+    return hashlib.sha256(image).hexdigest()
 
 
 def check() -> int:
@@ -91,28 +99,39 @@ def check() -> int:
     failed = False
     for version, protocol, sha256 in entries:
         actual = protocol_at(commit_of(version))
-        image = published_image(version)
         notes = [f"protocol {actual}"]
         if actual != int(protocol):
             failed = True
             notes.append(f"MISMATCH: listed {protocol}")
-        if image is None:
-            notes.append("nightly moved on, image not re-checked")
-        elif image != sha256:
-            failed = True
-            notes.append(f"IMAGE MISMATCH: published {image}")
+        try:
+            image = published_image(version)
+        except ImageMismatch as error:
+            if "-g" not in version:
+                failed = True
+                notes.append(f"IMAGE MISMATCH: {error}")
+            else:
+                notes.append(f"nightly moved on, image not re-checked ({error})")
+        else:
+            if image != sha256:
+                failed = True
+                notes.append(f"IMAGE MISMATCH: published {image}")
         print(f"{version}: {', '.join(notes)}")
     return 1 if failed else 0
 
 
 def add(release: str) -> int:
+    """Print the entry only once version, protocol and SHA-256 are known to describe one image."""
     if release == "nightly":
         version = fetch(f"{DOWNLOAD}nightly/version.txt").decode().strip()
     else:
         version = release
     version = version.removeprefix("v")
+    try:
+        image = published_image(version)
+    except ImageMismatch as error:
+        print(f"{release}: version and image disagree, publication incomplete or replaced: {error}", file=sys.stderr)
+        return 1
     protocol = protocol_at(commit_of(version))
-    image = published_image(version)
     print(f'    {{"{version}", {protocol}, "{image}"}},')
     return 0
 

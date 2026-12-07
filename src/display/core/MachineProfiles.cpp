@@ -160,7 +160,8 @@ bool validateMachineProfile(JsonVariantConst value, String &error) {
     return true;
 }
 
-bool validateMachineProfileRequest(AsyncWebServerRequest *request, const SystemInfo &system, bool hardware, String &error) {
+bool validateMachineProfileRequest(AsyncWebServerRequest *request, const SystemInfo &system, bool hardware,
+                                   const String &currentSelection, const MachineProfileLookup &lookup, String &error) {
     JsonDocument schema;
     if (deserializeJson(schema, MACHINE_PROFILE_FIELDS))
         return fail(error, "Could not read machine profile schema");
@@ -195,8 +196,18 @@ bool validateMachineProfileRequest(AsyncWebServerRequest *request, const SystemI
         JsonDocument doc;
         if (deserializeJson(doc, raw))
             return fail(error, "Invalid machine profile JSON");
-        if (isMachineProfileReference(doc.as<JsonVariantConst>()))
+        if (isMachineProfileReference(doc.as<JsonVariantConst>())) {
+            // The stored selection was checked when it was applied; saving other settings must not fail on it.
+            if (raw == currentSelection)
+                continue;
+            // An imported settings file carries only id + hash: check the catalog definition it refers to.
+            JsonDocument profile(&psramAllocator);
+            if (!lookup || !lookup(doc["id"].as<String>(), profile))
+                return fail(error, "Machine profile not found");
+            if (!isProfileCompatible(profile.as<JsonObjectConst>(), system, hardware, error))
+                return false;
             continue;
+        }
         if (!validateMachineProfile(doc.as<JsonVariantConst>(), error) ||
             !isProfileCompatible(doc.as<JsonObjectConst>(), system, hardware, error))
             return false;

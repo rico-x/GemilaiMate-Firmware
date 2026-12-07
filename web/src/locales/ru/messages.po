@@ -70,6 +70,10 @@ msgstr "{0, plural, one {пролив} few {пролива} many {проливо
 msgid "{0} (skipped)"
 msgstr "{0} (пропускается)"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{age} s ago"
+msgstr "{age} с назад"
+
 #: src/pages/Statistics/components/toolbar/helpers.js
 msgid "{candidateCount, plural, one {# candidate} other {# candidates}}"
 msgstr "{candidateCount, plural, one {# вариант} few {# варианта} many {# вариантов} other {# вариантов}}"
@@ -85,6 +89,10 @@ msgstr "{diffWeeks, plural, one {# неделю назад} few {# недели 
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "{diffYears, plural, one {# year ago} other {# years ago}}"
 msgstr "{diffYears, plural, one {# год назад} few {# года назад} many {# лет назад} other {# лет назад}}"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{eventCount} events, {sampleCount} readings, {elapsed} s"
+msgstr "событий: {eventCount}, показаний: {sampleCount}, {elapsed} с"
 
 #: src/pages/ShotHistory/index.jsx
 msgid "{historyCount, plural, one {This will permanently delete the only shot on the device. This cannot be undone.} other {This will permanently delete all # shots from the device. This cannot be undone.}}"
@@ -113,6 +121,14 @@ msgstr "{metricsColumns, plural, one {# столбец} few {# столбца} m
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "{name} configuration"
 msgstr "Настройка: {name}"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{name} pressed"
+msgstr "{name}: нажата"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{name} released"
+msgstr "{name}: отпущена"
 
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "{name} scale"
@@ -489,6 +505,10 @@ msgstr "Ошибка автонастройки"
 msgid "Autotune in Progress"
 msgstr "Идёт автонастройка"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Autotuning"
+msgstr "Автонастройка"
+
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Available"
 msgstr "Доступно"
@@ -685,6 +705,14 @@ msgstr "Bluetooth-устройства"
 msgid "Bluetooth, {rssi}dB (Roundtrip: {lat} ms, Resends: {rtx})"
 msgstr "Bluetooth, {rssi} дБ (задержка {lat} мс, повторов: {rtx})"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Board ID"
+msgstr "ID платы"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Board reported by the controller"
+msgstr "Плата по данным контроллера"
+
 #: src/app/notifications.js
 msgid "Boiler at {temperature} °C"
 msgstr "Бойлер достиг {temperature} °C"
@@ -771,6 +799,18 @@ msgstr "Коэффициент фильтра при проливе"
 msgid "Brewing…"
 msgstr "Идёт пролив…"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Browser ↔ display"
+msgstr "Браузер ↔ дисплей"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Browser ↔ display: connection lost"
+msgstr "Браузер ↔ дисплей: связь потеряна"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Browser ↔ display: connection restored"
+msgstr "Браузер ↔ дисплей: связь восстановлена"
+
 #: src/pages/ShotAnalyzer/utils/columns.js
 msgid "BT Scale Connected"
 msgstr "Весы подключены по Bluetooth"
@@ -795,6 +835,14 @@ msgstr "Встроенный профиль, можно редактироват
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Bulk upload and download are supported."
 msgstr "Поддерживается массовая загрузка и скачивание."
+
+#: src/components/MachineProfileControl.jsx
+msgid "button mode"
+msgstr "режим кнопок"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Buttons"
+msgstr "Кнопки"
 
 #: src/pages/Statistics/components/toolbar/constants.js
 msgid "By Profile"
@@ -915,6 +963,10 @@ msgstr "Выберите, какой источник предпочесть, к
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Cleaning & Maintenance"
 msgstr "Очистка и обслуживание"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Clear"
+msgstr "Очистить"
 
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Clear date filter"
@@ -1106,6 +1158,7 @@ msgid "Connect to your GaggiMate"
 msgstr "Подключитесь к вашему GaggiMate"
 
 #: src/app/MachineSwitcher.jsx
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Connected"
 msgstr "Подключено"
 
@@ -1149,6 +1202,10 @@ msgstr "Подключение…"
 #: src/pages/DashboardSettings/index.jsx
 msgid "Control Column Style"
 msgstr "Стиль управляющего столбца"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Controller"
+msgstr "Контроллер"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Controller (GaggiMate)"
@@ -1596,6 +1653,10 @@ msgstr "Обнаруженная плата"
 msgid "Device Settings"
 msgstr "Настройки устройства"
 
+#: src/pages/Settings/index.jsx
+msgid "Diagnostics"
+msgstr "Диагностика"
+
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/StaticTooltipContent.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/tooltipModel.js
 msgid "Difference"
@@ -1627,15 +1688,35 @@ msgstr "Отменить изменения"
 msgid "Disconnect"
 msgstr "Отключить"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Disconnected"
+msgstr "Нет связи"
+
 #: src/pages/Settings/index.jsx
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Dismiss"
 msgstr "Закрыть"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display"
+msgstr "Дисплей"
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Display (GemilaiMate)"
 msgstr "Дисплей (GemilaiMate)"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display ↔ controller"
+msgstr "Дисплей ↔ контроллер"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display ↔ controller: connection lost"
+msgstr "Дисплей ↔ контроллер: связь потеряна"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display ↔ controller: connection restored"
+msgstr "Дисплей ↔ контроллер: связь восстановлена"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Display Settings"
@@ -1961,6 +2042,7 @@ msgid "error"
 msgstr "ошибка"
 
 #: src/app/notifications.js
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Error"
 msgstr "Ошибка"
 
@@ -1996,6 +2078,10 @@ msgstr "Расчётный выход"
 #: src/pages/DashboardSettings/index.jsx
 msgid "Even fill"
 msgstr "Даже заполнить"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Event"
+msgstr "Событие"
 
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Every"
@@ -2036,6 +2122,10 @@ msgstr "Развернуть сведения об пролива"
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Expand statistics toolbar"
 msgstr "Развернуть панель инструментов статистики"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Expected for this board name: {expectedId}"
+msgstr "Ожидается по имени платы: {expectedId}"
 
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Explain WebM export"
@@ -2087,6 +2177,10 @@ msgstr "Экспортировать файл"
 #: src/pages/ShotHistory/index.jsx
 msgid "Export filtered shots"
 msgstr "Экспортировать проливы по фильтру"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Export JSON"
+msgstr "Экспорт JSON"
 
 #: src/pages/ProfileList/index.jsx
 msgid "Export profile"
@@ -2840,6 +2934,10 @@ msgstr "Язык"
 msgid "Larger alpha responds faster with less smoothing; smaller alpha is smoother but slower."
 msgstr "Большая альфа-версия реагирует быстрее с меньшим сглаживанием; меньшая альфа более плавная, но медленная."
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Last reading"
+msgstr "Последнее показание"
+
 #: src/pages/DashboardSettings/index.jsx
 msgid "Last Row Fill"
 msgstr "Заполнение последней строки"
@@ -2905,6 +3003,10 @@ msgstr "не удалось подключиться к реальному вр�
 #: src/components/OverviewChart.jsx
 msgid "Live Metrics"
 msgstr "Текущие показатели"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Live readings"
+msgstr "Текущие показания"
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Load a profile to open statistics"
@@ -2975,6 +3077,7 @@ msgid "Looking for machines… If yours doesn't show up, add it by its address."
 msgstr "Ищем машины… Если вашей нет в списке, добавьте ее по адресу."
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 #: src/utils/metricDefinitions.js
 msgid "Low"
 msgstr "Низкий"
@@ -3240,6 +3343,10 @@ msgctxt "column type"
 msgid "Min/Max"
 msgstr "Мин/Макс"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "mismatch"
+msgstr "не совпадает"
+
 #: src/utils/units.js
 msgctxt "unit symbol"
 msgid "ml"
@@ -3250,6 +3357,10 @@ msgctxt "unit symbol"
 msgid "ml/s"
 msgstr "мл/с"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Mode"
+msgstr "Режим"
+
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "smart grind mode"
 msgid "Mode"
@@ -3258,6 +3369,10 @@ msgstr "Режим"
 #: src/utils/panelDefinitions.js
 msgid "Mode Selector"
 msgstr "Селектор режима"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Mode: {label}"
+msgstr "Режим: {label}"
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Momentary Buttons"
@@ -3428,6 +3543,10 @@ msgstr "Сначала Nightly получает новые функции, со�
 msgid "no answer (timed out)"
 msgstr "нет ответа (время истекло)"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "No connection"
+msgstr "Нет связи"
+
 #: src/pages/Statistics/components/statisticsView/helpers.js
 #: src/pages/Statistics/components/toolbar/helpers.js
 msgid "No date"
@@ -3437,6 +3556,10 @@ msgstr "Без даты"
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "No dates"
 msgstr "Нет дат"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "No events yet"
+msgstr "Событий пока нет"
 
 #: src/pages/Home/cards/FavoriteProfilesCard.jsx
 msgid "No favorites — mark profiles as ★ in the profile list"
@@ -3483,6 +3606,10 @@ msgstr "Фазы пока нет. Добавьте этап настройки �
 msgid "No pinned items found."
 msgstr "Закрепленных элементов не найдено."
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "No pressure sensor"
+msgstr "Нет датчика давления"
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "No pressure sensor was detected."
 msgstr "Датчик давления не обнаружен."
@@ -3494,6 +3621,10 @@ msgstr "Давление не измерялось. Убедитесь, что �
 #: src/pages/ShotAnalyzer/components/library/libraryDisplay.js
 msgid "No Profile Loaded"
 msgstr "Нет профиля"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "No reading"
+msgstr "Нет показаний"
 
 #: src/pages/Settings/PatchNotes.jsx
 msgid "No release has been published yet"
@@ -3555,9 +3686,17 @@ msgctxt "relay function"
 msgid "None"
 msgstr "Нет"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Normal"
+msgstr "Норма"
+
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Not calibrated"
 msgstr "Не откалиброван"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Not configured"
+msgstr "Не настроен"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Not connected"
@@ -3587,6 +3726,10 @@ msgstr "Не найден"
 msgid "Not in range. Switch it on to reconnect."
 msgstr "Не в радиусе действия. Включите его, чтобы восстановить соединение."
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Not measured. The controller does not report it; read it from the controller USB log."
+msgstr "Не измерен. Контроллер его не сообщает, значение смотрите в USB-логе контроллера."
+
 #: src/pages/ShotHistory/HistoryCard.jsx
 msgid "Not rated"
 msgstr "Нет рейтинга"
@@ -3594,6 +3737,18 @@ msgstr "Нет рейтинга"
 #: src/pages/ShotAnalyzer/services/analyzer/shotAnalysis.js
 msgid "Not recorded"
 msgstr "Не записано"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Not reported yet"
+msgstr "Пока не сообщена"
+
+#: src/components/MachineProfileControl.jsx
+msgid "Not set by this profile and kept as saved: {keptCalibration}. Calibrate them separately after setup in Settings → Machine. Pump flow can also be measured in Settings → Calibration."
+msgstr "Профиль это не задаёт, остаются сохранённые значения: {keptCalibration}. Калибровка выполняется отдельно после настройки, в разделе «Настройки → Кофеварка». Расход помпы можно также измерить в разделе «Настройки → Калибровка»."
+
+#: src/components/MachineProfileControl.jsx
+msgid "Not set by this profile and kept as saved: {keptCalibration}. They stay editable below. Pump flow can also be measured in the Calibration tab."
+msgstr "Профиль это не задаёт, остаются сохранённые значения: {keptCalibration}. Их можно изменить ниже. Расход помпы можно также измерить на вкладке «Калибровка»."
 
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
 #: src/pages/ShotAnalyzer/shotAnalyzer/ActiveAnalysisView.jsx
@@ -4053,9 +4208,18 @@ msgstr "Предустановки…"
 msgid "Press <0><1/></0> to build a statistic."
 msgstr "Нажмите <0><1/></0>, чтобы построить статистику."
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Press and release BREW and STEAM on the machine. Each edge comes from the controller as the display receives it."
+msgstr "Нажмите и отпустите BREW и STEAM на кофеварке. Каждое нажатие и отпускание показано так, как дисплей получил его от контроллера."
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Pressed"
+msgstr "Нажата"
+
 #: src/components/ExtendedProfileChart.jsx
 #: src/pages/Home/cards/ProfileCard.jsx
 #: src/pages/Home/cards/RecentShotsCard.jsx
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/Statistics/components/MetricsTable.jsx
 #: src/pages/Statistics/components/PhaseStatistics.jsx
@@ -4105,6 +4269,10 @@ msgstr "Давление в бар"
 msgid "Pressure Limit"
 msgstr "Предел давления"
 
+#: src/components/MachineProfileControl.jsx
+msgid "pressure offset"
+msgstr "смещение давления"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure Offset"
 msgstr "Смещение давления"
@@ -4116,6 +4284,10 @@ msgstr "Давление достигло пика выше 12,5 бар. Это 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure polynomial (a,b,c,d) for vane-/gear-pump internal leakage. Leave at 0,0,0,0 if uncalibrated."
 msgstr "Полином давления (a,b,c,d) для внутренней утечки лопастного/шестеренного насоса. Оставьте значение 0,0,0,0, если не откалибровано."
+
+#: src/components/MachineProfileControl.jsx
+msgid "pressure sensor rating"
+msgstr "номинал датчика давления"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure Sensor Rating"
@@ -4298,6 +4470,14 @@ msgstr "Профили ({profilePreviewCount})"
 msgid "Progress Bar"
 msgstr "Индикатор выполнения"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Protocol (display / controller)"
+msgstr "Протокол (дисплей / контроллер)"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Protocol mismatch"
+msgstr "Протоколы не совпадают"
+
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/Statistics/components/MetricsTable.jsx
@@ -4343,6 +4523,10 @@ msgstr "Расход насоса (мл/с)"
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Pump Flow Calibration"
 msgstr "Калибровка расхода насоса"
+
+#: src/components/MachineProfileControl.jsx
+msgid "pump flow coefficients"
+msgstr "коэффициенты расхода помпы"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pump Flow Coefficients"
@@ -4520,6 +4704,10 @@ msgstr "Целевое соотношение"
 msgid "Raw Data Points"
 msgstr "Точки необработанных данных"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Ready"
+msgstr "Готово"
+
 #: src/app/notifications.js
 msgid "Ready to brew"
 msgstr "Готово к проливу"
@@ -4549,6 +4737,10 @@ msgstr "Рецепт {recipe}"
 msgid "Recorded Stop Reason"
 msgstr "Записанная причина остановки"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording"
+msgstr "Запись"
+
 #: src/components/SmartDoseControl.jsx
 msgid "Recording dose…"
 msgstr "Запись дозы…"
@@ -4556,6 +4748,30 @@ msgstr "Запись дозы…"
 #: src/pages/ShotAnalyzer/components/shotChart/constants.js
 msgid "Recording replay..."
 msgstr "Запись повтора…"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording started"
+msgstr "Запись начата"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording stopped"
+msgstr "Запись остановлена"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording stopped: event limit reached"
+msgstr "Запись остановлена: достигнут предел числа событий"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording stopped: the Diagnostics tab was closed"
+msgstr "Запись остановлена: вкладка «Диагностика» закрыта"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording stopped: time limit reached"
+msgstr "Запись остановлена: достигнут предел времени"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Records link changes, button edges, the steam circuit water level, mode changes, and temperature and pressure once a second. It stops after {limitMinutes} minutes or {limitEvents} events. The export contains only these diagnostic fields."
+msgstr "Записывает изменения связи, нажатия и отпускания кнопок, уровень воды в паровом контуре, смену режима, а также температуру и давление раз в секунду. Запись останавливается через {limitMinutes} мин или после {limitEvents} событий. В экспорт попадают только эти диагностические поля."
 
 #: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
 msgid "Reference shot"
@@ -4568,6 +4784,10 @@ msgstr "Относительное время: <0>h</0> (сейчас) <1>h-7d</
 #: src/pages/Settings/PatchNotes.jsx
 msgid "Release notes"
 msgstr "Примечания к выпуску"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Released"
+msgstr "Отпущена"
 
 #: src/components/MachineProfileControl.jsx
 msgid "Reload updated profile"
@@ -4631,6 +4851,7 @@ msgid "Replace image"
 msgstr "Заменить изображение"
 
 #: src/pages/SetupWizard/MachineStep.jsx
+#: src/utils/machineProfiles.js
 msgid "Replace these machine settings?"
 msgstr "Заменить эти настройки машины?"
 
@@ -5424,6 +5645,10 @@ msgstr "Простой профиль"
 msgid "Simple Profile"
 msgstr "Простой профиль"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Since start"
+msgstr "От начала"
+
 #: src/pages/Settings/PatchNotes.jsx
 msgid "Since the last update"
 msgstr "С момента последнего обновления"
@@ -5605,6 +5830,10 @@ msgstr "Запустить тест давления"
 msgid "Start Ramp from"
 msgstr "Начать переход с"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Start recording"
+msgstr "Начать запись"
+
 #: src/pages/ShotAnalyzer/utils/columns.js
 msgid "Start Volumetric"
 msgstr "Начать дозирование по объёму"
@@ -5614,6 +5843,10 @@ msgstr "Начать дозирование по объёму"
 msgctxt "column type"
 msgid "Start/End"
 msgstr "Начало/Конец"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Starting"
+msgstr "Запуск"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Starting despite warnings: {warnings}"
@@ -5676,6 +5909,14 @@ msgstr "Пар"
 msgid "Steam Button Behavior"
 msgstr "Действие кнопки пара"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Steam circuit water level"
+msgstr "Уровень воды в паровом контуре"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Steam circuit water level: {level}"
+msgstr "Уровень воды в паровом контуре: {level}"
+
 #: src/app/notifications.js
 msgid "Steam has been on for 5 minutes."
 msgstr "Steam работает уже 5 минут."
@@ -5724,6 +5965,10 @@ msgstr "Остановить"
 #: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableChrome.jsx
 msgid "Stop reason"
 msgstr "Причина остановки"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Stop recording"
+msgstr "Остановить запись"
 
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Stop replay and restore chart"
@@ -5847,6 +6092,10 @@ msgstr "Кофеварка в режиме ожидания"
 #: src/pages/ShotAnalyzer/utils/constants.js
 msgid "System Info"
 msgstr "Информация о системе"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "System state"
+msgstr "Состояние системы"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "System Version & Updates"
@@ -6026,6 +6275,7 @@ msgstr "Температура"
 
 #: src/pages/Home/cards/RecentShotsCard.jsx
 #: src/pages/ProfileEdit/ProfileMainInformation.jsx
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotMetricPreview.jsx
@@ -6054,6 +6304,10 @@ msgstr "Температура в градусах Цельсия"
 #: src/utils/warnings.js
 msgid "Temperature not stable"
 msgstr "Температура нестабильна"
+
+#: src/components/MachineProfileControl.jsx
+msgid "temperature offset"
+msgstr "смещение температуры"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Temperature Offset (°C)"
@@ -6129,6 +6383,10 @@ msgstr "Бойлер достиг температуры пролива."
 msgid "The boiler will heat at full power until its temperature inflection is detected, then the SIMC tuning rule derives PID gains. Typically 1–3 minutes depending on machine."
 msgstr "Бойлер нагревается на полной мощности, пока система не обнаружит перегиб кривой температуры. Затем метод SIMC рассчитывает коэффициенты ПИД-регулятора. Обычно это занимает 1–3 минуты в зависимости от кофеварки."
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "The browser has lost its connection to the display. Readings are out of date."
+msgstr "Браузер потерял связь с дисплеем. Показания устарели."
+
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "The chart is not shown for utility profiles"
 msgstr "Для служебных профилей график скрыт"
@@ -6144,6 +6402,18 @@ msgstr "Контроллер еще не подключен."
 #: src/app/notifications.js
 msgid "The controller reported an error."
 msgstr "Контроллер сообщил об ошибке."
+
+#: src/utils/machineProfiles.js
+msgid "The controller reports a {board} board, but the {profileName} profile requires {requiredBoards}. Check the detected board in Settings → Diagnostics."
+msgstr "Контроллер сообщает плату {board}, а профилю {profileName} нужна {requiredBoards}. Проверьте определившуюся плату в разделе «Настройки → Диагностика»."
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "The display has lost its connection to the controller. Temperature and pressure are the last values received and are out of date."
+msgstr "Дисплей потерял связь с контроллером. Температура и давление — последние полученные значения, они устарели."
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "The display has stopped sending readings. Readings are out of date."
+msgstr "Дисплей перестал присылать показания. Показания устарели."
 
 #: src/pages/Settings/index.jsx
 msgid "The file contains no known settings."
@@ -6180,6 +6450,11 @@ msgstr "Машина занята, повторите попытку через 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "Машина занята. Остановите запущенный процесс и повторите попытку."
+
+#. placeholder {0}: selected.id
+#: src/utils/machineProfiles.js
+msgid "The machine profile {0} is not in this display's library. Import the profile file first."
+msgstr "Профиля кофеварки {0} нет в библиотеке этого дисплея. Сначала импортируйте файл профиля."
 
 #: src/pages/SetupWizard/index.jsx
 msgid "The machine restarts and connects to your network. Connect this device to {ssid} as well, then open <0>http://{host}</0> or scan the QR code on the machine's display."
@@ -6233,6 +6508,10 @@ msgstr "Испытание было остановлено до его заве�
 msgid "The update could not be completed and the device kept its current firmware. Check the network connection and start the update again."
 msgstr "Обновление не удалось завершить, и на устройстве осталась текущая прошивка. Проверьте сетевое соединение и запустите обновление еще раз."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "The update on offer changed before it started, so nothing was installed. Check the version shown now and start the update again."
+msgstr "Предложенное обновление сменилось до начала установки, поэтому ничего не установлено. Проверьте показанную версию и запустите обновление снова."
+
 #: src/app/AppSettings.jsx
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Theme"
@@ -6245,6 +6524,10 @@ msgstr "Тема и уведомления"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Thermal Feedforward Gain"
 msgstr "Коэфф. упреждения нагрева"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Third button"
+msgstr "Третья кнопка"
 
 #: src/app/machines.js
 msgid "this address is not a GaggiMate"
@@ -6279,6 +6562,7 @@ msgstr "Не удалось настроить эти весы."
 msgid "Thursday"
 msgstr "Четверг"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "Time"
 msgstr "Время"
@@ -6562,6 +6846,10 @@ msgstr "Обновить модуль без дисплея"
 msgid "Updates"
 msgstr "Обновления"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Updating"
+msgstr "Обновление"
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Updating controller firmware"
 msgstr "Обновление прошивки контроллера"
@@ -6717,6 +7005,10 @@ msgstr "Выбор состояния клапана"
 msgid "Version {bundleVersion}"
 msgstr "Версия {bundleVersion}"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Versions and board"
+msgstr "Версии и плата"
+
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Video"
 msgstr "Видео"
@@ -6796,6 +7088,10 @@ msgstr "С"
 #: src/components/MachineProfileControl.jsx
 msgid "Wait for the controller to confirm the applied configuration before exporting."
 msgstr "Перед экспортом подождите, пока контроллер подтвердит примененную конфигурацию."
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Waiting for controller"
+msgstr "Ожидание контроллера"
 
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Waiting for controller configuration…"

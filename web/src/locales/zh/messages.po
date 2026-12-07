@@ -70,6 +70,10 @@ msgstr "{0, plural, other {次}}"
 msgid "{0} (skipped)"
 msgstr "{0}(已跳过)"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{age} s ago"
+msgstr "{age} s ago"
+
 #: src/pages/Statistics/components/toolbar/helpers.js
 msgid "{candidateCount, plural, one {# candidate} other {# candidates}}"
 msgstr "{candidateCount, plural, other {# 个候选}}"
@@ -85,6 +89,10 @@ msgstr "{diffWeeks, plural, other {# 周前}}"
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "{diffYears, plural, one {# year ago} other {# years ago}}"
 msgstr "{diffYears, plural, other {# 年前}}"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{eventCount} events, {sampleCount} readings, {elapsed} s"
+msgstr "{eventCount} events, {sampleCount} readings, {elapsed} s"
 
 #: src/pages/ShotHistory/index.jsx
 msgid "{historyCount, plural, one {This will permanently delete the only shot on the device. This cannot be undone.} other {This will permanently delete all # shots from the device. This cannot be undone.}}"
@@ -113,6 +121,14 @@ msgstr "{metricsColumns, plural, other {# 列}}"
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "{name} configuration"
 msgstr ""
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{name} pressed"
+msgstr "{name} pressed"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{name} released"
+msgstr "{name} released"
 
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "{name} scale"
@@ -489,6 +505,10 @@ msgstr "自动整定失败"
 msgid "Autotune in Progress"
 msgstr "自动整定进行中"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Autotuning"
+msgstr "Autotuning"
+
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Available"
 msgstr "可用"
@@ -685,6 +705,14 @@ msgstr "蓝牙设备"
 msgid "Bluetooth, {rssi}dB (Roundtrip: {lat} ms, Resends: {rtx})"
 msgstr "蓝牙，{rssi}dB（往返：{lat} ms，重发：{rtx}）"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Board ID"
+msgstr "Board ID"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Board reported by the controller"
+msgstr "Board reported by the controller"
+
 #: src/app/notifications.js
 msgid "Boiler at {temperature} °C"
 msgstr "锅炉温度 {temperature} °C"
@@ -771,6 +799,18 @@ msgstr "冲煮滤波 Alpha"
 msgid "Brewing…"
 msgstr "冲煮中…"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Browser ↔ display"
+msgstr "Browser ↔ display"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Browser ↔ display: connection lost"
+msgstr "Browser ↔ display: connection lost"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Browser ↔ display: connection restored"
+msgstr "Browser ↔ display: connection restored"
+
 #: src/pages/ShotAnalyzer/utils/columns.js
 msgid "BT Scale Connected"
 msgstr "蓝牙秤已连接"
@@ -795,6 +835,14 @@ msgstr "内置曲线，可编辑但不可删除"
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Bulk upload and download are supported."
 msgstr "支持批量上传和下载。"
+
+#: src/components/MachineProfileControl.jsx
+msgid "button mode"
+msgstr "button mode"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Buttons"
+msgstr "Buttons"
 
 #: src/pages/Statistics/components/toolbar/constants.js
 msgid "By Profile"
@@ -915,6 +963,10 @@ msgstr "选择同时存在硬件秤和蓝牙秤时优先使用的来源。"
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Cleaning & Maintenance"
 msgstr "清洁与维护"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Clear"
+msgstr "Clear"
 
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Clear date filter"
@@ -1106,6 +1158,7 @@ msgid "Connect to your GaggiMate"
 msgstr "连接到你的 GaggiMate"
 
 #: src/app/MachineSwitcher.jsx
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Connected"
 msgstr "已连接"
 
@@ -1149,6 +1202,10 @@ msgstr "连接中…"
 #: src/pages/DashboardSettings/index.jsx
 msgid "Control Column Style"
 msgstr "控制列样式"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Controller"
+msgstr "Controller"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Controller (GaggiMate)"
@@ -1596,6 +1653,10 @@ msgstr "检测到的主板"
 msgid "Device Settings"
 msgstr "设备设置"
 
+#: src/pages/Settings/index.jsx
+msgid "Diagnostics"
+msgstr "Diagnostics"
+
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/StaticTooltipContent.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/tooltipModel.js
 msgid "Difference"
@@ -1627,15 +1688,35 @@ msgstr "放弃"
 msgid "Disconnect"
 msgstr "断开连接"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Disconnected"
+msgstr "Disconnected"
+
 #: src/pages/Settings/index.jsx
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Dismiss"
 msgstr "忽略"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display"
+msgstr "Display"
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Display (GemilaiMate)"
 msgstr "显示屏 (GemilaiMate)"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display ↔ controller"
+msgstr "Display ↔ controller"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display ↔ controller: connection lost"
+msgstr "Display ↔ controller: connection lost"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display ↔ controller: connection restored"
+msgstr "Display ↔ controller: connection restored"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Display Settings"
@@ -1961,6 +2042,7 @@ msgid "error"
 msgstr "错误"
 
 #: src/app/notifications.js
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Error"
 msgstr "错误"
 
@@ -1996,6 +2078,10 @@ msgstr "估算出液量"
 #: src/pages/DashboardSettings/index.jsx
 msgid "Even fill"
 msgstr "均匀填充"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Event"
+msgstr "Event"
 
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Every"
@@ -2036,6 +2122,10 @@ msgstr "展开萃取详情"
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Expand statistics toolbar"
 msgstr "展开统计工具栏"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Expected for this board name: {expectedId}"
+msgstr "Expected for this board name: {expectedId}"
 
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Explain WebM export"
@@ -2087,6 +2177,10 @@ msgstr "导出文件"
 #: src/pages/ShotHistory/index.jsx
 msgid "Export filtered shots"
 msgstr "导出筛选出的萃取记录"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Export JSON"
+msgstr "Export JSON"
 
 #: src/pages/ProfileList/index.jsx
 msgid "Export profile"
@@ -2840,6 +2934,10 @@ msgstr "语言"
 msgid "Larger alpha responds faster with less smoothing; smaller alpha is smoother but slower."
 msgstr "alpha 越大响应越快、平滑越少；alpha 越小越平滑但响应越慢。"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Last reading"
+msgstr "Last reading"
+
 #: src/pages/DashboardSettings/index.jsx
 msgid "Last Row Fill"
 msgstr "末行填充"
@@ -2905,6 +3003,10 @@ msgstr "实时连接失败（{reason}）"
 #: src/components/OverviewChart.jsx
 msgid "Live Metrics"
 msgstr "实时指标"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Live readings"
+msgstr "Live readings"
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Load a profile to open statistics"
@@ -2975,6 +3077,7 @@ msgid "Looking for machines… If yours doesn't show up, add it by its address."
 msgstr "正在查找咖啡机… 如果你的咖啡机没有出现，请通过地址添加。"
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 #: src/utils/metricDefinitions.js
 msgid "Low"
 msgstr "低"
@@ -3240,6 +3343,10 @@ msgctxt "column type"
 msgid "Min/Max"
 msgstr "最小/最大"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "mismatch"
+msgstr "mismatch"
+
 #: src/utils/units.js
 msgctxt "unit symbol"
 msgid "ml"
@@ -3250,6 +3357,10 @@ msgctxt "unit symbol"
 msgid "ml/s"
 msgstr "ml/s"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Mode"
+msgstr "Mode"
+
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "smart grind mode"
 msgid "Mode"
@@ -3258,6 +3369,10 @@ msgstr "模式"
 #: src/utils/panelDefinitions.js
 msgid "Mode Selector"
 msgstr "模式选择器"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Mode: {label}"
+msgstr "Mode: {label}"
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Momentary Buttons"
@@ -3428,6 +3543,10 @@ msgstr "每夜版会最先获得新功能，与每夜版固件使用相同的代
 msgid "no answer (timed out)"
 msgstr "无应答（超时）"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "No connection"
+msgstr "No connection"
+
 #: src/pages/Statistics/components/statisticsView/helpers.js
 #: src/pages/Statistics/components/toolbar/helpers.js
 msgid "No date"
@@ -3437,6 +3556,10 @@ msgstr "无日期"
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "No dates"
 msgstr "无日期"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "No events yet"
+msgstr "No events yet"
 
 #: src/pages/Home/cards/FavoriteProfilesCard.jsx
 msgid "No favorites — mark profiles as ★ in the profile list"
@@ -3483,6 +3606,10 @@ msgstr "暂无阶段。添加一个阶段以配置冲煮。"
 msgid "No pinned items found."
 msgstr "未找到固定的项目。"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "No pressure sensor"
+msgstr "No pressure sensor"
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "No pressure sensor was detected."
 msgstr "未检测到压力传感器。"
@@ -3494,6 +3621,10 @@ msgstr "未测得压力。请检查水箱是否已加满，为泵注水排气，
 #: src/pages/ShotAnalyzer/components/library/libraryDisplay.js
 msgid "No Profile Loaded"
 msgstr "未加载曲线"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "No reading"
+msgstr "No reading"
 
 #: src/pages/Settings/PatchNotes.jsx
 msgid "No release has been published yet"
@@ -3555,9 +3686,17 @@ msgctxt "relay function"
 msgid "None"
 msgstr "无"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Normal"
+msgstr "Normal"
+
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Not calibrated"
 msgstr ""
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Not configured"
+msgstr "Not configured"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Not connected"
@@ -3587,6 +3726,10 @@ msgstr "未找到"
 msgid "Not in range. Switch it on to reconnect."
 msgstr "不在范围内。打开它以重新连接。"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Not measured. The controller does not report it; read it from the controller USB log."
+msgstr "Not measured. The controller does not report it; read it from the controller USB log."
+
 #: src/pages/ShotHistory/HistoryCard.jsx
 msgid "Not rated"
 msgstr "未评分"
@@ -3594,6 +3737,18 @@ msgstr "未评分"
 #: src/pages/ShotAnalyzer/services/analyzer/shotAnalysis.js
 msgid "Not recorded"
 msgstr "未记录"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Not reported yet"
+msgstr "Not reported yet"
+
+#: src/components/MachineProfileControl.jsx
+msgid "Not set by this profile and kept as saved: {keptCalibration}. Calibrate them separately after setup in Settings → Machine. Pump flow can also be measured in Settings → Calibration."
+msgstr "Not set by this profile and kept as saved: {keptCalibration}. Calibrate them separately after setup in Settings → Machine. Pump flow can also be measured in Settings → Calibration."
+
+#: src/components/MachineProfileControl.jsx
+msgid "Not set by this profile and kept as saved: {keptCalibration}. They stay editable below. Pump flow can also be measured in the Calibration tab."
+msgstr "Not set by this profile and kept as saved: {keptCalibration}. They stay editable below. Pump flow can also be measured in the Calibration tab."
 
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
 #: src/pages/ShotAnalyzer/shotAnalyzer/ActiveAnalysisView.jsx
@@ -4053,9 +4208,18 @@ msgstr "预设..."
 msgid "Press <0><1/></0> to build a statistic."
 msgstr "按 <0><1/></0> 生成统计。"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Press and release BREW and STEAM on the machine. Each edge comes from the controller as the display receives it."
+msgstr "Press and release BREW and STEAM on the machine. Each edge comes from the controller as the display receives it."
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Pressed"
+msgstr "Pressed"
+
 #: src/components/ExtendedProfileChart.jsx
 #: src/pages/Home/cards/ProfileCard.jsx
 #: src/pages/Home/cards/RecentShotsCard.jsx
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/Statistics/components/MetricsTable.jsx
 #: src/pages/Statistics/components/PhaseStatistics.jsx
@@ -4105,6 +4269,10 @@ msgstr "压力（bar）"
 msgid "Pressure Limit"
 msgstr "压力限制"
 
+#: src/components/MachineProfileControl.jsx
+msgid "pressure offset"
+msgstr "pressure offset"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure Offset"
 msgstr "压力偏移"
@@ -4116,6 +4284,10 @@ msgstr "峰值压力超过 12.5 bar。这可以正常工作，但你可能需要
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure polynomial (a,b,c,d) for vane-/gear-pump internal leakage. Leave at 0,0,0,0 if uncalibrated."
 msgstr "叶片泵/齿轮泵内部泄漏的压力多项式 (a,b,c,d)。未校准时保持 0,0,0,0。"
+
+#: src/components/MachineProfileControl.jsx
+msgid "pressure sensor rating"
+msgstr "pressure sensor rating"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure Sensor Rating"
@@ -4298,6 +4470,14 @@ msgstr "曲线（{profilePreviewCount}）"
 msgid "Progress Bar"
 msgstr "进度条"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Protocol (display / controller)"
+msgstr "Protocol (display / controller)"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Protocol mismatch"
+msgstr "Protocol mismatch"
+
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/Statistics/components/MetricsTable.jsx
@@ -4343,6 +4523,10 @@ msgstr "泵流量 (ml/s)"
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Pump Flow Calibration"
 msgstr "泵流量校准"
+
+#: src/components/MachineProfileControl.jsx
+msgid "pump flow coefficients"
+msgstr "pump flow coefficients"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pump Flow Coefficients"
@@ -4520,6 +4704,10 @@ msgstr "粉液比目标"
 msgid "Raw Data Points"
 msgstr "原始数据点"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Ready"
+msgstr "Ready"
+
 #: src/app/notifications.js
 msgid "Ready to brew"
 msgstr "可以冲煮"
@@ -4549,6 +4737,10 @@ msgstr "配方 {recipe}"
 msgid "Recorded Stop Reason"
 msgstr "记录的停止原因"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording"
+msgstr "Recording"
+
 #: src/components/SmartDoseControl.jsx
 msgid "Recording dose…"
 msgstr ""
@@ -4556,6 +4748,30 @@ msgstr ""
 #: src/pages/ShotAnalyzer/components/shotChart/constants.js
 msgid "Recording replay..."
 msgstr "正在录制回放..."
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording started"
+msgstr "Recording started"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording stopped"
+msgstr "Recording stopped"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording stopped: event limit reached"
+msgstr "Recording stopped: event limit reached"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording stopped: the Diagnostics tab was closed"
+msgstr "Recording stopped: the Diagnostics tab was closed"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording stopped: time limit reached"
+msgstr "Recording stopped: time limit reached"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Records link changes, button edges, the steam circuit water level, mode changes, and temperature and pressure once a second. It stops after {limitMinutes} minutes or {limitEvents} events. The export contains only these diagnostic fields."
+msgstr "Records link changes, button edges, the steam circuit water level, mode changes, and temperature and pressure once a second. It stops after {limitMinutes} minutes or {limitEvents} events. The export contains only these diagnostic fields."
 
 #: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
 msgid "Reference shot"
@@ -4568,6 +4784,10 @@ msgstr "相对时间：<0>h</0>（现在），<1>h-7d</1>（7 天前）"
 #: src/pages/Settings/PatchNotes.jsx
 msgid "Release notes"
 msgstr "发行说明"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Released"
+msgstr "Released"
 
 #: src/components/MachineProfileControl.jsx
 msgid "Reload updated profile"
@@ -4631,6 +4851,7 @@ msgid "Replace image"
 msgstr "更换图片"
 
 #: src/pages/SetupWizard/MachineStep.jsx
+#: src/utils/machineProfiles.js
 msgid "Replace these machine settings?"
 msgstr "替换这些咖啡机设置？"
 
@@ -5424,6 +5645,10 @@ msgstr "简单曲线"
 msgid "Simple Profile"
 msgstr "简单曲线"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Since start"
+msgstr "Since start"
+
 #: src/pages/Settings/PatchNotes.jsx
 msgid "Since the last update"
 msgstr "自上次更新以来"
@@ -5605,6 +5830,10 @@ msgstr "开始压力测试"
 msgid "Start Ramp from"
 msgstr "渐变起点"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Start recording"
+msgstr "Start recording"
+
 #: src/pages/ShotAnalyzer/utils/columns.js
 msgid "Start Volumetric"
 msgstr "开始定量"
@@ -5614,6 +5843,10 @@ msgstr "开始定量"
 msgctxt "column type"
 msgid "Start/End"
 msgstr "开始/结束"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Starting"
+msgstr "Starting"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Starting despite warnings: {warnings}"
@@ -5676,6 +5909,14 @@ msgstr "蒸汽按钮"
 msgid "Steam Button Behavior"
 msgstr "蒸汽按钮行为"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Steam circuit water level"
+msgstr "Steam circuit water level"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Steam circuit water level: {level}"
+msgstr "Steam circuit water level: {level}"
+
 #: src/app/notifications.js
 msgid "Steam has been on for 5 minutes."
 msgstr "蒸汽已开启 5 分钟。"
@@ -5724,6 +5965,10 @@ msgstr "停止"
 #: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableChrome.jsx
 msgid "Stop reason"
 msgstr "停止原因"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Stop recording"
+msgstr "Stop recording"
 
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Stop replay and restore chart"
@@ -5847,6 +6092,10 @@ msgstr "系统待机中"
 #: src/pages/ShotAnalyzer/utils/constants.js
 msgid "System Info"
 msgstr "系统信息"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "System state"
+msgstr "System state"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "System Version & Updates"
@@ -6026,6 +6275,7 @@ msgstr "温度"
 
 #: src/pages/Home/cards/RecentShotsCard.jsx
 #: src/pages/ProfileEdit/ProfileMainInformation.jsx
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotMetricPreview.jsx
@@ -6054,6 +6304,10 @@ msgstr "温度（摄氏度）"
 #: src/utils/warnings.js
 msgid "Temperature not stable"
 msgstr "温度不稳定"
+
+#: src/components/MachineProfileControl.jsx
+msgid "temperature offset"
+msgstr "temperature offset"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Temperature Offset (°C)"
@@ -6129,6 +6383,10 @@ msgstr "锅炉已达到冲煮温度。"
 msgid "The boiler will heat at full power until its temperature inflection is detected, then the SIMC tuning rule derives PID gains. Typically 1–3 minutes depending on machine."
 msgstr "锅炉将以全功率加热，直到检测到温度拐点，然后由 SIMC 整定规则推导出 PID 增益。根据咖啡机不同，通常需要 1–3 分钟。"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "The browser has lost its connection to the display. Readings are out of date."
+msgstr "The browser has lost its connection to the display. Readings are out of date."
+
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "The chart is not shown for utility profiles"
 msgstr "工具曲线不显示图表"
@@ -6144,6 +6402,18 @@ msgstr "控制器尚未连接。"
 #: src/app/notifications.js
 msgid "The controller reported an error."
 msgstr "控制器报告了错误。"
+
+#: src/utils/machineProfiles.js
+msgid "The controller reports a {board} board, but the {profileName} profile requires {requiredBoards}. Check the detected board in Settings → Diagnostics."
+msgstr "The controller reports a {board} board, but the {profileName} profile requires {requiredBoards}. Check the detected board in Settings → Diagnostics."
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "The display has lost its connection to the controller. Temperature and pressure are the last values received and are out of date."
+msgstr "The display has lost its connection to the controller. Temperature and pressure are the last values received and are out of date."
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "The display has stopped sending readings. Readings are out of date."
+msgstr "The display has stopped sending readings. Readings are out of date."
 
 #: src/pages/Settings/index.jsx
 msgid "The file contains no known settings."
@@ -6180,6 +6450,11 @@ msgstr "咖啡机正忙，请稍后重试。"
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "咖啡机正忙。请停止正在运行的过程后重试。"
+
+#. placeholder {0}: selected.id
+#: src/utils/machineProfiles.js
+msgid "The machine profile {0} is not in this display's library. Import the profile file first."
+msgstr "The machine profile {0} is not in this display's library. Import the profile file first."
 
 #: src/pages/SetupWizard/index.jsx
 msgid "The machine restarts and connects to your network. Connect this device to {ssid} as well, then open <0>http://{host}</0> or scan the QR code on the machine's display."
@@ -6233,6 +6508,10 @@ msgstr "测试在完成前被停止。"
 msgid "The update could not be completed and the device kept its current firmware. Check the network connection and start the update again."
 msgstr "更新未能完成，设备保留了当前固件。请检查网络连接并重新开始更新。"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "The update on offer changed before it started, so nothing was installed. Check the version shown now and start the update again."
+msgstr "提供的更新在开始前已变更，因此未安装任何内容。请检查当前显示的版本，然后重新开始更新。"
+
 #: src/app/AppSettings.jsx
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Theme"
@@ -6245,6 +6524,10 @@ msgstr "主题与通知"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Thermal Feedforward Gain"
 msgstr "热前馈增益"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Third button"
+msgstr "Third button"
 
 #: src/app/machines.js
 msgid "this address is not a GaggiMate"
@@ -6279,6 +6562,7 @@ msgstr "无法设置此型号的秤。"
 msgid "Thursday"
 msgstr "星期四"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "Time"
 msgstr "时间"
@@ -6562,6 +6846,10 @@ msgstr "更新 Headless"
 msgid "Updates"
 msgstr "更新"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Updating"
+msgstr "Updating"
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Updating controller firmware"
 msgstr "正在更新控制器固件"
@@ -6717,6 +7005,10 @@ msgstr "阀门状态选择"
 msgid "Version {bundleVersion}"
 msgstr "版本 {bundleVersion}"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Versions and board"
+msgstr "Versions and board"
+
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Video"
 msgstr "视频"
@@ -6796,6 +7088,10 @@ msgstr "三"
 #: src/components/MachineProfileControl.jsx
 msgid "Wait for the controller to confirm the applied configuration before exporting."
 msgstr "请等待控制器确认已应用的配置后再导出。"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Waiting for controller"
+msgstr "Waiting for controller"
 
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Waiting for controller configuration…"

@@ -26,6 +26,7 @@ int main(int argc, char **argv) {
     bool verifyQaRestart = false;
     bool docsScreens = false; // `--docs-screens`: realistic screens for the documentation
     bool apMode = false; // `--ap`: no Wi-Fi credentials, so setupWifi() falls back to the access point
+    bool diagDemo = false; // `--diag-demo`: repeats button presses and a controller link drop for Settings -> Diagnostics
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--qa-screens") == 0) {
             if (i + 2 >= argc || (strcmp(argv[i + 2], "ru") && strcmp(argv[i + 2], "en"))) {
@@ -48,6 +49,8 @@ int main(int argc, char **argv) {
             verifyQaRestart = true;
         if (strcmp(argv[i], "--ap") == 0)
             apMode = true;
+        if (strcmp(argv[i], "--diag-demo") == 0)
+            diagDemo = true;
         if (strcmp(argv[i], "--screenshot") == 0 && i + 1 < argc) {
             shotPath = argv[++i];
             if (i + 1 < argc)
@@ -129,6 +132,32 @@ int main(int argc, char **argv) {
                 if (fabsf(net - scaleWeight) < 0.05f)
                     scaleWeight = net;
                 controller.onVolumetricMeasurement(scaleWeight, VolumetricMeasurementSource::BLUETOOTH);
+            }
+        }
+
+        // Diagnostics demo, a 30 s cycle: BREW and STEAM press/release, a steam level edge (index 3, which is not a
+        // button), then the controller link drops for 6 s and comes back.
+        if (diagDemo) {
+            static unsigned long cycleStart = millis();
+            static int step = 0;
+            static const struct {
+                unsigned long at;
+                int index; // -1: link
+                bool on;
+            } script[] = {{3000, 0, true},  {3400, 0, false}, {5000, 1, true},   {5700, 1, false},
+                          {7000, 3, true},  {7500, 3, false}, {10000, -1, false}, {16000, -1, true}};
+            auto *link = controller.getClientController();
+            const unsigned long elapsed = millis() - cycleStart;
+            if (step < static_cast<int>(sizeof(script) / sizeof(script[0])) && elapsed >= script[step].at) {
+                if (script[step].index < 0)
+                    link->setLinkAvailable(script[step].on);
+                else if (link->isConnected())
+                    link->simulateButton(static_cast<uint8_t>(script[step].index), script[step].on);
+                ++step;
+            }
+            if (elapsed >= 30000) {
+                cycleStart = millis();
+                step = 0;
             }
         }
 

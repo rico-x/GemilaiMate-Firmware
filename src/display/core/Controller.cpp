@@ -355,6 +355,12 @@ void Controller::setupBluetooth() {
         ESP_LOGV(LOG_TAG, "Button %d changed to %d", index, pressed);
         buttons.setConfig(buttonConfig()); // settings may have changed since the last edge
         buttons.onRawState(index, pressed, millis());
+        // Raw edges for Settings -> Diagnostics; the steam level line (index 3) stays in evt:status.
+        Event event;
+        event.id = "controller:button:change";
+        event.setInt("index", index);
+        event.setInt("pressed", pressed ? 1 : 0);
+        pluginManager->trigger(event);
     });
     comms.onError([this](int error) {
         // Autotune timeout = info-level, not runaway. Controller already

@@ -40,6 +40,9 @@ const getLinkStatusClass = (link, rssi) => {
   return link === 'ble' ? getRssiStatusClass(rssi) : 'status-success';
 };
 
+// lib/OTA/src/GitHubOTA.h: the chosen update is no longer the one on offer, nothing was written.
+const OTA_PHASE_STALE = 6;
+
 function OtaProgressView({ phase, progress, headless }) {
   const { t } = useLingui();
   const finished = phase === 4;
@@ -311,6 +314,8 @@ export function SystemTab() {
   const [formData, setFormData] = useState({});
   const [phase, setPhase] = useState(0);
   const [progress, setProgress] = useState(0);
+  // The display refused an install because the offer changed after it was shown (PHASE_STALE).
+  const [offerChanged, setOfferChanged] = useState(false);
   const rssi = machine.value.status.rssi;
   // Firmware without the link field only ever talks BLE.
   const controllerLink = machine.value.status.controllerLink ?? 'ble';
@@ -352,6 +357,13 @@ export function SystemTab() {
 
   useEffect(() => {
     const listenerId = apiService.on('evt:ota-progress', msg => {
+      if (msg.phase === OTA_PHASE_STALE) {
+        // Nothing was written; the status that follows shows the new offer for a separate confirmation.
+        setOfferChanged(true);
+        setPhase(0);
+        setProgress(0);
+        return;
+      }
       setProgress(msg.progress);
       setPhase(msg.phase);
     });
@@ -397,11 +409,19 @@ export function SystemTab() {
     [apiService],
   );
 
+  // The request names the exact offer shown, so the display installs that image or nothing.
   const onUpdate = useCallback(
     component => {
-      apiService.send({ tp: 'req:ota-start', cp: component });
+      const offers = {
+        display: [formData.latestDisplayVersion, formData.latestDisplaySha256],
+        controller: [formData.latestControllerVersion, formData.latestControllerSha256],
+        'vanilla-display': [formData.vanillaDisplayVersion, ''],
+      };
+      const [version = '', sha256 = ''] = offers[component] ?? [];
+      setOfferChanged(false);
+      apiService.send({ tp: 'req:ota-start', cp: component, version, sha256 });
     },
-    [apiService],
+    [apiService, formData],
   );
 
   const [rebuilding, setRebuilding] = useState(false);
@@ -532,6 +552,16 @@ export function SystemTab() {
               )}
             </div>
           </div>
+          {offerChanged && (
+            <div role='alert' className='alert alert-warning md:col-span-2'>
+              <span>
+                <Trans>
+                  The update on offer changed before it started, so nothing was installed. Check the
+                  version shown now and start the update again.
+                </Trans>
+              </span>
+            </div>
+          )}
           {/* Own grid row, so the update buttons below stay on one line */}
           <div className='flex flex-wrap items-center gap-3 md:col-span-2'>
             <PatchNotes

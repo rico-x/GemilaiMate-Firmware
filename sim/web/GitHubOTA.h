@@ -9,6 +9,7 @@
 class OtaSender;
 
 constexpr uint8_t PHASE_FAILED = 5;
+constexpr uint8_t PHASE_STALE = 6;
 using phase_callback_t = std::function<void(uint8_t phase)>;
 using progress_callback_t = std::function<void(uint8_t phase, int progress)>;
 
@@ -29,9 +30,9 @@ class GitHubOTA {
     void checkForUpdates() {}
     bool isUpdateAvailable(bool = false) const { return false; }
     Release getRelease(bool) const { return {}; }
-    void update(bool, bool, OtaSender *) {}
+    void update(bool, OtaSender *, const String &, const String &) {}
     void setNightly(bool) {}
     Release getVanillaRelease() const { return {}; }
-    void installVanillaDisplay() {}
+    void installVanillaDisplay(const String &) {}
     void setControllerVersion(const String &) {}
 };

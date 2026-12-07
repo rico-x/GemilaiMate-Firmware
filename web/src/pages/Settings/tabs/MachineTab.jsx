@@ -210,7 +210,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
             <summary className='cursor-pointer font-medium'>
               <Trans>Heating Parameters</Trans>
             </summary>
-            <fieldset disabled={!!formData.machineProfileSelection} className='mt-4 space-y-4'>
+            <fieldset className='mt-4 space-y-4'>
               <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
                 <InputGroupField
                   label={machine.value.capabilities.dualBoiler ? t`Brew PID Values` : t`PID Values`}
@@ -224,6 +224,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                 >
                   <input
                     id='pid'
+                    disabled={isProfileFieldLocked(formData, 'pid')}
                     name='pid'
                     type='text'
                     className='grow'
@@ -245,6 +246,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                   >
                     <input
                       id='steamPid'
+                      disabled={isProfileFieldLocked(formData, 'steamPid')}
                       name='steamPid'
                       type='text'
                       className='grow'
@@ -266,6 +268,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                 >
                   <input
                     id='kf'
+                    disabled={isProfileFieldLocked(formData, 'kf')}
                     name='kf'
                     type='number'
                     step='0.001'
@@ -286,6 +289,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                 >
                   <input
                     id='temperatureOffset'
+                    disabled={isProfileFieldLocked(formData, 'temperatureOffset')}
                     name='temperatureOffset'
                     type='number'
                     step='any'
@@ -302,7 +306,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
             <summary className='cursor-pointer font-medium'>
               <Trans>Pump Parameters</Trans>
             </summary>
-            <fieldset disabled={!!formData.machineProfileSelection} className='mt-4'>
+            <fieldset className='mt-4'>
               <div className='settings-fields grid grid-cols-1 gap-4 md:grid-cols-2'>
                 <SettingsFormField
                   label={t`Pump Flow Coefficients`}
@@ -312,6 +316,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                 >
                   <input
                     id='pumpModelCoeffs'
+                    disabled={isProfileFieldLocked(formData, 'pumpModelCoeffs')}
                     name='pumpModelCoeffs'
                     type='text'
                     className='input input-bordered w-full'
@@ -330,6 +335,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                   >
                     <input
                       id='pressureOffset'
+                      disabled={isProfileFieldLocked(formData, 'pressureOffset')}
                       name='pressureOffset'
                       type='number'
                       step='any'
@@ -350,6 +356,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                   >
                     <input
                       id='pressureScaling'
+                      disabled={isProfileFieldLocked(formData, 'pressureScaling')}
                       name='pressureScaling'
                       type='number'
                       step='any'
@@ -375,6 +382,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                   >
                     <input
                       id='steamPumpPercentage'
+                      disabled={isProfileFieldLocked(formData, 'steamPumpPercentage')}
                       name='steamPumpPercentage'
                       type='number'
                       step='0.1'
@@ -407,6 +415,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                   >
                     <input
                       id='steamPumpCutoff'
+                      disabled={isProfileFieldLocked(formData, 'steamPumpCutoff')}
                       name='steamPumpCutoff'
                       type='number'
                       step='any'
@@ -425,6 +434,7 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                   >
                     <select
                       id='altRelayFunction'
+                      disabled={isProfileFieldLocked(formData, 'altRelayFunction')}
                       name='altRelayFunction'
                       className='select select-bordered w-full'
                       value={formData.altRelayFunction ?? 1}

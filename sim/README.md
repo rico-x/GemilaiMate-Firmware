@@ -41,7 +41,13 @@ IDE (CLion/VSCode) it shows up under the `display-sim` environment as the
 
 - **Interact** with the mouse (it acts as the touchscreen). Keys `1` and `2` press
   and release the brew and steam inputs of the controller board (hold both for
-  the combined third button, hold one for a long press).
+  the combined third button, hold one for a long press). Key `b` drops the
+  controller link and the next press restores it, like a lost BLE connection.
+- **Controller board**: `GAGGIMATE_SIM_BOARD="GaggiMate Pro Rev 1.1"` makes the mock
+  controller report that board instead of `GaggiMate Sim`, so machine profiles can be
+  checked against it. A name containing `Max` also reports a dual boiler.
+- **Diagnostics demo**: `--diag-demo` repeats a 30 s cycle for Settings → Diagnostics:
+  BREW and STEAM press and release, a steam level edge, and a 6 s controller link drop.
 - **WebUI**: open <http://localhost:8080/> while it runs (port 80 is remapped to
   8080 so it needs no root). Live status streams over the WebSocket just like on
   the device.

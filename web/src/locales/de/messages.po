@@ -70,6 +70,10 @@ msgstr "{0, plural, one {Bezug} other {Bezüge}}"
 msgid "{0} (skipped)"
 msgstr "{0} (übersprungen)"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{age} s ago"
+msgstr "{age} s ago"
+
 #: src/pages/Statistics/components/toolbar/helpers.js
 msgid "{candidateCount, plural, one {# candidate} other {# candidates}}"
 msgstr "{candidateCount, plural, one {# Kandidat} other {# Kandidaten}}"
@@ -85,6 +89,10 @@ msgstr "{diffWeeks, plural, one {vor # Woche} other {vor # Wochen}}"
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "{diffYears, plural, one {# year ago} other {# years ago}}"
 msgstr "{diffYears, plural, one {vor # Jahr} other {vor # Jahren}}"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{eventCount} events, {sampleCount} readings, {elapsed} s"
+msgstr "{eventCount} events, {sampleCount} readings, {elapsed} s"
 
 #: src/pages/ShotHistory/index.jsx
 msgid "{historyCount, plural, one {This will permanently delete the only shot on the device. This cannot be undone.} other {This will permanently delete all # shots from the device. This cannot be undone.}}"
@@ -113,6 +121,14 @@ msgstr "{metricsColumns, plural, one {# Spalte} other {# Spalten}}"
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "{name} configuration"
 msgstr ""
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{name} pressed"
+msgstr "{name} pressed"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{name} released"
+msgstr "{name} released"
 
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "{name} scale"
@@ -489,6 +505,10 @@ msgstr "Autotune fehlgeschlagen"
 msgid "Autotune in Progress"
 msgstr "Autotune läuft"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Autotuning"
+msgstr "Autotuning"
+
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Available"
 msgstr "Verfügbar"
@@ -685,6 +705,14 @@ msgstr "Bluetooth-Geräte"
 msgid "Bluetooth, {rssi}dB (Roundtrip: {lat} ms, Resends: {rtx})"
 msgstr "Bluetooth, {rssi}dB (Roundtrip: {lat} ms, Wiederholungen: {rtx})"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Board ID"
+msgstr "Board ID"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Board reported by the controller"
+msgstr "Board reported by the controller"
+
 #: src/app/notifications.js
 msgid "Boiler at {temperature} °C"
 msgstr "Boiler bei {temperature} °C"
@@ -771,6 +799,18 @@ msgstr "Filter-Alpha beim Bezug"
 msgid "Brewing…"
 msgstr "Bezug läuft…"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Browser ↔ display"
+msgstr "Browser ↔ display"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Browser ↔ display: connection lost"
+msgstr "Browser ↔ display: connection lost"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Browser ↔ display: connection restored"
+msgstr "Browser ↔ display: connection restored"
+
 #: src/pages/ShotAnalyzer/utils/columns.js
 msgid "BT Scale Connected"
 msgstr "BT-Waage verbunden"
@@ -795,6 +835,14 @@ msgstr "Integriertes Profil, kann bearbeitet, aber nicht gelöscht werden"
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Bulk upload and download are supported."
 msgstr "Massen-Upload und -Download werden unterstützt."
+
+#: src/components/MachineProfileControl.jsx
+msgid "button mode"
+msgstr "button mode"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Buttons"
+msgstr "Buttons"
 
 #: src/pages/Statistics/components/toolbar/constants.js
 msgid "By Profile"
@@ -915,6 +963,10 @@ msgstr "Wähle, welche Quelle bevorzugt wird, wenn sowohl Hardware- als auch Blu
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Cleaning & Maintenance"
 msgstr "Reinigung & Wartung"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Clear"
+msgstr "Clear"
 
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Clear date filter"
@@ -1106,6 +1158,7 @@ msgid "Connect to your GaggiMate"
 msgstr "Mit deinem GaggiMate verbinden"
 
 #: src/app/MachineSwitcher.jsx
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Connected"
 msgstr "Verbunden"
 
@@ -1149,6 +1202,10 @@ msgstr "Verbinde…"
 #: src/pages/DashboardSettings/index.jsx
 msgid "Control Column Style"
 msgstr "Stil der Bedienspalte"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Controller"
+msgstr "Controller"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Controller (GaggiMate)"
@@ -1596,6 +1653,10 @@ msgstr "Erkannte Platine"
 msgid "Device Settings"
 msgstr "Geräteeinstellungen"
 
+#: src/pages/Settings/index.jsx
+msgid "Diagnostics"
+msgstr "Diagnostics"
+
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/StaticTooltipContent.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/tooltipModel.js
 msgid "Difference"
@@ -1627,15 +1688,35 @@ msgstr "Verwerfen"
 msgid "Disconnect"
 msgstr "Trennen"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Disconnected"
+msgstr "Disconnected"
+
 #: src/pages/Settings/index.jsx
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Dismiss"
 msgstr "Ausblenden"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display"
+msgstr "Display"
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Display (GemilaiMate)"
 msgstr "Display (GemilaiMate)"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display ↔ controller"
+msgstr "Display ↔ controller"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display ↔ controller: connection lost"
+msgstr "Display ↔ controller: connection lost"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display ↔ controller: connection restored"
+msgstr "Display ↔ controller: connection restored"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Display Settings"
@@ -1961,6 +2042,7 @@ msgid "error"
 msgstr "Fehler"
 
 #: src/app/notifications.js
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Error"
 msgstr "Fehler"
 
@@ -1996,6 +2078,10 @@ msgstr "Geschätzte Ausbeute"
 #: src/pages/DashboardSettings/index.jsx
 msgid "Even fill"
 msgstr "Gleichmäßig füllen"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Event"
+msgstr "Event"
 
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Every"
@@ -2036,6 +2122,10 @@ msgstr "Shot-Details ausklappen"
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Expand statistics toolbar"
 msgstr "Statistik-Werkzeugleiste ausklappen"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Expected for this board name: {expectedId}"
+msgstr "Expected for this board name: {expectedId}"
 
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Explain WebM export"
@@ -2087,6 +2177,10 @@ msgstr "Datei exportieren"
 #: src/pages/ShotHistory/index.jsx
 msgid "Export filtered shots"
 msgstr "Gefilterte Shots exportieren"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Export JSON"
+msgstr "Export JSON"
 
 #: src/pages/ProfileList/index.jsx
 msgid "Export profile"
@@ -2840,6 +2934,10 @@ msgstr "Sprache"
 msgid "Larger alpha responds faster with less smoothing; smaller alpha is smoother but slower."
 msgstr "Ein größeres Alpha reagiert schneller mit weniger Glättung; ein kleineres Alpha glättet stärker, ist aber langsamer."
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Last reading"
+msgstr "Last reading"
+
 #: src/pages/DashboardSettings/index.jsx
 msgid "Last Row Fill"
 msgstr "Füllung der letzten Zeile"
@@ -2905,6 +3003,10 @@ msgstr "Live-Verbindung fehlgeschlagen ({reason})"
 #: src/components/OverviewChart.jsx
 msgid "Live Metrics"
 msgstr "Live-Metriken"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Live readings"
+msgstr "Live readings"
 
 #: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
 msgid "Load a profile to open statistics"
@@ -2975,6 +3077,7 @@ msgid "Looking for machines… If yours doesn't show up, add it by its address."
 msgstr "Suche nach Maschinen… Falls deine nicht erscheint, füge sie über ihre Adresse hinzu."
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 #: src/utils/metricDefinitions.js
 msgid "Low"
 msgstr "Niedrig"
@@ -3240,6 +3343,10 @@ msgctxt "column type"
 msgid "Min/Max"
 msgstr "Min./Max."
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "mismatch"
+msgstr "mismatch"
+
 #: src/utils/units.js
 msgctxt "unit symbol"
 msgid "ml"
@@ -3250,6 +3357,10 @@ msgctxt "unit symbol"
 msgid "ml/s"
 msgstr "ml/s"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Mode"
+msgstr "Mode"
+
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "smart grind mode"
 msgid "Mode"
@@ -3258,6 +3369,10 @@ msgstr "Modus"
 #: src/utils/panelDefinitions.js
 msgid "Mode Selector"
 msgstr "Modusauswahl"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Mode: {label}"
+msgstr "Mode: {label}"
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Momentary Buttons"
@@ -3428,6 +3543,10 @@ msgstr "Nightly erhält neue Funktionen zuerst und wird aus demselben Code wie d
 msgid "no answer (timed out)"
 msgstr "keine Antwort (Zeitüberschreitung)"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "No connection"
+msgstr "No connection"
+
 #: src/pages/Statistics/components/statisticsView/helpers.js
 #: src/pages/Statistics/components/toolbar/helpers.js
 msgid "No date"
@@ -3437,6 +3556,10 @@ msgstr "Kein Datum"
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "No dates"
 msgstr "Keine Daten"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "No events yet"
+msgstr "No events yet"
 
 #: src/pages/Home/cards/FavoriteProfilesCard.jsx
 msgid "No favorites — mark profiles as ★ in the profile list"
@@ -3483,6 +3606,10 @@ msgstr "Noch keine Phasen. Füge eine Phase hinzu, um den Bezug zu konfigurieren
 msgid "No pinned items found."
 msgstr "Keine angehefteten Einträge gefunden."
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "No pressure sensor"
+msgstr "No pressure sensor"
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "No pressure sensor was detected."
 msgstr "Es wurde kein Drucksensor erkannt."
@@ -3494,6 +3621,10 @@ msgstr "Es wurde kein Druck gemessen. Prüfe, ob der Wassertank voll ist, entlü
 #: src/pages/ShotAnalyzer/components/library/libraryDisplay.js
 msgid "No Profile Loaded"
 msgstr "Kein Profil geladen"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "No reading"
+msgstr "No reading"
 
 #: src/pages/Settings/PatchNotes.jsx
 msgid "No release has been published yet"
@@ -3555,9 +3686,17 @@ msgctxt "relay function"
 msgid "None"
 msgstr "Keine"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Normal"
+msgstr "Normal"
+
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Not calibrated"
 msgstr ""
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Not configured"
+msgstr "Not configured"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Not connected"
@@ -3587,6 +3726,10 @@ msgstr "Nicht gefunden"
 msgid "Not in range. Switch it on to reconnect."
 msgstr "Nicht in Reichweite. Schalte sie ein, um die Verbindung wiederherzustellen."
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Not measured. The controller does not report it; read it from the controller USB log."
+msgstr "Not measured. The controller does not report it; read it from the controller USB log."
+
 #: src/pages/ShotHistory/HistoryCard.jsx
 msgid "Not rated"
 msgstr "Nicht bewertet"
@@ -3594,6 +3737,18 @@ msgstr "Nicht bewertet"
 #: src/pages/ShotAnalyzer/services/analyzer/shotAnalysis.js
 msgid "Not recorded"
 msgstr "Nicht aufgezeichnet"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Not reported yet"
+msgstr "Not reported yet"
+
+#: src/components/MachineProfileControl.jsx
+msgid "Not set by this profile and kept as saved: {keptCalibration}. Calibrate them separately after setup in Settings → Machine. Pump flow can also be measured in Settings → Calibration."
+msgstr "Not set by this profile and kept as saved: {keptCalibration}. Calibrate them separately after setup in Settings → Machine. Pump flow can also be measured in Settings → Calibration."
+
+#: src/components/MachineProfileControl.jsx
+msgid "Not set by this profile and kept as saved: {keptCalibration}. They stay editable below. Pump flow can also be measured in the Calibration tab."
+msgstr "Not set by this profile and kept as saved: {keptCalibration}. They stay editable below. Pump flow can also be measured in the Calibration tab."
 
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
 #: src/pages/ShotAnalyzer/shotAnalyzer/ActiveAnalysisView.jsx
@@ -4053,9 +4208,18 @@ msgstr "Voreinstellungen..."
 msgid "Press <0><1/></0> to build a statistic."
 msgstr "Drücke <0><1/></0>, um eine Statistik zu erstellen."
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Press and release BREW and STEAM on the machine. Each edge comes from the controller as the display receives it."
+msgstr "Press and release BREW and STEAM on the machine. Each edge comes from the controller as the display receives it."
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Pressed"
+msgstr "Pressed"
+
 #: src/components/ExtendedProfileChart.jsx
 #: src/pages/Home/cards/ProfileCard.jsx
 #: src/pages/Home/cards/RecentShotsCard.jsx
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/Statistics/components/MetricsTable.jsx
 #: src/pages/Statistics/components/PhaseStatistics.jsx
@@ -4105,6 +4269,10 @@ msgstr "Druck in bar"
 msgid "Pressure Limit"
 msgstr "Druckgrenze"
 
+#: src/components/MachineProfileControl.jsx
+msgid "pressure offset"
+msgstr "pressure offset"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure Offset"
 msgstr "Druck-Offset"
@@ -4116,6 +4284,10 @@ msgstr "Der Druck hat 12,5 bar überschritten. Das funktioniert, du solltest das
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure polynomial (a,b,c,d) for vane-/gear-pump internal leakage. Leave at 0,0,0,0 if uncalibrated."
 msgstr "Druckpolynom (a,b,c,d) für die interne Leckage von Flügelzellen-/Zahnradpumpen. Bei fehlender Kalibrierung auf 0,0,0,0 lassen."
+
+#: src/components/MachineProfileControl.jsx
+msgid "pressure sensor rating"
+msgstr "pressure sensor rating"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure Sensor Rating"
@@ -4298,6 +4470,14 @@ msgstr "Profile ({profilePreviewCount})"
 msgid "Progress Bar"
 msgstr "Fortschrittsbalken"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Protocol (display / controller)"
+msgstr "Protocol (display / controller)"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Protocol mismatch"
+msgstr "Protocol mismatch"
+
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/Statistics/components/MetricsTable.jsx
@@ -4343,6 +4523,10 @@ msgstr "Pumpendurchfluss (ml/s)"
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Pump Flow Calibration"
 msgstr "Kalibrierung des Pumpendurchflusses"
+
+#: src/components/MachineProfileControl.jsx
+msgid "pump flow coefficients"
+msgstr "pump flow coefficients"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pump Flow Coefficients"
@@ -4520,6 +4704,10 @@ msgstr "Verhältnisziel"
 msgid "Raw Data Points"
 msgstr "Rohdatenpunkte"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Ready"
+msgstr "Ready"
+
 #: src/app/notifications.js
 msgid "Ready to brew"
 msgstr "Bereit zum Bezug"
@@ -4549,6 +4737,10 @@ msgstr "Rezept {recipe}"
 msgid "Recorded Stop Reason"
 msgstr "Aufgezeichneter Stoppgrund"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording"
+msgstr "Recording"
+
 #: src/components/SmartDoseControl.jsx
 msgid "Recording dose…"
 msgstr ""
@@ -4556,6 +4748,30 @@ msgstr ""
 #: src/pages/ShotAnalyzer/components/shotChart/constants.js
 msgid "Recording replay..."
 msgstr "Replay wird aufgezeichnet..."
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording started"
+msgstr "Recording started"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording stopped"
+msgstr "Recording stopped"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording stopped: event limit reached"
+msgstr "Recording stopped: event limit reached"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording stopped: the Diagnostics tab was closed"
+msgstr "Recording stopped: the Diagnostics tab was closed"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Recording stopped: time limit reached"
+msgstr "Recording stopped: time limit reached"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Records link changes, button edges, the steam circuit water level, mode changes, and temperature and pressure once a second. It stops after {limitMinutes} minutes or {limitEvents} events. The export contains only these diagnostic fields."
+msgstr "Records link changes, button edges, the steam circuit water level, mode changes, and temperature and pressure once a second. It stops after {limitMinutes} minutes or {limitEvents} events. The export contains only these diagnostic fields."
 
 #: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
 msgid "Reference shot"
@@ -4568,6 +4784,10 @@ msgstr "Relative Zeit: <0>h</0> (jetzt), <1>h-7d</1> (vor 7 Tagen)"
 #: src/pages/Settings/PatchNotes.jsx
 msgid "Release notes"
 msgstr "Release Notes"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Released"
+msgstr "Released"
 
 #: src/components/MachineProfileControl.jsx
 msgid "Reload updated profile"
@@ -4631,6 +4851,7 @@ msgid "Replace image"
 msgstr "Bild ersetzen"
 
 #: src/pages/SetupWizard/MachineStep.jsx
+#: src/utils/machineProfiles.js
 msgid "Replace these machine settings?"
 msgstr "Diese Maschineneinstellungen ersetzen?"
 
@@ -5424,6 +5645,10 @@ msgstr "Einfaches Profil"
 msgid "Simple Profile"
 msgstr "Einfaches Profil"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Since start"
+msgstr "Since start"
+
 #: src/pages/Settings/PatchNotes.jsx
 msgid "Since the last update"
 msgstr "Seit dem letzten Update"
@@ -5605,6 +5830,10 @@ msgstr "Drucktest starten"
 msgid "Start Ramp from"
 msgstr "Rampe starten ab"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Start recording"
+msgstr "Start recording"
+
 #: src/pages/ShotAnalyzer/utils/columns.js
 msgid "Start Volumetric"
 msgstr "Volumetrisch starten"
@@ -5614,6 +5843,10 @@ msgstr "Volumetrisch starten"
 msgctxt "column type"
 msgid "Start/End"
 msgstr "Start/Ende"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Starting"
+msgstr "Starting"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Starting despite warnings: {warnings}"
@@ -5676,6 +5909,14 @@ msgstr "Dampftaste"
 msgid "Steam Button Behavior"
 msgstr "Verhalten der Dampftaste"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Steam circuit water level"
+msgstr "Steam circuit water level"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Steam circuit water level: {level}"
+msgstr "Steam circuit water level: {level}"
+
 #: src/app/notifications.js
 msgid "Steam has been on for 5 minutes."
 msgstr "Dampf ist seit 5 Minuten eingeschaltet."
@@ -5724,6 +5965,10 @@ msgstr "Stopp"
 #: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableChrome.jsx
 msgid "Stop reason"
 msgstr "Stoppgrund"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Stop recording"
+msgstr "Stop recording"
 
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Stop replay and restore chart"
@@ -5847,6 +6092,10 @@ msgstr "System im Standby"
 #: src/pages/ShotAnalyzer/utils/constants.js
 msgid "System Info"
 msgstr "Systeminfo"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "System state"
+msgstr "System state"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "System Version & Updates"
@@ -6026,6 +6275,7 @@ msgstr "Temp."
 
 #: src/pages/Home/cards/RecentShotsCard.jsx
 #: src/pages/ProfileEdit/ProfileMainInformation.jsx
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotMetricPreview.jsx
@@ -6054,6 +6304,10 @@ msgstr "Temperatur in Grad Celsius"
 #: src/utils/warnings.js
 msgid "Temperature not stable"
 msgstr "Temperatur nicht stabil"
+
+#: src/components/MachineProfileControl.jsx
+msgid "temperature offset"
+msgstr "temperature offset"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Temperature Offset (°C)"
@@ -6129,6 +6383,10 @@ msgstr "Der Boiler hat die Brühtemperatur erreicht."
 msgid "The boiler will heat at full power until its temperature inflection is detected, then the SIMC tuning rule derives PID gains. Typically 1–3 minutes depending on machine."
 msgstr "Der Boiler heizt mit voller Leistung, bis sein Temperatur-Wendepunkt erkannt wird; anschließend leitet die SIMC-Regel die PID-Verstärkungen ab. Dauert je nach Maschine meist 1–3 Minuten."
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "The browser has lost its connection to the display. Readings are out of date."
+msgstr "The browser has lost its connection to the display. Readings are out of date."
+
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "The chart is not shown for utility profiles"
 msgstr "Das Diagramm wird für Hilfsprofile nicht angezeigt"
@@ -6144,6 +6402,18 @@ msgstr "Der Controller ist noch nicht verbunden."
 #: src/app/notifications.js
 msgid "The controller reported an error."
 msgstr "Der Controller hat einen Fehler gemeldet."
+
+#: src/utils/machineProfiles.js
+msgid "The controller reports a {board} board, but the {profileName} profile requires {requiredBoards}. Check the detected board in Settings → Diagnostics."
+msgstr "The controller reports a {board} board, but the {profileName} profile requires {requiredBoards}. Check the detected board in Settings → Diagnostics."
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "The display has lost its connection to the controller. Temperature and pressure are the last values received and are out of date."
+msgstr "The display has lost its connection to the controller. Temperature and pressure are the last values received and are out of date."
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "The display has stopped sending readings. Readings are out of date."
+msgstr "The display has stopped sending readings. Readings are out of date."
 
 #: src/pages/Settings/index.jsx
 msgid "The file contains no known settings."
@@ -6180,6 +6450,11 @@ msgstr "Die Maschine ist beschäftigt, versuche es gleich noch einmal."
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "Die Maschine ist beschäftigt. Stoppe den laufenden Vorgang und versuche es erneut."
+
+#. placeholder {0}: selected.id
+#: src/utils/machineProfiles.js
+msgid "The machine profile {0} is not in this display's library. Import the profile file first."
+msgstr "The machine profile {0} is not in this display's library. Import the profile file first."
 
 #: src/pages/SetupWizard/index.jsx
 msgid "The machine restarts and connects to your network. Connect this device to {ssid} as well, then open <0>http://{host}</0> or scan the QR code on the machine's display."
@@ -6233,6 +6508,10 @@ msgstr "Der Test wurde vor dem Abschluss gestoppt."
 msgid "The update could not be completed and the device kept its current firmware. Check the network connection and start the update again."
 msgstr "Das Update konnte nicht abgeschlossen werden; das Gerät behält seine aktuelle Firmware. Prüfe die Netzwerkverbindung und starte das Update erneut."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "The update on offer changed before it started, so nothing was installed. Check the version shown now and start the update again."
+msgstr "Das angebotene Update hat sich vor dem Start geändert, daher wurde nichts installiert. Prüfen Sie die jetzt angezeigte Version und starten Sie das Update erneut."
+
 #: src/app/AppSettings.jsx
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Theme"
@@ -6245,6 +6524,10 @@ msgstr "Design & Benachrichtigungen"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Thermal Feedforward Gain"
 msgstr "Thermische Vorsteuerungsverstärkung"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Third button"
+msgstr "Third button"
 
 #: src/app/machines.js
 msgid "this address is not a GaggiMate"
@@ -6279,6 +6562,7 @@ msgstr "Dieses Waagenmodell konnte nicht eingerichtet werden."
 msgid "Thursday"
 msgstr "Donnerstag"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "Time"
 msgstr "Zeit"
@@ -6562,6 +6846,10 @@ msgstr "Headless aktualisieren"
 msgid "Updates"
 msgstr "Updates"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Updating"
+msgstr "Updating"
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Updating controller firmware"
 msgstr "Controller-Firmware wird aktualisiert"
@@ -6717,6 +7005,10 @@ msgstr "Auswahl des Ventilzustands"
 msgid "Version {bundleVersion}"
 msgstr "Version {bundleVersion}"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Versions and board"
+msgstr "Versions and board"
+
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Video"
 msgstr "Video"
@@ -6796,6 +7088,10 @@ msgstr "M"
 #: src/components/MachineProfileControl.jsx
 msgid "Wait for the controller to confirm the applied configuration before exporting."
 msgstr "Warte, bis der Controller die angewendete Konfiguration bestätigt, bevor du exportierst."
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Waiting for controller"
+msgstr "Waiting for controller"
 
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Waiting for controller configuration…"

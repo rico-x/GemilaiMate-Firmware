@@ -109,6 +109,14 @@ inline std::optional<std::array<uint32_t, 3>> parseVersionCore(std::string_view 
     return fields;
 }
 
+// The update the user chose is still the one on offer: same version and same SHA-256. Every offer carries a hash
+// (display: manifest.txt, controller: verifiedControllers); one without is never installed.
+inline bool sameOffer(std::string_view offeredVersion, std::string_view offeredSha256, std::string_view chosenVersion,
+                      std::string_view chosenSha256) {
+    return !offeredVersion.empty() && !offeredSha256.empty() && offeredVersion == chosenVersion &&
+           offeredSha256 == chosenSha256;
+}
+
 // GitHub's release list, reduced to what the rollback needs.
 struct PublishedRelease {
     std::string tag;
@@ -197,6 +205,17 @@ inline std::optional<ManifestEntry> manifestEntry(std::string_view text, std::st
         return std::nullopt;
     file->version = *version;
     return file;
+}
+
+// The display build a release offers, from its manifest.txt (empty when it could not be read). Stable and nightly
+// alike: without a manifest entry for the asset there is no SHA-256 to check the image against, so no offer. A stable
+// release's manifest must name the release's own version.
+inline std::optional<ManifestEntry> displayOffer(std::string_view manifest, std::string_view asset, bool nightly,
+                                                 std::string_view releaseVersion) {
+    auto entry = manifestEntry(manifest, asset);
+    if (!entry || (!nightly && entry->version != releaseVersion))
+        return std::nullopt;
+    return entry;
 }
 
 struct ReleaseLocation {

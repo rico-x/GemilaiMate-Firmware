@@ -79,6 +79,7 @@ class GaggiMateClient {
     bool isReadyForConnection() const { return _initialized; }
     bool connectToServer();
     void setLinkAvailable(bool available);
+    bool isLinkAvailable() const { return _linkAvailable; }
     bool isConnected() const { return _connected; }
     void disconnect() { _connected = false; }
 

@@ -1,5 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import Section from '../../../components/Card.jsx';
+import { isProfileFieldLocked } from '../../../utils/machineProfiles.js';
 import { SettingsFormField, ToggleField } from '../../../components/SettingsFormField.jsx';
 
 function ButtonBehaviorSelect({ id, label, value, onChange, profiles }) {
@@ -43,7 +44,7 @@ export function PhysicalButtonsSection({ formData, onChange, profiles = [] }) {
           triggers the water button behavior.
         </Trans>
       </p>
-      <fieldset className='mb-4' disabled={!!formData.machineProfileSelection}>
+      <fieldset className='mb-4' disabled={isProfileFieldLocked(formData, 'momentaryButtons')}>
         <ToggleField
           label={t`Momentary Buttons`}
           htmlFor='momentaryButtons'
