@@ -7,6 +7,7 @@ import { faTemperatureHalf } from '@fortawesome/free-solid-svg-icons/faTemperatu
 import { faWeightScale } from '@fortawesome/free-solid-svg-icons/faWeightScale';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
+import { unitLabel } from '../../../../utils/units.js';
 import { formatMetricValue } from '../../utils/analyzerUtils';
 
 const metricRows = [
@@ -75,7 +76,9 @@ function SummaryMetric({ label, unit, value }) {
         <span className='truncate text-base leading-none font-normal tabular-nums lg:text-sm xl:text-base'>
           {formatMetricValue(value)}
         </span>
-        <span className='text-base-content/55 text-xs lg:text-[0.68rem] xl:text-xs'>{unit}</span>
+        <span className='text-base-content/55 text-xs lg:text-[0.68rem] xl:text-xs'>
+          {unitLabel(unit)}
+        </span>
       </div>
       <div className='text-base-content/55 mt-0.5 truncate text-center text-xs leading-tight font-medium'>
         {label}
@@ -122,7 +125,7 @@ export function MetricValueGrid({ total, excludeKeys = [], flat }) {
                   {formatMetricValue(row.value, row.digits)}
                 </span>
                 <span className='text-base-content/55 text-xs lg:text-[0.68rem] xl:text-xs'>
-                  {row.unit}
+                  {unitLabel(row.unit)}
                 </span>
               </div>
               <div className='text-base-content/55 mt-0.5 max-w-full truncate text-center text-xs leading-tight font-medium'>

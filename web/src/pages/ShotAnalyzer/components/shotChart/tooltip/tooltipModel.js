@@ -377,7 +377,7 @@ function buildPhaseLabel(phaseNumber, phaseName) {
 
 function resolveTitleLines({ isCompareTooltipMode, compareXValue, tooltip }) {
   if (isCompareTooltipMode) {
-    return Number.isFinite(compareXValue) ? [`${compareXValue.toFixed(2)} s`] : [];
+    return Number.isFinite(compareXValue) ? [formatUnit(compareXValue.toFixed(2), 's')] : [];
   }
 
   return Array.isArray(tooltip.title)

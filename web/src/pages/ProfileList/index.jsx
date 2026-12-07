@@ -59,6 +59,7 @@ import { msg } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useProfileList } from '../../services/hooks.js';
 import { formatUnit } from '../../utils/units.js';
+import { TargetTypes } from '../ProfileEdit/ExtendedPhaseTarget.jsx';
 
 Chart.register(
   LineController,
@@ -570,7 +571,7 @@ function ProfileCard({
                   </span>
                   <span className='text-base-content/60 badge badge-xs md:badge-sm badge-outline'>
                     <FontAwesomeIcon icon={faClock} />
-                    {totalDurationSeconds}s
+                    {formatUnit(totalDurationSeconds, 's')}
                   </span>
                   {phases.length > 0 &&
                     phases[phases.length - 1]?.targets?.some(tg => tg.type === 'volumetric') && (
@@ -693,17 +694,26 @@ function SimpleStep(props) {
           </span>
         )}
         {props.targets.map((target, i) => {
-          const value = target.value;
+          const value = formatPhaseTarget(target);
           return (
-            <span key={i}>
+            <div key={i}>
               <Trans>Exit on: {value}</Trans>
-              {target.type === 'volumetric' && 'g'}
-            </span>
+            </div>
           );
         })}
       </div>
     </div>
   );
+}
+
+// A stop condition with the unit the phase editor uses: "36 g", "≤ 2 bar", "1:2".
+function formatPhaseTarget(target) {
+  const operator = target.operator || 'gte';
+  const type = TargetTypes.find(tt => tt.type === target.type && tt.operator === operator);
+  let value = String(target.value);
+  if (type?.unitPosition === 'left') value = `${type.unit}${target.value}`;
+  else if (type?.unit) value = formatUnit(target.value, type.unit);
+  return operator === 'lte' ? `≤ ${value}` : value;
 }
 
 // Cards whose props did not change skip rendering, e.g. on another card's select or favorite (GM-292)

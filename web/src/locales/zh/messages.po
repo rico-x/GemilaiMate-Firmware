@@ -5895,6 +5895,10 @@ msgstr "目标"
 msgid "Target (Delta)"
 msgstr "目标（偏差）"
 
+#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableCells.jsx
+msgid "Target {target}"
+msgstr "目标 {target}"
+
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/StaticTooltipContent.jsx
 msgid "Target {targetText}"
 msgstr "目标 {targetText}"

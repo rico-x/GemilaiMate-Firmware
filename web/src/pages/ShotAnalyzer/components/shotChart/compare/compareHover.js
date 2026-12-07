@@ -1,3 +1,4 @@
+import { formatUnit } from '../../../../../utils/units.js';
 import { areTooltipStatesEqual } from '../ShotChartExternalTooltip';
 
 export function clearCompareChartHover(chart) {
@@ -164,7 +165,7 @@ export function applyCompareTitleOnlyHover(chart, clientX, clientY, setExternalT
 
   const nextState = {
     visible: true,
-    titleLines: [`${xValue.toFixed(2)} s`],
+    titleLines: [formatUnit(xValue.toFixed(2), 's')],
     phaseSummaries: [],
     rows: [],
     anchorX: xPixel,

@@ -44,7 +44,7 @@ function ProfileMiniCard({ profile, isSelected, onSelect }) {
         )}
         <span className='badge badge-ghost badge-xs gap-1'>
           <FontAwesomeIcon icon={faClock} />
-          {totalSeconds}s
+          {formatUnit(totalSeconds, 's')}
         </span>
       </div>
     </button>

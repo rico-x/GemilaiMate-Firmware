@@ -5895,6 +5895,10 @@ msgstr "Ziel"
 msgid "Target (Delta)"
 msgstr "Ziel (Delta)"
 
+#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableCells.jsx
+msgid "Target {target}"
+msgstr "Ziel {target}"
+
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/StaticTooltipContent.jsx
 msgid "Target {targetText}"
 msgstr "Ziel {targetText}"
