@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { requestSettings } from './settingsRequest.js';
+import { requestJson, requestSettings } from './settingsRequest.js';
 import fields from '../data/machineProfileFields.json';
 import { splitPidString } from '../pages/Settings/settingsForm.js';
 
@@ -19,6 +19,7 @@ export function parseProfileSelection(value) {
     return null;
   }
 }
+// A profile locks only the values it sets. Values it leaves out, such as calibration, stay editable.
 export function isProfileFieldLocked(formData, key) {
   const profile = parseProfileSelection(formData.machineProfileSelection);
   if (
@@ -41,7 +42,26 @@ export function isProfileFieldLocked(formData, key) {
       !!(formData.machineProfileCapabilities?.dualBoiler ?? profile.requires?.dualBoiler)
     );
   }
-  return true;
+  const settings =
+    profile.settings || MACHINE_PROFILES.find(builtin => builtin.id === profile.id)?.settings;
+  // A saved reference to an imported profile has no values here, so all fields stay locked.
+  if (!settings) return true;
+  return (key === 'kf' ? 'pid' : key) in settings;
+}
+
+// Calibration a profile may leave to each machine: the profile control lists the ones kept as saved.
+export const CALIBRATION_FIELDS = [
+  'pressureScaling',
+  'pressureOffset',
+  'temperatureOffset',
+  'pumpModelCoeffs',
+  'momentaryButtons',
+];
+export function keptCalibrationFields(profile, capabilities = {}) {
+  if (!profile?.settings) return [];
+  return CALIBRATION_FIELDS.filter(
+    key => !(key in profile.settings) && profileSupported(key, capabilities),
+  );
 }
 
 export function profileSupported(key, capabilities = {}, hardware = false) {
@@ -211,10 +231,15 @@ export function profileProblems(profile, settings, machine) {
     return [
       t`Your ${currentBoard} board is not compatible with the ${profileName} single boiler machine. You will need a GaggiMate Pro/Standard board.`,
     ];
-  // Imported profiles can still restrict a board, pressure support, or firmware features.
+  if (requirements.boards && !requirements.boards.includes(board)) {
+    const requiredBoards = requirements.boards.join(', ');
+    return [
+      t`The controller reports a ${board} board, but the ${profileName} profile requires ${requiredBoards}. Check the detected board in Settings → Diagnostics.`,
+    ];
+  }
+  // Imported profiles can still restrict pressure support or firmware features.
   // Preserve those checks without exposing field-by-field implementation details.
   if (
-    (requirements.boards && !requirements.boards.includes(board)) ||
     ('pressure' in requirements && requirements.pressure !== !!caps.pressure) ||
     settingKeys.some(key => !profileSupported(key, caps, !!settings.machineHardwareConfiguration))
   )
@@ -257,8 +282,23 @@ export function changedProfileValues(profile, current) {
 export async function confirmProfileApply(formData, confirmChanges) {
   const saved = await requestSettings();
   const selected = parseProfileSelection(formData.machineProfileSelection);
-  if (selected?.settings) {
-    const problems = profileProblems(normalizeProfile(selected), saved);
+  let definition = selected?.settings ? normalizeProfile(selected) : null;
+  // An imported settings file carries only id + hash: check the library profile it names.
+  if (
+    !definition &&
+    selected?.id &&
+    formData.machineProfileSelection !== saved.machineProfileSelection
+  ) {
+    definition =
+      MACHINE_PROFILES.find(profile => profile.id === selected.id) ??
+      (await requestJson('/api/machine-profiles')).find(profile => profile.id === selected.id);
+    if (!definition)
+      throw new Error(
+        t`The machine profile ${selected.id} is not in this display's library. Import the profile file first.`,
+      );
+  }
+  if (definition) {
+    const problems = profileProblems(definition, saved);
     if (problems.length) throw new Error(problems.join('\n'));
   }
   const caps = saved.machineProfileCapabilities || {};
@@ -278,7 +318,7 @@ export async function confirmProfileApply(formData, confirmChanges) {
   if (!changed.length) return true;
   if (confirmChanges) return confirmChanges(changed);
   return window.confirm(
-    `Replace these machine settings?\n${changed.map(([key, value]) => `${fields[key].label}: ${String(value)}`).join('\n')}`,
+    `${t`Replace these machine settings?`}\n${changed.map(([key, value]) => `${fields[key].label}: ${String(value)}`).join('\n')}`,
   );
 }
 

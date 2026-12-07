@@ -48,7 +48,9 @@ void evaluateController(GitHubOTA::Release &release, const String &installed) {
     release.blocked = newer && !compatible;
 }
 
-constexpr char CONTROLLER_RELEASE_LIST[] = "https://api.github.com/repos/jniebuhr/gaggimate/releases?per_page=10";
+// Newest first, one page is ~24 KB per release before filtering. GaggiMate has ~30 releases; the cap bounds the walk.
+constexpr char CONTROLLER_RELEASE_LIST[] = "https://api.github.com/repos/jniebuhr/gaggimate/releases?per_page=30";
+constexpr size_t RELEASE_LIST_MAX_PAGES = 5;
 } // namespace
 
 GitHubOTA::GitHubOTA(const String &displayVersion, bool nightly, const String &displayAsset, const String &vanillaAsset,
@@ -94,13 +96,12 @@ GitHubOTA::Release GitHubOTA::checkRelease(bool controller, bool nightly) {
     }
 
     // The display manifest names the build and the SHA-256 of each image, so the install later gets the build shown
-    // now or fails. Nightly builds need it; a stable release is checked against it when it has one.
+    // now or fails. Every channel needs it: until it is read and checked there is no display update on offer.
     const String manifest = get_text_file(_wifi_client, release.directory + "manifest.txt");
-    if (manifest.isEmpty())
-        return nightly ? Release{} : release;
-    const auto entry = gm_ota::manifestEntry(manifest.c_str(), displayAsset.c_str());
-    if (!entry || (!nightly && release.version != entry->version.c_str())) {
-        ESP_LOGW("GitHubOTA", "No usable %s entry in %smanifest.txt", displayAsset.c_str(), release.directory.c_str());
+    const auto entry = gm_ota::displayOffer(manifest.c_str(), displayAsset.c_str(), nightly, release.version.c_str());
+    if (!entry) {
+        ESP_LOGW("GitHubOTA", "%smanifest.txt %s: no display update offered", release.directory.c_str(),
+                 manifest.isEmpty() ? "not read" : "has no matching entry");
         return {};
     }
     release.version = entry->version.c_str();
@@ -109,20 +110,30 @@ GitHubOTA::Release GitHubOTA::checkRelease(bool controller, bool nightly) {
 }
 
 bool GitHubOTA::checkVanillaRelease(Release &release) {
-    HTTPClient https;
-    https.useHTTP10(true); // no chunked encoding, so the JSON streams straight into the parser
-    https.setUserAgent("GemilaiMate");
-    if (!https.begin(_wifi_client, CONTROLLER_RELEASE_LIST))
-        return false;
-    https.addHeader("Accept", "application/vnd.github+json");
-    const int httpCode = https.GET();
-    if (httpCode != HTTP_CODE_OK) {
-        ESP_LOGW("GitHubOTA", "GaggiMate release list: HTTP %d", httpCode);
+    const auto fetchPage = [this](const std::string &url) -> std::optional<gm_ota::ReleasePage> {
+        HTTPClient https;
+        https.useHTTP10(true); // no chunked encoding, so the JSON streams straight into the parser
+        https.setUserAgent("GemilaiMate");
+        if (!https.begin(_wifi_client, url.c_str()))
+            return std::nullopt;
+        https.addHeader("Accept", "application/vnd.github+json");
+        const char *headers[] = {"Link"};
+        https.collectHeaders(headers, 1);
+        const int httpCode = https.GET();
+        if (httpCode != HTTP_CODE_OK) {
+            ESP_LOGW("GitHubOTA", "GaggiMate release list %s: HTTP %d", url.c_str(), httpCode);
+            https.end();
+            return std::nullopt;
+        }
+        auto releases = gm_ota::parseReleaseList(https.getStream());
+        const String link = https.header("Link");
         https.end();
-        return false;
-    }
-    const auto releases = gm_ota::parseReleaseList(https.getStream());
-    https.end();
+        if (!releases)
+            return std::nullopt;
+        return gm_ota::ReleasePage{std::move(*releases), gm_ota::nextPageUrl(link.c_str())};
+    };
+    // A later page can hold the release that fits (newer series and nightlies come first), so read them all.
+    const auto releases = gm_ota::collectReleases(fetchPage, CONTROLLER_RELEASE_LIST, RELEASE_LIST_MAX_PAGES);
     if (!releases)
         return false;
     const auto version = gm_ota::vanillaVersion(*releases, vanillaAsset.c_str());
@@ -151,7 +162,7 @@ void GitHubOTA::checkForUpdates() {
     }
     if (channel != nightly)
         return; // the channel changed during the check; the next check uses the new one
-    display.available = newerRelease(display.version, displayVersion);
+    display.available = newerRelease(display.version, displayVersion) && display.sha256.length();
     displayRelease = std::move(display);
     evaluateController(controller, controllerVersion);
     controllerRelease = std::move(controller);
@@ -169,16 +180,22 @@ bool GitHubOTA::isUpdateAvailable(bool controller) const {
 
 void GitHubOTA::setPhase(uint8_t phase) { _phase_callback(phase); }
 
-void GitHubOTA::update(bool controller, bool display, OtaSender *controllerLink) {
+void GitHubOTA::update(bool controller, OtaSender *controllerLink, const String &version, const String &sha256) {
+    // A copy: a check during the install cannot swap the image, and the install never takes another one.
     const auto release = getRelease(controller);
-    if (controller == display || !release.available || !release.directory.startsWith("https://") ||
-        (controller && !controllerLink)) {
+    if (!release.available || !gm_ota::sameOffer(release.version.c_str(), release.sha256.c_str(), version.c_str(), sha256.c_str())) {
+        ESP_LOGW("GitHubOTA", "%s %s was chosen, %s is on offer: not installed", controller ? "Controller" : "Display",
+                 version.c_str(), release.available ? release.version.c_str() : "nothing");
+        setPhase(PHASE_STALE);
+        return;
+    }
+    if (!release.directory.startsWith("https://") || (controller && !controllerLink)) {
         setPhase(PHASE_FAILED);
         return;
     }
 
-    if (controller && release.sha256.isEmpty()) {
-        setPhase(PHASE_FAILED); // only verified controller images are installed
+    if (release.sha256.isEmpty()) {
+        setPhase(PHASE_FAILED); // only images with a checked SHA-256 are installed
         return;
     }
 
@@ -188,8 +205,12 @@ void GitHubOTA::update(bool controller, bool display, OtaSender *controllerLink)
     const bool ok =
         controller ? _controller_ota.update(controllerLink, release.directory + "board-firmware.bin", release.sha256)
                    : flashDisplayFirmware(release.directory + displayAsset, release.sha256);
-    if (!ok && (controller ? _controller_ota.imageChanged() : imageChanged))
+    if (!ok && (controller ? _controller_ota.imageChanged() : imageChanged)) {
+        // Another build replaced the chosen one: nothing was booted; the next check offers what is there now.
         forgetRelease(controller);
+        setPhase(PHASE_STALE);
+        return;
+    }
     finishDisplayFlash(ok);
 }
 
@@ -203,9 +224,14 @@ GitHubOTA::Release GitHubOTA::getVanillaRelease() const {
     return vanillaRelease;
 }
 
-void GitHubOTA::installVanillaDisplay() {
+void GitHubOTA::installVanillaDisplay(const String &version) {
     const auto release = getVanillaRelease();
-    if (!release.available || !release.directory.startsWith("https://")) {
+    if (!release.available || release.version != version) {
+        ESP_LOGW("GitHubOTA", "GaggiMate %s was chosen for the rollback, %s is on offer", version.c_str(), release.version.c_str());
+        setPhase(PHASE_STALE);
+        return;
+    }
+    if (!release.directory.startsWith("https://")) {
         setPhase(PHASE_FAILED);
         return;
     }

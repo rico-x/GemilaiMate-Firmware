@@ -27,4 +27,47 @@ template <typename Input> std::optional<std::vector<PublishedRelease>> parseRele
     }
     return releases;
 }
+
+// GitHub pages its lists. The URL of rel="next" in a Link header, empty on the last page; only api.github.com is
+// followed. Link: <https://api.github.com/...&page=2>; rel="next", <https://api.github.com/...&page=3>; rel="last"
+inline std::string nextPageUrl(std::string_view link) {
+    constexpr std::string_view api = "https://api.github.com/";
+    while (!link.empty()) {
+        const auto open = link.find('<');
+        const auto close = link.find('>', open == std::string_view::npos ? 0 : open);
+        if (open == std::string_view::npos || close == std::string_view::npos)
+            break;
+        const auto url = link.substr(open + 1, close - open - 1);
+        auto params = link.substr(close + 1);
+        const auto comma = params.find(',');
+        params = params.substr(0, comma);
+        if (params.find("rel=\"next\"") != std::string_view::npos)
+            return url.substr(0, api.size()) == api ? std::string(url) : std::string();
+        if (comma == std::string_view::npos)
+            break;
+        link = link.substr(close + 1 + comma + 1);
+    }
+    return {};
+}
+
+struct ReleasePage {
+    std::vector<PublishedRelease> releases;
+    std::string next; // the next page, empty on the last one
+};
+
+// Every release of a paged list, newest first: fetchPage(url) returns a page or nullopt when it cannot be read.
+// One unreadable page fails the whole list, so the rollback never picks from a partial one. Reads at most maxPages.
+template <typename FetchPage>
+std::optional<std::vector<PublishedRelease>> collectReleases(FetchPage &&fetchPage, std::string url, size_t maxPages) {
+    std::vector<PublishedRelease> releases;
+    for (size_t page = 0; page < maxPages && !url.empty(); ++page) {
+        std::optional<ReleasePage> result = fetchPage(url);
+        if (!result)
+            return std::nullopt;
+        for (auto &release : result->releases)
+            releases.push_back(std::move(release));
+        url = std::move(result->next);
+    }
+    return releases;
+}
 } // namespace gm_ota

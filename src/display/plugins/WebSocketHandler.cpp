@@ -10,6 +10,7 @@
 #include <display/util/PsramStlAllocator.h>
 #include <display/util/PsramWsBuffer.h>
 #include <display/util/mathutils.h>
+#include <version.h>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -94,6 +95,16 @@ void WebSocketHandler::setup(Controller *_controller, PluginManager *_pluginMana
         doc["tp"] = "evt:scale:disconnect";
         doc["address"] = event.getString("address");
         doc["name"] = event.getString("name");
+        broadcastJson(doc);
+    });
+
+    // Raw button edges as the controller reports them, for Settings -> Diagnostics. `ms` is display uptime.
+    pluginManager->on("controller:button:change", [this](Event const &event) {
+        JsonDocument doc(&psramAllocator);
+        doc["tp"] = "evt:button";
+        doc["i"] = event.getInt("index");
+        doc["p"] = event.getInt("pressed") != 0;
+        doc["ms"] = millis();
         broadcastJson(doc);
     });
 
@@ -231,6 +242,8 @@ void WebSocketHandler::handleWebSocketData(AsyncWebSocket *server, AsyncWebSocke
                 } else if (msgType == "req:ota-settings") {
                     if (otaSettingsHandler)
                         otaSettingsHandler(doc);
+                } else if (msgType == "req:diagnostics") {
+                    handleDiagnosticsRequest(client->id(), doc);
                 } else if (msgType == "req:ota-start") {
                     if (otaStartHandler)
                         otaStartHandler(doc);
@@ -567,6 +580,26 @@ void WebSocketHandler::publishTelemetry() {
     processGuard.unlock();
 
     broadcastJson(statusDoc);
+}
+
+// Read-only identity for Settings -> Diagnostics. The controller does not report its numeric board ID;
+// that value is only in the controller's USB log.
+void WebSocketHandler::handleDiagnosticsRequest(uint32_t clientId, JsonDocument &request) {
+    JsonDocument response(&psramAllocator);
+    response["tp"] = "res:diagnostics";
+    response["rid"] = request["rid"].as<String>();
+    const SystemInfo &system = controller->getSystemInfo();
+    response["displayVersion"] = BUILD_GIT_VERSION;
+    response["displayProtocol"] = gm_proto::PROTOCOL_VERSION;
+    response["controllerVersion"] = system.version;
+    response["board"] = system.hardware;
+    if (system.protocolVersion)
+        response["controllerProtocol"] = system.protocolVersion;
+    else
+        response["controllerProtocol"] = nullptr;
+    response["protocolMismatch"] = system.protocolMismatch;
+    response["uptimeMs"] = millis();
+    ws.text(clientId, toWsBuffer(response));
 }
 
 void WebSocketHandler::sendJson(uint32_t clientId, JsonDocument &doc) { ws.text(clientId, toWsBuffer(doc)); }

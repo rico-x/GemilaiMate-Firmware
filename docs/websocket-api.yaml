@@ -50,6 +50,8 @@ channels:
           - $ref: '#/components/messages/SetupTestEvent'
           - $ref: '#/components/messages/WifiScanResponse'
           - $ref: '#/components/messages/WifiScanEvent'
+          - $ref: '#/components/messages/ButtonEvent'
+          - $ref: '#/components/messages/DiagnosticsResponse'
     publish:
       description: Messages sent from the client to the server.
       message:
@@ -74,6 +76,7 @@ channels:
           - $ref: '#/components/messages/SetupTestStartRequest'
           - $ref: '#/components/messages/SetupTestAbortRequest'
           - $ref: '#/components/messages/WifiScanRequest'
+          - $ref: '#/components/messages/DiagnosticsRequest'
 components:
   schemas:
     StatusPayload:
@@ -341,6 +344,12 @@ components:
             enum: ['req:ota-start']
           cp:
             type: string
+          version:
+            type: string
+            description: Version on offer when the user started the update; a different offer answers with phase 6 and installs nothing.
+          sha256:
+            type: string
+            description: SHA-256 of that offer (latestDisplaySha256 or latestControllerSha256 in res:ota-settings); empty for the vanilla display rollback.
         required: [tp]
     AutotuneStartRequest:
       payload:
@@ -794,3 +803,62 @@ components:
             type: string
             enum: ['req:brew:confirm:cancel']
         required: [tp]
+    ButtonEvent:
+      summary: >
+        Raw BREW/STEAM/third button edge as the controller reported it, for Settings → Diagnostics. The steam level line
+        is not a button; it is reported as hsl/sbl in evt:status.
+      payload:
+        type: object
+        properties:
+          tp:
+            type: string
+            enum: ['evt:button']
+          i:
+            type: integer
+            enum: [0, 1, 2]
+            description: 0 BREW, 1 STEAM, 2 third input.
+          p:
+            type: boolean
+            description: true when pressed, false when released.
+          ms:
+            type: integer
+            description: Display uptime in milliseconds when the edge arrived.
+        required: [tp, i, p, ms]
+    DiagnosticsRequest:
+      summary: Read-only versions and board identity for Settings → Diagnostics.
+      payload:
+        type: object
+        properties:
+          tp:
+            type: string
+            enum: ['req:diagnostics']
+          rid:
+            type: string
+        required: [tp]
+    DiagnosticsResponse:
+      summary: >
+        The controller reports its board by name only; the numeric board ID is not sent and stays in the controller USB
+        log.
+      payload:
+        type: object
+        properties:
+          tp:
+            type: string
+            enum: ['res:diagnostics']
+          rid:
+            type: string
+          displayVersion:
+            type: string
+          displayProtocol:
+            type: integer
+          controllerVersion:
+            type: string
+          controllerProtocol:
+            type: [integer, 'null']
+          board:
+            type: string
+          protocolMismatch:
+            type: boolean
+          uptimeMs:
+            type: integer
+        required: [tp, displayVersion, displayProtocol, board]

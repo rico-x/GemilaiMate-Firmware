@@ -10,12 +10,14 @@ const MODE_LABELS = [
 ];
 const MODE_STEAM = 2;
 
+export function modeLabel(mode) {
+  const descriptor = MODE_LABELS[mode];
+  return descriptor ? i18n._(descriptor) : t({ message: 'Unknown', context: 'machine mode' });
+}
+
 // One-line live summary like "Brew · 93 °C"; dual-boiler machines report steam on its own sensor.
 export function formatMachineStatus(status) {
-  const descriptor = MODE_LABELS[status.mode];
-  const label = descriptor
-    ? i18n._(descriptor)
-    : t({ message: 'Unknown', context: 'machine mode' });
+  const label = modeLabel(status.mode);
   const temperature =
     status.mode === MODE_STEAM && status.currentSteamTemperature > 0
       ? status.currentSteamTemperature

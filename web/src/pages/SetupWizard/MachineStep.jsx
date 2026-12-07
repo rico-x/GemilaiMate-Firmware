@@ -4,7 +4,6 @@ import { faMinus } from '@fortawesome/free-solid-svg-icons/faMinus';
 import { MachineProfileControl } from '../../components/MachineProfileControl.jsx';
 import {
   currentProfileValues,
-  machineBoardName,
   parseProfileSelection,
   profileToForm,
   profileProblems,
@@ -200,7 +199,7 @@ export function MachineStep({ onSaved, onDirty, onConfigure }) {
       {!loading && formData.machineProfileBoard && (
         <div className='border-base-content/10 space-y-2 border-t pt-4 text-sm'>
           <p className='font-medium'>
-            <Trans>Detected board</Trans>: {machineBoardName(formData.machineProfileBoard, caps)}
+            <Trans>Detected board</Trans>: {formData.machineProfileBoard}
           </p>
           <ul className='grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2'>
             {detectedCapabilities.map(({ label, available }) => (

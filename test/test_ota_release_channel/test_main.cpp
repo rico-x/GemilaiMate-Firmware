@@ -137,6 +137,20 @@ void reads_display_manifest() {
     TEST_ASSERT_FALSE(gm_ota::manifestEntry(manifest, "gemilaimate-headless-8m-firmware.bin").has_value());
 }
 
+void offers_display_only_with_a_checked_manifest() {
+    const std::string asset = "gemilaimate-display-firmware.bin";
+    const std::string manifest = "version v1.10.1\nfile " + asset + " 3982800 " + SHA_A + "\n";
+    // manifest.txt not loaded: neither a stable nor a nightly build is offered.
+    TEST_ASSERT_FALSE(gm_ota::displayOffer("", asset, false, "1.10.1").has_value());
+    TEST_ASSERT_FALSE(gm_ota::displayOffer("", asset, true, "").has_value());
+    const auto stable = gm_ota::displayOffer(manifest, asset, false, "1.10.1");
+    TEST_ASSERT_TRUE(stable.has_value());
+    TEST_ASSERT_EQUAL_STRING(SHA_A, stable->sha256.c_str());
+    TEST_ASSERT_FALSE(gm_ota::displayOffer(manifest, asset, false, "1.10.2").has_value()); // another release's manifest
+    TEST_ASSERT_FALSE(gm_ota::displayOffer(manifest, "gemilaimate-headless-firmware.bin", false, "1.10.1").has_value());
+    TEST_ASSERT_EQUAL_STRING("1.10.1", gm_ota::displayOffer(manifest, asset, true, "")->version.c_str());
+}
+
 void rejects_malformed_manifests() {
     const std::string file = std::string("file a.bin 10 ") + SHA_A + "\n";
     for (const std::string &manifest : std::vector<std::string>{
@@ -153,6 +167,75 @@ void rejects_malformed_manifests() {
         TEST_ASSERT_FALSE_MESSAGE(gm_ota::manifestEntry(manifest, "a.bin").has_value(), manifest.c_str());
 }
 
+void installs_only_the_offer_chosen() {
+    const char *a = "1111111111111111111111111111111111111111111111111111111111111111";
+    const char *b = "2222222222222222222222222222222222222222222222222222222222222222";
+    TEST_ASSERT_TRUE(gm_ota::sameOffer("v1.10.0-9-gaaaaaaaa", a, "v1.10.0-9-gaaaaaaaa", a));
+    // B replaced A between the offer shown and the install: refused, whether the version or only the image changed.
+    TEST_ASSERT_FALSE(gm_ota::sameOffer("v1.10.0-10-gbbbbbbbb", b, "v1.10.0-9-gaaaaaaaa", a));
+    TEST_ASSERT_FALSE(gm_ota::sameOffer("v1.10.0-9-gaaaaaaaa", b, "v1.10.0-9-gaaaaaaaa", a));
+    TEST_ASSERT_FALSE(gm_ota::sameOffer("v1.10.0-9-gaaaaaaaa", a, "v1.10.0-9-gaaaaaaaa", ""));
+    TEST_ASSERT_FALSE(gm_ota::sameOffer("", "", "", ""));
+    TEST_ASSERT_FALSE(gm_ota::sameOffer("1.10.1", "", "1.10.1", "")); // no hash, no install
+}
+
+void follows_github_next_page_links() {
+    TEST_ASSERT_EQUAL_STRING(
+        "https://api.github.com/repositories/876327247/releases?per_page=30&page=2",
+        gm_ota::nextPageUrl(R"(<https://api.github.com/repositories/876327247/releases?per_page=30&page=2>; rel="next", )"
+                            R"(<https://api.github.com/repositories/876327247/releases?per_page=30&page=3>; rel="last")")
+            .c_str());
+    TEST_ASSERT_EQUAL_STRING(
+        "https://api.github.com/repositories/1/releases?page=3",
+        gm_ota::nextPageUrl(R"(<https://api.github.com/repositories/1/releases?page=1>; rel="prev", )"
+                            R"(<https://api.github.com/repositories/1/releases?page=3>; rel="next")")
+            .c_str());
+    TEST_ASSERT_EQUAL_STRING("", gm_ota::nextPageUrl(R"(<https://api.github.com/repositories/1/releases?page=1>; rel="first", )"
+                                                     R"(<https://api.github.com/repositories/1/releases?page=2>; rel="prev")")
+                                     .c_str());
+    TEST_ASSERT_EQUAL_STRING("", gm_ota::nextPageUrl("").c_str());
+    TEST_ASSERT_EQUAL_STRING("", gm_ota::nextPageUrl(R"(<https://example.com/releases?page=2>; rel="next")").c_str());
+}
+
+void vanilla_rollback_reads_every_page() {
+    const std::string display = "display-firmware.bin";
+    const std::string first = "https://api.github.com/repos/jniebuhr/gaggimate/releases?per_page=30";
+    const std::string second = "https://api.github.com/repositories/876327247/releases?per_page=30&page=2";
+    // Newer, unsuitable releases fill the first page; the one that fits is on the second.
+    std::vector<std::string> requested;
+    const auto pages = [&](const std::string &url) -> std::optional<gm_ota::ReleasePage> {
+        requested.push_back(url);
+        if (url == first)
+            return gm_ota::ReleasePage{{published("v1.12.0", {display}), published("nightly", {display}, true),
+                                        published("v1.11.0", {display}), published("v1.10.2", {"board-firmware.bin"})},
+                                       second};
+        if (url == second)
+            return gm_ota::ReleasePage{{published("v1.10.1", {display}), published("v1.10.0", {display})}, ""};
+        return std::nullopt;
+    };
+    const auto releases = gm_ota::collectReleases(pages, first, 5);
+    TEST_ASSERT_TRUE(releases.has_value());
+    TEST_ASSERT_EQUAL(2, requested.size());
+    TEST_ASSERT_EQUAL_STRING("1.10.1", gm_ota::vanillaVersion(*releases, display).c_str());
+
+    // An unreadable page fails the list, so the caller keeps the target it had (or the base release).
+    const auto failing = [&](const std::string &url) -> std::optional<gm_ota::ReleasePage> {
+        if (url == first)
+            return gm_ota::ReleasePage{{published("v1.11.0", {display})}, second};
+        return std::nullopt;
+    };
+    TEST_ASSERT_FALSE(gm_ota::collectReleases(failing, first, 5).has_value());
+
+    // A page that keeps pointing on stops at the cap.
+    size_t calls = 0;
+    const auto endless = [&](const std::string &) -> std::optional<gm_ota::ReleasePage> {
+        ++calls;
+        return gm_ota::ReleasePage{{}, second};
+    };
+    TEST_ASSERT_TRUE(gm_ota::collectReleases(endless, first, 5).has_value());
+    TEST_ASSERT_EQUAL(5, calls);
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(builds_asset_directory_for_each_channel);
@@ -166,6 +249,10 @@ int main() {
     RUN_TEST(vanilla_rollback_picks_newest_release_of_the_series);
     RUN_TEST(parses_github_release_list);
     RUN_TEST(reads_display_manifest);
+    RUN_TEST(offers_display_only_with_a_checked_manifest);
     RUN_TEST(rejects_malformed_manifests);
+    RUN_TEST(installs_only_the_offer_chosen);
+    RUN_TEST(follows_github_next_page_links);
+    RUN_TEST(vanilla_rollback_reads_every_page);
     return UNITY_END();
 }

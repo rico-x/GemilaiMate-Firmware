@@ -9,6 +9,7 @@
 #include <ESPAsyncWebServer.h>
 #include <atomic>
 #include <memory>
+#include <mutex>
 #include <display/core/Plugin.h>
 #include <display/plugins/WebSocketHandler.h>
 #include <display/util/PsramAllocator.h>
@@ -83,6 +84,10 @@ class WebUIPlugin : public Plugin {
     long lastDns = 0;
     enum class UpdateComponent { None, Display, Controller, VanillaDisplay };
     std::atomic<UpdateComponent> updateComponent{UpdateComponent::None};
+    // The offer the user chose (req:ota-start, AsyncTCP task), installed by loop(): set and read under updateMutex.
+    std::mutex updateMutex;
+    String updateVersion;
+    String updateSha256;
     bool apMode = false;
     bool serverRunning = false;
     bool pluginHooksRegistered = false;

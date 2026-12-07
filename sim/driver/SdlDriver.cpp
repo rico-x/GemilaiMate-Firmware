@@ -143,6 +143,11 @@ void SdlDriver::pumpAndRender() {
                 case SDLK_6:
                     g_simScaleTarget = SIM_CUP_WEIGHT + 20.5f;
                     break;
+                case SDLK_b: { // drop or restore the controller link, like a lost BLE connection
+                    auto *link = controller.getClientController();
+                    link->setLinkAvailable(!link->isLinkAvailable());
+                    break;
+                }
                 default:
                     break;
                 }

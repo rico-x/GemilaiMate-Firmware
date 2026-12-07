@@ -19,6 +19,8 @@ import {
   currentProfileValues,
   changedProfileValues,
   profileSupported,
+  keptCalibrationFields,
+  isProfileFieldLocked,
   PROFILE_FIELDS,
 } from '../utils/machineProfiles.js';
 
@@ -30,7 +32,7 @@ export function MachineProfileControl({
   disabled = false,
   onProfileResolved,
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const fileInput = useRef();
   const [activeId, setActiveId] = useState(null);
   const refreshActive = () =>
@@ -130,6 +132,22 @@ export function MachineProfileControl({
     selection.hash !== definitionHashes[selection.id]
   );
   const problems = selected ? profileProblems(selected, formData, machine.value) : [];
+  const calibrationNames = {
+    pressureScaling: t`pressure sensor rating`,
+    pressureOffset: t`pressure offset`,
+    temperatureOffset: t`temperature offset`,
+    pumpModelCoeffs: t`pump flow coefficients`,
+    momentaryButtons: t`button mode`,
+  };
+  // Only fields the form really leaves editable: a saved reference to an imported profile locks them all.
+  const keptCalibration = new Intl.ListFormat(i18n.locale, { type: 'conjunction' }).format(
+    keptCalibrationFields(
+      selected,
+      formData.machineProfileCapabilities || machine.value.capabilities,
+    )
+      .filter(key => !isProfileFieldLocked(formData, key))
+      .map(key => calibrationNames[key]),
+  );
   const currentValues = currentProfileValues(
     formData,
     formData.machineProfileCapabilities || machine.value.capabilities,
@@ -412,6 +430,22 @@ export function MachineProfileControl({
             </dl>
           </details>
         </div>
+      )}
+      {selected && problems.length === 0 && keptCalibration && (
+        <p role='note' className='machine-profile-calibration text-sm opacity-70'>
+          {wizard ? (
+            <Trans>
+              Not set by this profile and kept as saved: {keptCalibration}. Calibrate them
+              separately after setup in Settings → Machine. Pump flow can also be measured in
+              Settings → Calibration.
+            </Trans>
+          ) : (
+            <Trans>
+              Not set by this profile and kept as saved: {keptCalibration}. They stay editable
+              below. Pump flow can also be measured in the Calibration tab.
+            </Trans>
+          )}
+        </p>
       )}
       {problems.length > 0 && (
         <div role='alert' className='alert alert-warning block'>

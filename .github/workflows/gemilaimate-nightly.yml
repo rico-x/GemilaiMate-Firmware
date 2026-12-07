@@ -31,9 +31,9 @@ jobs:
         with:
           python-version: '3.11'
       - name: Check verified GaggiMate controllers
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/controller_protocols.py
+        run: |
+          python3 -m unittest scripts/test_controller_protocols.py
+          python3 scripts/controller_protocols.py
       - uses: actions/setup-node@v7
         with:
           node-version: 22

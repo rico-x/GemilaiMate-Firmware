@@ -22,16 +22,19 @@ jobs:
           persist-credentials: false
       - name: Fetch GaggiMate release tags
         run: git fetch --no-tags https://github.com/jniebuhr/gaggimate.git '+refs/tags/v*:refs/tags/v*'
-      - name: Validate release tag
+      # No -rc/-beta suffixes: displays rank v1.2.3-<anything> above v1.2.3, as git describe builds come after
+      # their tag. A release starts as a GitHub pre-release instead; see "Релизы дисплея и контроллера" in docs/development.md.
+      - name: Validate release tag and notes
         run: |
           [[ "$GITHUB_REF_NAME" =~ ^gemilaimate-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          test -s "docs/releases/$GITHUB_REF_NAME.md"
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - name: Check verified GaggiMate controllers
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/controller_protocols.py
+        run: |
+          python3 -m unittest scripts/test_controller_protocols.py
+          python3 scripts/controller_protocols.py
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -49,12 +52,19 @@ jobs:
           bash scripts/write_release_manifest.sh release
           # Displays reject a stable manifest whose version differs from the release tag.
           [[ "$(cat release/version.txt)" == "v${GITHUB_REF_NAME#gemilaimate-v}" ]]
+          python3 scripts/package_usb_install.py release display=gemilaimate-display \
+            display-headless=gemilaimate-headless display-headless-8m=gemilaimate-headless-8m
+          cp "docs/releases/$GITHUB_REF_NAME.md" release/release-notes.md
+          (cd release && sha256sum ./*.bin ./*.zip manifest.txt > SHA256SUMS)
       - uses: actions/upload-artifact@v7
         with:
           name: gemilaimate-display-release
           path: |
             release/*.bin
+            release/*.zip
             release/manifest.txt
+            release/SHA256SUMS
+            release/release-notes.md
           if-no-files-found: error
   publish:
     needs: build
@@ -65,7 +75,12 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: gemilaimate-display-release
+      # Published as a pre-release: the Stable channel follows GitHub's latest release, which skips pre-releases.
+      # After the bench checks: gh release edit <tag> --prerelease=false --latest
       - name: Publish display assets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" --verify-tag --latest --generate-notes ./*.bin manifest.txt
+        run: |
+          gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" --verify-tag --prerelease --latest=false \
+            --title "GemilaiMate v${GITHUB_REF_NAME#gemilaimate-v}" --notes-file release-notes.md \
+            ./*.bin ./*.zip manifest.txt SHA256SUMS

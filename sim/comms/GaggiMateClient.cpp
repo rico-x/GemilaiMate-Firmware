@@ -1,4 +1,6 @@
 #include "GaggiMateClient.h"
+#include <cstdlib>
+#include <cstring>
 
 GaggiMateClient::GaggiMateClient() {
     // Forward the mock's telemetry to whatever the firmware registered.
@@ -43,8 +45,14 @@ void GaggiMateClient::loop() {
         _pendingConnect = false;
         if (_connCb)
             _connCb(true);
+        // GAGGIMATE_SIM_BOARD reports another controller board, e.g. "GaggiMate Pro Rev 1.1", to check machine
+        // profiles against it. A "Max" board also reports a dual boiler, although the mock has no steam boiler.
+        const char *board = std::getenv("GAGGIMATE_SIM_BOARD");
+        if (!board || !*board)
+            board = "GaggiMate Sim";
+        const bool dualBoiler = std::strstr(board, "Max") != nullptr;
         if (_systemInfoCb)
-            _systemInfoCb("GaggiMate Sim", "sim-3.0", gm_proto::PROTOCOL_VERSION, true, true, true, true, false, {});
+            _systemInfoCb(board, "sim-3.0", gm_proto::PROTOCOL_VERSION, true, true, true, true, dualBoiler, {});
         _mock.begin();
     }
     if (_autotunePending && (int32_t)(millis() - _autotuneDueMs) >= 0) {

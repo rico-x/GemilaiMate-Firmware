@@ -12,6 +12,8 @@ constexpr uint8_t PHASE_DISPLAY_FS = 2;
 constexpr uint8_t PHASE_CONTROLLER_FW = 3;
 constexpr uint8_t PHASE_FINISHED = 4;
 constexpr uint8_t PHASE_FAILED = 5;
+// Nothing was written: the update on offer is no longer the one the user chose. The WebUI shows the new offer.
+constexpr uint8_t PHASE_STALE = 6;
 
 using phase_callback_t = std::function<void(uint8_t phase)>;
 using progress_callback_t = std::function<void(uint8_t phase, int progress)>;
@@ -35,11 +37,13 @@ class GitHubOTA {
     void checkForUpdates();
     Release getRelease(bool controller) const;
     bool isUpdateAvailable(bool controller = false) const;
-    void update(bool controller, bool display, OtaSender *controllerLink);
+    // Installs exactly the image the user chose (version and SHA-256 from the offer shown) or nothing: when the
+    // offer changed meanwhile, or the download is another build, it ends with PHASE_STALE.
+    void update(bool controller, OtaSender *controllerLink, const String &version, const String &sha256);
     // Official GaggiMate display firmware to roll back to; version is empty when there is none for this variant.
     Release getVanillaRelease() const;
     // Flashes the official GaggiMate display firmware. Coming back to GemilaiMate then needs a USB flash.
-    void installVanillaDisplay();
+    void installVanillaDisplay(const String &version);
     // One channel for both: Nightly follows the GemilaiMate display nightly and the GaggiMate controller nightly.
     void setNightly(bool nightly);
     void setControllerVersion(const String &version);

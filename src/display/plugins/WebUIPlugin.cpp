@@ -83,11 +83,17 @@ void WebUIPlugin::loop() {
         if (controller->isActive()) {
             updateOTAProgress(PHASE_FAILED, 0);
         } else {
+            String version, sha256;
+            {
+                std::lock_guard<std::mutex> lock(updateMutex);
+                version = updateVersion;
+                sha256 = updateSha256;
+            }
             pluginManager->trigger("ota:update:start", "component", updateController ? "controller" : "display");
             if (pendingUpdate == UpdateComponent::VanillaDisplay)
-                ota->installVanillaDisplay();
+                ota->installVanillaDisplay(version);
             else
-                ota->update(updateController, !updateController, controller->getClientController()->getOtaSender());
+                ota->update(updateController, controller->getClientController()->getOtaSender(), version, sha256);
             pluginManager->trigger("ota:update:end");
             // Still running, so the update failed or only the controller changed: check again, which also offers
             // the newer build that replaced an image during the update.
@@ -314,20 +320,43 @@ void WebUIPlugin::handleOTASettings(JsonDocument &request) {
     updateOTAStatus();
 }
 
+// The request names the offer the user saw (version and SHA-256). Only that image is installed: an offer that
+// changed since is refused here, and again by GitHubOTA when the install starts.
 void WebUIPlugin::handleOTAStart(JsonDocument &request) {
     const String component = request["cp"].as<String>();
+    const String version = request["version"] | "";
+    const String sha256 = request["sha256"] | "";
     const bool updateController = component == "controller";
     const bool vanilla = component == "vanilla-display";
-    const bool available = vanilla ? ota->getVanillaRelease().available : ota->isUpdateAvailable(updateController);
-    if ((!updateController && !vanilla && component != "display") || controller->isActive() || !available) {
+    if ((!updateController && !vanilla && component != "display") || controller->isActive()) {
         if (updateComponent.load() == UpdateComponent::None)
             updateOTAProgress(PHASE_FAILED, 0);
         return;
     }
-    auto expected = UpdateComponent::None;
-    updateComponent.compare_exchange_strong(expected, vanilla             ? UpdateComponent::VanillaDisplay
-                                                      : updateController ? UpdateComponent::Controller
-                                                                         : UpdateComponent::Display);
+    bool offered;
+    if (vanilla) {
+        const auto release = ota->getVanillaRelease();
+        offered = release.available && release.version == version && sha256.isEmpty();
+    } else {
+        const auto release = ota->getRelease(updateController);
+        offered = release.available &&
+                  gm_ota::sameOffer(release.version.c_str(), release.sha256.c_str(), version.c_str(), sha256.c_str());
+    }
+    if (!offered) {
+        if (updateComponent.load() == UpdateComponent::None) {
+            updateOTAProgress(PHASE_STALE, 0);
+            updateOTAStatus(); // the offer as it is now
+        }
+        return;
+    }
+    std::lock_guard<std::mutex> lock(updateMutex);
+    if (updateComponent.load() != UpdateComponent::None)
+        return; // one update at a time
+    updateVersion = version;
+    updateSha256 = sha256;
+    updateComponent.store(vanilla             ? UpdateComponent::VanillaDisplay
+                          : updateController ? UpdateComponent::Controller
+                                             : UpdateComponent::Display);
 }
 
 // Booleans are only touched when present, so a partial POST keeps the rest (GM-214).
@@ -412,7 +441,13 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
             }
         }
         String profileError;
-        if (!validateMachineProfileRequest(request, controller->getSystemInfo(), hardwareSupported, profileError)) {
+        const MachineProfileLookup lookupProfile = [this](const String &id, JsonDocument &profile) {
+            String ignored;
+            return loadBuiltinMachineProfile(id, profile) || machineProfiles->load(id, profile, ignored);
+        };
+        if (!validateMachineProfileRequest(request, controller->getSystemInfo(), hardwareSupported,
+                                           controller->getSettings().getMachineProfileSelection(), lookupProfile,
+                                           profileError)) {
             JsonDocument failure;
             failure["error"] = profileError;
             String body;
@@ -1003,6 +1038,11 @@ void WebUIPlugin::updateOTAStatus() {
         doc["vanillaDisplayVersion"] = vanillaRelease.version;
     doc["displayUpdateAvailable"] = displayRelease.available;
     doc["controllerUpdateAvailable"] = controllerRelease.available;
+    // req:ota-start sends these back, so the install is bound to the image shown.
+    if (displayRelease.sha256.length())
+        doc["latestDisplaySha256"] = displayRelease.sha256;
+    if (controllerRelease.sha256.length())
+        doc["latestControllerSha256"] = controllerRelease.sha256;
     if (controllerRelease.blocked) {
         // Why a newer GaggiMate controller is not offered: the WebUI explains it next to the controller version.
         switch (static_cast<gm_ota::ControllerCheck>(controllerRelease.check)) {
