@@ -6,6 +6,7 @@
 #include "Protocol.h"
 #include "Transport.h"
 #include <array>
+#include <atomic>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
 #include <freertos/semphr.h>
@@ -64,6 +65,9 @@ class Endpoint {
     // (atomic multi-component update). They are drained into one frame on the
     // next pump as long as nothing else preempts them.
     void sendBatch(const gm::Payload *payloads, size_t count);
+    // Same, but only while the link is still in `session` (see session()); false if the link changed since.
+    // Checked under the queue lock, so a batch built for an old link never reaches a new one.
+    bool sendBatch(const gm::Payload *payloads, size_t count, uint32_t session);
 
     // Fire-and-forget: send immediately as an unacknowledged frame (id == 0).
     // Not queued, not coalesced, never retransmitted -- dropped if the link is
@@ -84,6 +88,11 @@ class Endpoint {
     void onSendFailed(std::function<void()> handler) { _sendFailedHandler = std::move(handler); }
 
     bool isConnected() const { return _transport.isConnected(); }
+    // Link session: changes on every connect and disconnect, before the outbound queue of the old one is dropped.
+    uint32_t session() const { return _session; }
+    // Inside a payload handler: the link session the payload was received on. Compare it with session() to tell a
+    // payload of a link that has gone since, which a fast flap can still hand to the dispatch task.
+    uint32_t payloadSession() const { return _dispatchSession; }
 
     // Reliable-delivery round-trip latency (ms): time from transmitting a frame
     // to receiving its ACK. Derived for free from the stop-and-wait reliability
@@ -137,6 +146,7 @@ class Endpoint {
     bool _rttValid = false;
 
     uint32_t _nextId = 1; // next outbound frame id (0 is reserved for ACKs)
+    std::atomic<uint32_t> _session{0}; // written under _mutex in handleConnection(), read lock-free
     uint32_t _lastRxId = 0;
 
     ConnectionHandler _connHandler = nullptr;
@@ -144,9 +154,11 @@ class Endpoint {
 
     struct DispatchEvent {
         gm::Payload payload{};
+        uint32_t session = 0; // link session the payload was received on
         bool isConnection = false;
         bool connected = false;
     };
+    uint32_t _dispatchSession = 0; // session of the payload being dispatched (dispatch task only)
 
     // Inbound payloads and connection changes originate on the transport
     // thread, then drain through one dispatch task. A connection change resets
@@ -161,6 +173,7 @@ class Endpoint {
 
     void handleData(const uint8_t *data, size_t length);
     void handleConnection(bool connected);
+    bool queueBatch(const gm::Payload *payloads, size_t count, bool checkSession, uint32_t session);
     void pump();
     bool pumpLocked();
     void requestPump();

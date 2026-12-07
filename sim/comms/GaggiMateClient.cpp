@@ -25,9 +25,26 @@ void GaggiMateClient::setLinkAvailable(bool available) {
     if (!available && _connected) {
         _pendingConnect = false;
         disconnect();
+        _session++;
         if (_connCb)
             _connCb(false);
     }
+}
+
+void GaggiMateClient::flapLink() {
+    if (!_connected)
+        return;
+    _session += 2; // down and up again; the queued disconnect event is lost
+    _pendingConnect = true;
+}
+
+uint32_t GaggiMateClient::getSession() const {
+    const uint32_t session = _session;
+    if (_flapOnSessionRead) {
+        _flapOnSessionRead = false;
+        const_cast<GaggiMateClient *>(this)->flapLink(); // the client itself is never const, only this accessor
+    }
+    return session;
 }
 
 bool GaggiMateClient::connectToServer() {
@@ -36,6 +53,7 @@ bool GaggiMateClient::connectToServer() {
     if (_connected)
         return true;
     _connected = true;
+    _session++;
     _pendingConnect = true; // emit connection + system info from loop()
     return true;
 }
@@ -71,6 +89,10 @@ gm::Payload GaggiMateClient::buildBoilerControl(uint8_t index, BoilerControlMode
     return p;
 }
 gm::Payload GaggiMateClient::buildPumpControl(uint8_t index, PumpControlMode mode, float power, float pressure, float flow) {
+    if (_flapOnPumpBuild) {
+        _flapOnPumpBuild = false;
+        flapLink();
+    }
     gm::Payload p{gm::Payload::Pump};
     p.pump = {index, mode, power, pressure, flow};
     return p;
@@ -93,14 +115,19 @@ gm::Payload GaggiMateClient::buildHardwareScaleTare() { return {gm::Payload::Har
 gm::Payload GaggiMateClient::buildLedControl(const LedChannelCommand *, size_t) { return {gm::Payload::Led}; }
 
 void GaggiMateClient::send(const gm::Payload &payload) {
+    // The device clears its outbound queue on every link change, so nothing sent while down ever arrives.
+    if (!_connected)
+        return;
     switch (payload.type) {
     case gm::Payload::Boiler:
         _mock.setBoiler(payload.boiler);
         break;
     case gm::Payload::Pump:
+        _controlLog.push_back({millis(), _session, payload});
         _mock.setPump(payload.pump);
         break;
     case gm::Payload::Relay:
+        _controlLog.push_back({millis(), _session, payload});
         _mock.setRelay(payload.relay);
         break;
     case gm::Payload::Tare:
@@ -114,6 +141,13 @@ void GaggiMateClient::send(const gm::Payload &payload) {
 void GaggiMateClient::sendBatch(const gm::Payload *payloads, size_t count) {
     for (size_t i = 0; i < count; i++)
         send(payloads[i]);
+}
+
+bool GaggiMateClient::sendBatch(const gm::Payload *payloads, size_t count, uint32_t session) {
+    if (session != _session)
+        return false;
+    sendBatch(payloads, count);
+    return true;
 }
 
 void GaggiMateClient::sendPing() {}

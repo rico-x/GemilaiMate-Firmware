@@ -26,7 +26,8 @@ class GaggiMateClient {
     using SensorCallback =
         std::function<void(float temperature, float temperature2, float pressure, float puckFlow, float pumpFlow,
                            float puckResistance, float pumpPower, float heaterPower, float waterPumped)>;
-    using ButtonCallback = std::function<void(uint8_t index, bool pressed)>;
+    // `session`: the link session the report was received on (see getSession()).
+    using ButtonCallback = std::function<void(uint8_t index, bool pressed, uint32_t session)>;
     using AutotuneResultCallback = std::function<void(float kp, float ki, float kd, float kf)>;
     using VolumetricCallback = std::function<void(float volume)>;
     using ScaleCallback =
@@ -123,6 +124,12 @@ class GaggiMateClient {
     // Send a pre-built payload / batch of payloads (one frame), composed from the build*() helpers.
     void send(const gm::Payload &payload) { _endpoint.send(payload); }
     void sendBatch(const gm::Payload *payloads, size_t count) { _endpoint.sendBatch(payloads, count); }
+    // Queues the batch only while the link is still in `session`; false once it has dropped or reconnected since.
+    bool sendBatch(const gm::Payload *payloads, size_t count, uint32_t session) {
+        return _endpoint.sendBatch(payloads, count, session);
+    }
+    // Changes on every connect and disconnect of the controller link.
+    uint32_t getSession() const { return _endpoint.session(); }
 
     // Fired when the controller lacks the framed-comms characteristics (old firmware); link is kept for OTA.
     void onIncompatibleController(IncompatibleCallback cb) { _incompatibleCb = std::move(cb); }

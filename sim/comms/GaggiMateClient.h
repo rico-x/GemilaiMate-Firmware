@@ -59,7 +59,8 @@ class GaggiMateClient {
     using SensorCallback =
         std::function<void(float temperature, float temperature2, float pressure, float puckFlow, float pumpFlow,
                            float puckResistance, float pumpPower, float heaterPower, float waterPumped)>;
-    using ButtonCallback = std::function<void(uint8_t index, bool pressed)>;
+    // `session`: the link session the report was received on (see getSession()).
+    using ButtonCallback = std::function<void(uint8_t index, bool pressed, uint32_t session)>;
     using AutotuneResultCallback = std::function<void(float kp, float ki, float kd, float kf)>;
     using VolumetricCallback = std::function<void(float volume)>;
     using ScaleCallback =
@@ -82,6 +83,17 @@ class GaggiMateClient {
     bool isLinkAvailable() const { return _linkAvailable; }
     bool isConnected() const { return _connected; }
     void disconnect() { _connected = false; }
+    // Sim only: drop and restore the link at once, losing the disconnect event the way a fast BLE flap can on the
+    // device (Endpoint::handleConnection resets the dispatch queue). The app sees only the new connection.
+    void flapLink();
+    // Sim only: flap the link while the display builds its next pump command, after it has read the link session:
+    // on the device the logic task can be there when the BLE host task reconnects.
+    void flapLinkWhileBuildingPump() { _flapOnPumpBuild = true; }
+    // Sim only: flap the link right after the next session read, as the BLE host task can on the device between a
+    // task taking the session and acting on it.
+    void flapLinkAfterNextSessionRead() { _flapOnSessionRead = true; }
+    // Like Endpoint::session(): changes on every link up or down.
+    uint32_t getSession() const;
 
     uint32_t getLatencyMs() const { return 18; }
     uint32_t getLastLatencyMs() const { return 18; }
@@ -133,18 +145,44 @@ class GaggiMateClient {
 
     void send(const gm::Payload &payload);
     void sendBatch(const gm::Payload *payloads, size_t count);
+    // Queues the batch only while the link session is still `session` (see Endpoint::sendBatch).
+    bool sendBatch(const gm::Payload *payloads, size_t count, uint32_t session);
+
+    // Sim only: pump and relay commands the mock controller received, in delivery order.
+    struct ControlFrame {
+        unsigned long at;
+        uint32_t session;
+        gm::Payload payload;
+    };
+    const std::vector<ControlFrame> &getControlLog() const { return _controlLog; }
+    void clearControlLog() { _controlLog.clear(); }
 
     void onIncompatibleController(IncompatibleCallback cb) { _incompatibleCb = std::move(cb); }
     void onConnectionChanged(ConnectionCallback cb) { _connCb = std::move(cb); }
-    void onSendFailed(std::function<void()>) {} // the mocked link never drops a frame
+    void onSendFailed(std::function<void()> cb) { _sendFailedCb = std::move(cb); }
+    // Sim only: a reliable frame ran out of retries on a live link.
+    void simulateSendFailed() {
+        if (_sendFailedCb)
+            _sendFailedCb();
+    }
     void onSystemInfo(SystemInfoCallback cb) { _systemInfoCb = std::move(cb); }
     void onSensorData(SensorCallback cb) { _sensorCb = std::move(cb); }
     void onButtonState(ButtonCallback cb) { _buttonCb = std::move(cb); }
-    // Sim only: inject a physical button edge as if the controller board reported it.
+    // Sim only: inject a physical button edge as if the controller board reported it on the current link.
     void simulateButton(uint8_t index, bool pressed) {
+        const uint32_t session = _session; // taken on receipt, like Endpoint::payloadSession()
+        if (_flapBeforeButtonDispatch) {
+            _flapBeforeButtonDispatch = false;
+            flapLink();
+        }
         if (_buttonCb)
-            _buttonCb(index, pressed);
+            _buttonCb(index, pressed, session);
     }
+    // Sim only: flap the link after the next button report was received and before the display handles it, as the
+    // BLE host task can on the device while the dispatch task holds the report.
+    void flapLinkBeforeNextButtonDispatch() { _flapBeforeButtonDispatch = true; }
+    // Sim only: hold the boiler temperature the controller reports; NAN lets it follow the thermal model again.
+    void simulateTemperature(float celsius) { _mock.pinTemperature(celsius); }
     void onAutotuneResult(AutotuneResultCallback cb) { _autotuneResultCb = std::move(cb); }
     void onVolumetricMeasurement(VolumetricCallback cb) { _volumetricCb = std::move(cb); }
     void onScaleMeasurement(ScaleCallback cb) { _scaleCb = std::move(cb); }
@@ -161,6 +199,12 @@ class GaggiMateClient {
     bool _connected = false;
     bool _linkAvailable = true;
     bool _pendingConnect = false;
+    uint32_t _session = 0;
+    bool _flapOnPumpBuild = false;
+    mutable bool _flapOnSessionRead = false;
+    bool _flapBeforeButtonDispatch = false;
+    std::function<void()> _sendFailedCb;
+    std::vector<ControlFrame> _controlLog;
     bool _autotunePending = false;
     uint32_t _autotuneDueMs = 0;
 
