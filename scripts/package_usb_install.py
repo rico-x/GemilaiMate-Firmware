@@ -6,14 +6,11 @@ at the offsets PlatformIO flashes them to, plus flash_args for `esptool.py --chi
 The parts are written one by one, so NVS (settings) and the file system between them stay as they are; a single
 merged image would overwrite NVS at 0x9000.
 """
-import json
 import os
-import subprocess
 import sys
 import zipfile
 from pathlib import Path
 
-PIO = os.environ.get("PIO", "pio")
 README = """GemilaiMate {name}: first install over USB
 
 1. Connect the display by USB. If it is not detected, hold BOOT, press RESET, release BOOT.
@@ -26,14 +23,22 @@ README = """GemilaiMate {name}: first install over USB
 
 
 def flash_parts(env):
-    raw = subprocess.run([PIO, "project", "metadata", "-e", env, "--json-output"], check=True, capture_output=True,
-                         text=True).stdout
-    meta = next(iter(json.loads(raw).values()))
-    extra = meta["extra"]
-    build_dir = Path(meta["prog_path"]).parent
-    parts = [(int(image["offset"], 16), Path(image["path"])) for image in extra["flash_images"]]
-    parts.append((int(extra["application_offset"], 16), build_dir / "firmware.bin"))
-    return sorted(parts)
+    # The layout the Arduino framework flashes (tools/platformio-build.py): bootloader at 0x0 on ESP32-S3, partition
+    # table at 0x8000, boot_app0 at 0xe000, the application at the first app partition. `pio project metadata` is
+    # not used: on a fresh checkout it empties the build directory it reports.
+    build_dir = Path(".pio/build") / env
+    table = (build_dir / "partitions.bin").read_bytes()
+    app = None
+    for i in range(0, len(table), 32):
+        entry = table[i:i + 32]
+        if entry[:2] != b"\xaa\x50":
+            break
+        if entry[2] == 0 and app is None:
+            app = int.from_bytes(entry[4:8], "little")
+    core = Path(os.environ.get("PLATFORMIO_CORE_DIR", Path.home() / ".platformio"))
+    boot_app0 = core / "packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin"
+    return [(0x0, build_dir / "bootloader.bin"), (0x8000, build_dir / "partitions.bin"), (0xE000, boot_app0),
+            (app, build_dir / "firmware.bin")]
 
 
 def main():
@@ -43,7 +48,7 @@ def main():
         env, name = spec.split("=", 1)
         parts = flash_parts(env)
         names = [path.name for _, path in parts]
-        if len(set(names)) != len(names) or not all(path.is_file() for _, path in parts):
+        if parts[-1][0] is None or len(set(names)) != len(names) or not all(path.is_file() for _, path in parts):
             sys.exit(f"{env}: missing or clashing flash images {parts}")
         bundle = out / f"{name}-usb.zip"
         with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as archive:
