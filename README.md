@@ -6,6 +6,12 @@
 - [KiCad, Gerber, BOM и жгуты Carrier, Shield и Compact](hardware/)
 - [Штатная плата Gemilai 3007](docs/gemilai-3007-stock-board.md) и [схема подключения Compact](docs/compact-wiring.html)
 - [Разработка и сборка](docs/development.md) · [Прошивка и проверенные конфигурации](docs/flashing.md)
+- [Экран и веб-интерфейс](docs/screens.md)
+
+<p>
+<img src="docs/assets/screens/display-brew-running.png" width="240" alt="Экран дисплея: идёт пролив">
+<img src="docs/assets/screens/web-dashboard.png" width="360" alt="Веб-интерфейс во время пролива">
+</p>
 
 Shield и Compact прошли низковольтные стендовые проверки с оригинальной прошивкой. Испытания переделки в кофемашине ещё не завершены. [Shield](docs/shield-bench-2026-12-01.md) · [Compact](docs/compact-bench-2026-12-04.md)
 

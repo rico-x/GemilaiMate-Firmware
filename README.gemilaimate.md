@@ -82,6 +82,14 @@
 - **Проверено 06.12.2026.** Сборка записана по USB на T-RGB и работает с официальным контроллером v1.10.0 на Compact (Pro Rev 1.1). Подтверждены связь BLE и веб-интерфейс, Wi-Fi и данные в памяти сохранились. Команды пролива и пара с этой сборкой ещё не проверялись. [Подробности](docs/validation.md#дисплей-gemilaimate-06122026).
 - **Дальше:** [собственные плагины и поддержка кофеварок Gemilai](docs/plans/plugins-and-gemilai.md).
 
+<p>
+<img src="docs/assets/screens/display-standby.png" width="240" alt="Экран ожидания GemilaiMate">
+<img src="docs/assets/screens/display-brew-running.png" width="240" alt="Идёт пролив">
+<img src="docs/assets/screens/web-dashboard.png" width="360" alt="Веб-интерфейс во время пролива">
+</p>
+
+[Все снимки экрана и веб-интерфейса](docs/screens.md).
+
 ## Начать здесь
 
 1. [Статус проверок и открытые вопросы](docs/validation.md), [совместимость](docs/compatibility.md).

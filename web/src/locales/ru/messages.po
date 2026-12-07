@@ -3927,7 +3927,7 @@ msgstr "Поставьте весы с чашкой под паровую тру
 
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "Play statistics"
-msgstr "Статистика игры"
+msgstr "Построить статистику"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Please confirm the safety notice first."
