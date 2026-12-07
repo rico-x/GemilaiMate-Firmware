@@ -5895,6 +5895,10 @@ msgstr "Cible"
 msgid "Target (Delta)"
 msgstr "Cible (delta)"
 
+#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableCells.jsx
+msgid "Target {target}"
+msgstr "Cible {target}"
+
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/StaticTooltipContent.jsx
 msgid "Target {targetText}"
 msgstr "Cible {targetText}"

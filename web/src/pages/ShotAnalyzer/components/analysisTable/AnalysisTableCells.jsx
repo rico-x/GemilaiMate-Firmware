@@ -10,6 +10,7 @@ import {
   faClock,
   faStop,
 } from '@fortawesome/free-solid-svg-icons';
+import { unitLabel } from '../../../../utils/units.js';
 import { getDisplayStopReasonParts, utilityColors } from '../../utils/analyzerUtils';
 import {
   PHASE_EXIT_REASON,
@@ -156,7 +157,13 @@ function getMetricCellValue(stats, metricKey, partKey) {
     : `${formatPart(parts[0])} / ${formatPart(parts[1])}`;
 }
 
-function resolveCellValue({ data, stats, col, isSkipped = false }) {
+// Units are display labels from here on: every cell renderer shows them as they are.
+function resolveCellValue(args) {
+  const resolved = resolveRawCellValue(args);
+  return { ...resolved, unit: unitLabel(resolved.unit) };
+}
+
+function resolveRawCellValue({ data, stats, col, isSkipped = false }) {
   if (
     isSkipped &&
     col.id !== 'sys_raw' &&
@@ -234,12 +241,13 @@ function resolveCellValue({ data, stats, col, isSkipped = false }) {
 }
 
 function TargetDeltaDisplay({ targetVal, unit, subTextSize }) {
+  const target = `${formatCellNumber(targetVal)} ${unitLabel(unit)}`.trim();
   return (
     <div
       style={subTextSize}
       className='text-base-content/55 mt-0.5 leading-tight font-medium tracking-normal whitespace-nowrap italic'
     >
-      Target {formatCellNumber(targetVal)} {unit}
+      <Trans>Target {target}</Trans>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { unitLabel } from '../../../../../utils/units.js';
+import { formatUnit, unitLabel } from '../../../../../utils/units.js';
 import { t } from '@lingui/core/macro';
 /**
  * createShotChartConfigs.js
@@ -357,7 +357,7 @@ export function createShotChartConfigs({
             callbacks: {
               title: tooltipItems => {
                 const xValue = tooltipItems?.[0]?.parsed?.x;
-                return Number.isFinite(xValue) ? `${xValue.toFixed(2)} s` : '';
+                return Number.isFinite(xValue) ? formatUnit(xValue.toFixed(2), 's') : '';
               },
             },
             external: updateExternalTooltip,

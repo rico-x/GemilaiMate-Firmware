@@ -5895,6 +5895,10 @@ msgstr "目標"
 msgid "Target (Delta)"
 msgstr "目標（差分）"
 
+#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableCells.jsx
+msgid "Target {target}"
+msgstr "目標 {target}"
+
 #: src/pages/ShotAnalyzer/components/shotChart/tooltip/StaticTooltipContent.jsx
 msgid "Target {targetText}"
 msgstr "目標 {targetText}"
