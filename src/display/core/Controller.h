@@ -192,6 +192,7 @@ class Controller {
     SystemInfo getSystemInfo() const { return systemInfo; }
 
     GaggiMateClient *getClientController() { return &comms; }
+    PluginManager *getPluginManager() { return pluginManager; }
 
   private:
     // Initialization methods
@@ -216,9 +217,19 @@ class Controller {
     // collect the event ids to fire; the public wrappers dispatch them after unlocking
     // so plugin handlers never run under the lock (avoids lock-order inversions).
     bool isActiveLocked() const { return currentProcess != nullptr && currentProcess->isActive(); }
-    void startProcessLocked(std::unique_ptr<Process> process, std::vector<const char *> &events);
+    // Starts a process requested on the controller link `session` (see processSession).
+    void startProcess(Process *process, uint32_t session);
+    // False when refused: a process runs, the machine is not ready, or the link has changed since the request.
+    bool startProcessLocked(std::unique_ptr<Process> process, std::vector<const char *> &events, uint32_t session);
+    // activate(), onFlush() and setMode() for a request made on the controller link `session`, such as a button event
+    // or the steam auto-start.
+    void activateOnLink(uint32_t session, bool ignoreWarnings);
+    void flushOnLink(uint32_t session);
+    void setModeOnLink(int newMode, uint32_t session);
     void deactivateLocked(std::vector<const char *> &events);
     void afterDeactivate();
+    // Ends a process started on an earlier controller link (processSession != the link session).
+    void endStaleProcess();
     // Relax the BLE interval only once the stop command has been acknowledged (see afterDeactivate()).
     bool relaxPending = false;
     unsigned long relaxRequestedAt = 0;
@@ -233,13 +244,14 @@ class Controller {
     // Physical buttons (GM-200): raw edges -> ButtonHandler -> behavior handlers. `pressed`
     // false only reaches the handlers for latching switches; momentary presses toggle.
     ButtonHandler::Config buttonConfig() const;
-    void onButtonEvent(uint8_t index, ButtonHandler::Event event);
-    void runButtonBehavior(const String &behavior, bool pressed);
-    void handleBrewButton(bool pressed);
-    void handleSteamButton(bool pressed);
-    void handleWaterButton(bool pressed);
-    void handleFlushButton(bool pressed);
-    void handleProfileButton(bool pressed, const String &id);
+    // `session`: the controller link the event was decided on (see ButtonHandler::Callback).
+    void onButtonEvent(uint8_t index, ButtonHandler::Event event, uint32_t session);
+    void runButtonBehavior(const String &behavior, bool pressed, uint32_t session);
+    void handleBrewButton(bool pressed, uint32_t session);
+    void handleSteamButton(bool pressed, uint32_t session);
+    void handleWaterButton(bool pressed, uint32_t session);
+    void handleFlushButton(bool pressed, uint32_t session);
+    void handleProfileButton(bool pressed, const String &id, uint32_t session);
     void handleProfileUpdate();
 
     // Private Attributes
@@ -301,6 +313,7 @@ class Controller {
     mutable std::recursive_mutex processMutex;
     std::unique_ptr<Process> currentProcess;
     std::unique_ptr<Process> lastProcess;
+    uint32_t processSession = 0; // controller link session currentProcess started on (under processMutex)
 
     unsigned long grindActiveUntil = 0;
     unsigned long lastPing = 0;
@@ -331,6 +344,7 @@ class Controller {
     std::atomic<bool> brewHeaterTestActive{false};
     bool steamHeaterActive = false;
     bool steamReady = false;
+    std::atomic<uint32_t> steamSession{0}; // controller link session steam mode was entered on (see loopLogic())
     bool steamSwitchOn = false;
     bool flushPending = false; // no flush since entering brew mode, waking up, or the last shot
     bool waterValveActive = false;

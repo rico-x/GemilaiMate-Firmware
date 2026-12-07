@@ -42,6 +42,8 @@ void MockController::update() {
     const float dest = targetTemp > 0.0f ? targetTemp : ambient;
     const float gain = (dest - temperature) * (1.0f - expf(-dt / tau));
     temperature += gain;
+    if (!std::isnan(pinnedTemp))
+        temperature = pinnedTemp;
 
     // The pump is "active" when the display asks for any drive.
     const bool pumpActive = pumpPower > 1.0f || targetPressure > 0.1f || targetFlow > 0.1f;

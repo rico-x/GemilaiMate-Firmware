@@ -319,7 +319,7 @@ void GaggiMateClient::registerHandlers() {
     });
     _endpoint.on(gaggimate_Payload_button_tag, [this](const gm::Payload &p) {
         if (_buttonCb)
-            _buttonCb(static_cast<uint8_t>(p.content.button.index), p.content.button.pressed);
+            _buttonCb(static_cast<uint8_t>(p.content.button.index), p.content.button.pressed, _endpoint.payloadSession());
     });
     _endpoint.on(gaggimate_Payload_autotune_result_tag, [this](const gm::Payload &p) {
         if (_autotuneResultCb)

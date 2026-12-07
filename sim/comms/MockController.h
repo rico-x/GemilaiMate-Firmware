@@ -3,6 +3,7 @@
 #pragma once
 
 #include "GaggiMateComm.h"
+#include <cmath>
 #include <cstdint>
 #include <functional>
 
@@ -20,6 +21,8 @@ class MockController {
     void setPump(const PumpCommand &c);
     void setRelay(const RelayCommand &c);
     void tareScale() { weight = 0.0f; }
+    // Holds the reported boiler temperature; NAN follows the thermal model again.
+    void pinTemperature(float celsius) { pinnedTemp = celsius; }
 
     SensorFn onSensor;
     VolumetricFn onVolumetric;
@@ -34,6 +37,7 @@ class MockController {
     float ambient = 21.0f;
     float temperature = 21.0f;
     float targetTemp = 0.0f; // boiler setpoint (0 = off)
+    float pinnedTemp = NAN;
 
     PumpControlMode pumpMode = PumpControlMode::Power;
     float pumpPower = 0.0f;      // 0..100

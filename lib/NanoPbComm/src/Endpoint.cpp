@@ -50,6 +50,7 @@ void Endpoint::dispatchTaskFn(void *arg) {
             if (self->_connHandler)
                 self->_connHandler(event.connected);
         } else {
+            self->_dispatchSession = event.session;
             self->dispatch(event.payload);
         }
     }
@@ -86,10 +87,20 @@ void Endpoint::send(const gm::Payload &payload, uint8_t priority) {
     requestPump();
 }
 
-void Endpoint::sendBatch(const gm::Payload *payloads, size_t count) {
+void Endpoint::sendBatch(const gm::Payload *payloads, size_t count) { queueBatch(payloads, count, false, 0); }
+
+bool Endpoint::sendBatch(const gm::Payload *payloads, size_t count, uint32_t session) {
+    return queueBatch(payloads, count, true, session);
+}
+
+bool Endpoint::queueBatch(const gm::Payload *payloads, size_t count, bool checkSession, uint32_t session) {
     if (payloads == nullptr || count == 0)
-        return;
+        return true;
     lock();
+    if (checkSession && session != _session.load()) {
+        unlock();
+        return false;
+    }
     bool queued = true;
     for (size_t i = 0; i < count; i++)
         queued &= _queue.upsert(gm_proto::coalescingKey(payloads[i]), gm_proto::defaultPriority(payloads[i].which_content),
@@ -98,6 +109,7 @@ void Endpoint::sendBatch(const gm::Payload *payloads, size_t count) {
     if (!queued)
         ESP_LOGW(ENDPOINT_TAG, "Outbound queue full, dropped part of a batch");
     requestPump();
+    return true;
 }
 
 void Endpoint::sendUnreliable(const gm::Payload &payload) { sendUnreliable(&payload, 1); }
@@ -255,6 +267,7 @@ void Endpoint::handleData(const uint8_t *data, size_t length) {
 
     bool duplicate = false;
     lock();
+    const uint32_t session = _session.load(); // the link this frame came in on, kept with its payloads
     if (ack != 0 && _inFlight && ack == _inFlightId) {
         // Sample RTT only when the frame was ACKed without a retransmit -- after
         // a retransmit we can't tell which copy this ACK answers (Karn's rule).
@@ -294,6 +307,7 @@ void Endpoint::handleData(const uint8_t *data, size_t length) {
             for (pb_size_t i = 0; i < n; i++) {
                 DispatchEvent event;
                 event.payload = _rxFrame.payloads[i];
+                event.session = session;
                 xQueueSend(_rxQueue, &event, 0);
             }
         }
@@ -314,6 +328,7 @@ void Endpoint::handleData(const uint8_t *data, size_t length) {
 
 void Endpoint::handleConnection(bool connected) {
     lock();
+    _session.fetch_add(1); // batches built for the old link are refused from here on
     _inFlight = false;
     _retries = 0;
     _timeoutShift = 0;
