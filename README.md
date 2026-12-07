@@ -5,6 +5,7 @@
 - [Аппаратная документация GemilaiMate](README.gemilaimate.md)
 - [KiCad, Gerber, BOM и жгуты Carrier, Shield и Compact](hardware/)
 - [Штатная плата Gemilai 3007](docs/gemilai-3007-stock-board.md) и [схема подключения Compact](docs/compact-wiring.html)
+- [Как прошить экран с ванильного GaggiMate с сохранением настроек](docs/vanilla-to-gemilaimate.md) · [релизы дисплея](https://github.com/rico-x/GemilaiMate-Firmware/releases)
 - [Разработка и сборка](docs/development.md) · [Прошивка и проверенные конфигурации](docs/flashing.md)
 - [Экран и веб-интерфейс](docs/screens.md)
 
