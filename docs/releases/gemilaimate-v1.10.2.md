@@ -5,6 +5,7 @@
 - Контроллер — официальный GaggiMate **v1.10.0** (BLE-протокол 16), его не нужно перепрошивать.
 - «Минимальная мощность насоса» применяется только контроллером новее v1.10.0 (GM-307). С контроллером v1.10.0 поле недоступно и помечено предупреждением.
 - Расписание автопробуждения хранится в формате v1.10.0: после отката на официальный дисплей дни недели сохраняются, время выключения не переносится.
+- Обновление дисплея из канала Stable до v1.10.2 проверено на LilyGo T-RGB с контроллером v1.10.0: связь восстановилась, настройки и профили сохранились ([проверка](https://github.com/rico-x/GemilaiMate/blob/main/docs/validation.md#обновление-дисплея-по-ota-08122026)).
 - Shield и Compact проверены на низковольтном стенде. Испытания в кофемашине, холодные пуски Compact, давление по эталону и нагрузки J8/J9 ещё не проведены ([план испытаний](https://github.com/rico-x/GemilaiMate/blob/main/docs/bench.md)).
 
 ## Что нового относительно v1.10.1
@@ -30,4 +31,4 @@
 
 ---
 
-**English.** GemilaiMate display build on GaggiMate `f2cf708e`, for the official GaggiMate v1.10.0 controller (BLE protocol 16). Adds the optional wake-up switch-off time and the minimum gear pump power from upstream (the latter needs a controller newer than v1.10.0), keeps the pump and brew valve off after a controller link reset, and verifies profile writes before replacing the old file. The wake-up schedule stays in the v1.10.0 format, so a rollback keeps the weekdays. Update from GemilaiMate in «System & updates»; from the official display, unzip the `*-usb.zip` and run `python3 -m esptool --chip esp32s3 write_flash @flash_args`.
+**English.** GemilaiMate display build on GaggiMate `f2cf708e`, for the official GaggiMate v1.10.0 controller (BLE protocol 16). Adds the optional wake-up switch-off time and the minimum gear pump power from upstream (the latter needs a controller newer than v1.10.0), keeps the pump and brew valve off after a controller link reset, and verifies profile writes before replacing the old file. The wake-up schedule stays in the v1.10.0 format, so a rollback keeps the weekdays. The over-the-air update to v1.10.2 from the Stable channel was checked on a LilyGo T-RGB with the v1.10.0 controller. Update from GemilaiMate in «System & updates»; from the official display, unzip the `*-usb.zip` and run `python3 -m esptool --chip esp32s3 write_flash @flash_args`.
