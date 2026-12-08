@@ -52,7 +52,7 @@
 
 ## Аппаратная часть
 
-Платы Carrier, Shield и Compact, их KiCad, производственные файлы, жгуты, сборка и стендовые протоколы находятся в репозитории [GemilaiMate](https://github.com/rico-x/GemilaiMate). Его CI сверяет netlist плат с профилем контроллера в `lib/GaggiMateController/src` этой ветки: при изменении `ControllerConfig.h` или `GaggiMateController.*` проверьте, что [проверки GemilaiMate](https://github.com/rico-x/GemilaiMate/actions/workflows/checks.yml) проходят. [Разработка аппаратной части](https://github.com/rico-x/GemilaiMate/blob/main/docs/development.md)
+Платы Carrier, Shield и Compact, их KiCad, производственные файлы, жгуты, сборка и стендовые протоколы находятся в репозитории [GemilaiMate](https://github.com/rico-x/GemilaiMate). Его CI сверяет netlist плат и окна ID с профилями Pro LEGO и Pro PCB Rev 1.1 официальной GaggiMate v1.10.0. При переходе форка на новую серию контроллера (`controllerSeries`) обновите тег в [проверках GemilaiMate](https://github.com/rico-x/GemilaiMate/blob/main/.github/workflows/checks.yml) и прогоните их. [Разработка аппаратной части](https://github.com/rico-x/GemilaiMate/blob/main/docs/development.md)
 
 ## Compact
 
