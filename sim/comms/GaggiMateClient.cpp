@@ -1,4 +1,5 @@
 #include "GaggiMateClient.h"
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -69,8 +70,17 @@ void GaggiMateClient::loop() {
         if (!board || !*board)
             board = "GaggiMate Sim";
         const bool dualBoiler = std::strstr(board, "Max") != nullptr;
+        // GAGGIMATE_SIM_GEARPUMP=1 reports the gear pump add-on (7), so the BLDC pump settings show up.
+        const char *gearpump = std::getenv("GAGGIMATE_SIM_GEARPUMP");
+        std::vector<uint32_t> addons;
+        if (gearpump && std::strcmp(gearpump, "1") == 0)
+            addons.push_back(7);
+        // GAGGIMATE_SIM_CONTROLLER_VERSION reports a controller firmware version, e.g. "v1.10.0" or "v1.10.0-11-g459b16fc".
+        const char *version = std::getenv("GAGGIMATE_SIM_CONTROLLER_VERSION");
+        if (!version || !*version)
+            version = "sim-3.0";
         if (_systemInfoCb)
-            _systemInfoCb(board, "sim-3.0", gm_proto::PROTOCOL_VERSION, true, true, true, true, dualBoiler, {});
+            _systemInfoCb(board, version, gm_proto::PROTOCOL_VERSION, true, true, true, true, dualBoiler, addons);
         _mock.begin();
     }
     if (_autotunePending && (int32_t)(millis() - _autotuneDueMs) >= 0) {
@@ -159,8 +169,10 @@ void GaggiMateClient::sendPumpControl(uint8_t index, PumpControlMode mode, float
 }
 void GaggiMateClient::sendRelayControl(uint8_t index, bool open) { send(buildRelayControl(index, open)); }
 void GaggiMateClient::sendHeaterSettings(float, float, float, float, bool, uint32_t, float, float, float) {}
-void GaggiMateClient::sendPumpSettings(float, float, float, float, float, float, float, float, float, float, float, float,
-                                       float) {}
+void GaggiMateClient::sendPumpSettings(float, float, float, float, float, float, float, float maxPower, float, float, float,
+                                       float, float minPower) {
+    std::fprintf(stderr, "[sim] pump settings: max power %.2f, min power %.2f\n", maxPower, minPower);
+}
 void GaggiMateClient::sendAutotune(uint32_t, uint32_t, uint32_t) {
     _autotunePending = true;
     _autotuneDueMs = millis() + 1500;

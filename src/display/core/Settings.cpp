@@ -36,7 +36,7 @@ std::vector<AutoWakeupSchedule> parseAutoWakeupSchedules(const String &serialize
     return schedules;
 }
 
-String serializeAutoWakeupSchedules(const std::vector<AutoWakeupSchedule> &schedules) {
+String serializeAutoWakeupSchedules(const std::vector<AutoWakeupSchedule> &schedules, bool withOffTimes) {
     String serialized = "";
     for (size_t i = 0; i < schedules.size(); i++) {
         if (i > 0)
@@ -45,7 +45,7 @@ String serializeAutoWakeupSchedules(const std::vector<AutoWakeupSchedule> &sched
         for (int j = 0; j < 7; j++) {
             serialized += schedules[i].days[j] ? "1" : "0";
         }
-        if (!schedules[i].offTime.isEmpty())
+        if (withOffTimes && !schedules[i].offTime.isEmpty())
             serialized += "|" + schedules[i].offTime;
     }
     return serialized;
@@ -54,13 +54,41 @@ String serializeAutoWakeupSchedules(const std::vector<AutoWakeupSchedule> &sched
 std::vector<AutoWakeupSchedule>
 PreferencesCodec<std::vector<AutoWakeupSchedule>>::read(Preferences &prefs, const char *key,
                                                         const std::vector<AutoWakeupSchedule> &def) {
-    std::vector<AutoWakeupSchedule> schedules = parseAutoWakeupSchedules(prefs.getString(key, ""));
-    return schedules.empty() ? def : schedules;
+    const String stored = prefs.getString(key, "");
+    std::vector<AutoWakeupSchedule> schedules = parseAutoWakeupSchedules(stored);
+    if (schedules.empty())
+        return def;
+    const String offTimes = prefs.getString(OFF_KEY, "");
+    const int split = offTimes.indexOf('\n');
+    if (split == -1 || offTimes.substring(0, split) != stored)
+        return schedules; // no off times, or schedules rewritten by a firmware that does not know them
+    int start = split + 1;
+    for (AutoWakeupSchedule &schedule : schedules) {
+        int end = offTimes.indexOf(';', start);
+        if (end == -1)
+            end = offTimes.length();
+        schedule.offTime = start <= end ? offTimes.substring(start, end) : String();
+        start = end + 1;
+    }
+    return schedules;
 }
 
 void PreferencesCodec<std::vector<AutoWakeupSchedule>>::write(Preferences &prefs, const char *key,
                                                               const std::vector<AutoWakeupSchedule> &value) {
-    prefs.putString(key, serializeAutoWakeupSchedules(value));
+    const String stored = serializeAutoWakeupSchedules(value, false);
+    prefs.putString(key, stored);
+    String offTimes = "";
+    bool anyOffTime = false;
+    for (size_t i = 0; i < value.size(); i++) {
+        if (i > 0)
+            offTimes += ";";
+        offTimes += value[i].offTime;
+        anyOffTime = anyOffTime || !value[i].offTime.isEmpty();
+    }
+    if (anyOffTime)
+        prefs.putString(OFF_KEY, stored + "\n" + offTimes);
+    else if (prefs.isKey(OFF_KEY))
+        prefs.remove(OFF_KEY);
 }
 
 std::atomic<esp_err_t> MachineProfileSelectionCodec::lastError{ESP_OK};

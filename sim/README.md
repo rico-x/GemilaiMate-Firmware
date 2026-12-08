@@ -46,6 +46,10 @@ IDE (CLion/VSCode) it shows up under the `display-sim` environment as the
 - **Controller board**: `GAGGIMATE_SIM_BOARD="GaggiMate Pro Rev 1.1"` makes the mock
   controller report that board instead of `GaggiMate Sim`, so machine profiles can be
   checked against it. A name containing `Max` also reports a dual boiler.
+- **Gear pump add-on**: `GAGGIMATE_SIM_GEARPUMP=1` makes the mock controller report the gear pump
+  add-on, so Settings → Machine shows the BLDC pump settings. The sim logs the pump settings it would send.
+  `GAGGIMATE_SIM_CONTROLLER_VERSION` sets the controller version it reports (default `sim-3.0`); the minimum pump
+  power is editable only for a controller newer than v1.10.0, e.g. `v1.10.0-11-g459b16fc`.
 - **Diagnostics demo**: `--diag-demo` repeats a 30 s cycle for Settings → Diagnostics:
   BREW and STEAM press and release, a steam level edge, and a 6 s controller link drop.
 - **WebUI**: open <http://localhost:8080/> while it runs (port 80 is remapped to

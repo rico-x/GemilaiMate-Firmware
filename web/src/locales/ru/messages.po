@@ -3385,7 +3385,7 @@ msgstr "Кнопки без фиксации"
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Monday"
-msgstr "понедельник"
+msgstr "Понедельник"
 
 #: src/pages/Statistics/components/TrendChart.jsx
 msgctxt "time bucket"
@@ -3693,6 +3693,10 @@ msgstr "Нет"
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Normal"
 msgstr "Норма"
+
+#: src/pages/Settings/tabs/MachineTab.jsx
+msgid "Not available: the connected controller ignores this setting. It needs GaggiMate newer than v1.10.0."
+msgstr "Недоступно: подключённый контроллер не применяет эту настройку. Нужна прошивка GaggiMate новее v1.10.0."
 
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Not calibrated"
@@ -5028,7 +5032,7 @@ msgstr "Образец {sampleNumber}: {sampleValue}"
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Saturday"
-msgstr "суббота"
+msgstr "Суббота"
 
 #: src/app/MachineSetup.jsx
 #: src/pages/ProfileEdit/ExtendedProfileForm.jsx
@@ -6017,7 +6021,7 @@ msgstr "Сильный"
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Sunday"
-msgstr "воскресенье"
+msgstr "Воскресенье"
 
 #: src/pages/ProfileEdit/ProfileTypeSelection.jsx
 msgid "Supports advanced pressure and flow controlled phases with ramps, different targets and further visualization."
@@ -6708,7 +6712,7 @@ msgstr "Попробуйте еще раз"
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Tuesday"
-msgstr "вторник"
+msgstr "Вторник"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Turn off at target"
@@ -7216,7 +7220,7 @@ msgstr "Вебсокет не подключен"
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Wednesday"
-msgstr "среда"
+msgstr "Среда"
 
 #: src/pages/Statistics/components/TrendChart.jsx
 msgctxt "time bucket"

@@ -260,6 +260,7 @@ export default class ApiService {
     if (has('led')) capabilities.ledControl = message.led;
     if (has('tofc')) capabilities.tof = message.tofc;
     if (has('gp')) capabilities.gearpumpAddon = !!message.gp;
+    if (has('gpm')) capabilities.gearpumpMinPower = !!message.gpm;
     if (has('db')) capabilities.dualBoiler = message.db;
     if (has('hs')) capabilities.hardwareScale = !!message.hs;
     if (has('sd')) capabilities.sdCard = !!message.sd;
@@ -345,6 +346,7 @@ export const createMachineState = () =>
       dimming: false,
       dualBoiler: false,
       hardwareScale: false,
+      gearpumpMinPower: false,
       sdCard: false,
       headless: false,
     },

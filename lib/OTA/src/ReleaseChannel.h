@@ -109,6 +109,33 @@ inline std::optional<std::array<uint32_t, 3>> parseVersionCore(std::string_view 
     return fields;
 }
 
+// GM-307: the controller holds a gear pump at the minimum power from PumpSettings field 13. Official 1.10.0 skips the
+// field. GaggiMate master has it from 459b16fc, which git describe names 1.10.0-11; master is linear, so later nightly
+// builds and every release after 1.10.0 keep it. Unknown version formats (a simulator, a custom build) count as missing.
+inline constexpr std::array<uint32_t, 3> minPumpPowerRelease = {1, 10, 0};
+inline constexpr uint32_t minPumpPowerCommits = 11;
+inline bool controllerHasMinPumpPower(std::string_view version) {
+    version = withoutV(version);
+    const auto dash = version.find('-');
+    const auto core = parseVersionCore(version.substr(0, dash));
+    if (!core)
+        return false;
+    uint32_t commits = 0;
+    if (dash != std::string_view::npos) {
+        // "N-g<sha>" with an optional "-dirty" from git describe
+        const auto describe = version.substr(dash + 1);
+        const auto gap = describe.find('-');
+        const auto count = describe.substr(0, gap);
+        if (count.empty() || count.size() > 9 || count.find_first_not_of("0123456789") != std::string_view::npos ||
+            gap == std::string_view::npos || describe.substr(gap + 1, 1) != "g")
+            return false;
+        commits = static_cast<uint32_t>(std::stoul(std::string(count)));
+    }
+    if (*core != minPumpPowerRelease)
+        return *core > minPumpPowerRelease;
+    return commits >= minPumpPowerCommits;
+}
+
 // The update the user chose is still the one on offer: same version and same SHA-256. Every offer carries a hash
 // (display: manifest.txt, controller: verifiedControllers); one without is never installed.
 inline bool sameOffer(std::string_view offeredVersion, std::string_view offeredSha256, std::string_view chosenVersion,

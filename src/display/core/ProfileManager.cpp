@@ -70,6 +70,34 @@ void ProfileManager::ensureSystemProfiles() {
 
 String ProfileManager::profilePath(const String &uuid) const { return _dir + "/" + uuid + ".json"; }
 
+String ProfileManager::profileBackupPath(const String &uuid) const { return _dir + "/" + uuid + ".bak"; }
+
+bool ProfileManager::replaceProfileFile(const String &tmpPath, const String &path, const String &backupPath) {
+    // LittleFS renames onto an existing file in one step.
+    if (_fs->rename(tmpPath, path))
+        return true;
+    // FAT (SD card) cannot: move the old profile aside first and put it back if the new one does not land.
+    if (_fs->exists(path) && ((_fs->exists(backupPath) && !_fs->remove(backupPath)) || !_fs->rename(path, backupPath))) {
+        _fs->remove(tmpPath);
+        return false;
+    }
+    if (!_fs->rename(tmpPath, path)) {
+        if (_fs->exists(backupPath))
+            _fs->rename(backupPath, path);
+        _fs->remove(tmpPath);
+        return false;
+    }
+    if (_fs->exists(backupPath))
+        _fs->remove(backupPath);
+    return true;
+}
+
+void ProfileManager::recoverProfileBackup(const String &uuid) {
+    const String path = profilePath(uuid), backupPath = profileBackupPath(uuid);
+    if (!_fs->exists(path) && _fs->exists(backupPath))
+        _fs->rename(backupPath, path);
+}
+
 void ProfileManager::migrate(const std::vector<String> &existingProfiles) {
     // Reuse an already-loaded Default if present so we don't accumulate one per
     // boot when a transient SD read fails. Without this guard, every
@@ -143,13 +171,14 @@ std::vector<String> ProfileManager::listProfiles() {
         return uuids;
     }
 
+    std::vector<String> backups;
     File file = root.openNextFile();
     while (file) {
         String name = file.name();
-        if (name.endsWith(".json") && !fs_util::isHiddenPath(name)) {
+        if ((name.endsWith(".json") || name.endsWith(".bak")) && !fs_util::isHiddenPath(name)) {
             int start = name.lastIndexOf('/') + 1;
             int end = name.lastIndexOf('.');
-            uuids.push_back(name.substring(start, end));
+            (name.endsWith(".json") ? uuids : backups).push_back(name.substring(start, end));
         }
         file.close();
         file = root.openNextFile();
@@ -159,6 +188,13 @@ std::vector<String> ProfileManager::listProfiles() {
     // loadProfile open() calls to fail silently — the root cause of profiles
     // disappearing from the UI once the user has many of them on SD/SPIFFS.
     root.close();
+    for (auto const &id : backups) {
+        if (std::find(uuids.begin(), uuids.end(), id) != uuids.end())
+            continue;
+        recoverProfileBackup(id);
+        if (_fs->exists(profilePath(id)))
+            uuids.push_back(id);
+    }
 
     std::vector<String> ordered;
     auto stored = _settings.getProfileOrder();
@@ -177,6 +213,7 @@ std::vector<String> ProfileManager::listProfiles() {
 }
 
 bool ProfileManager::loadProfile(const String &uuid, Profile &outProfile) {
+    recoverProfileBackup(uuid);
     File file = _fs->open(profilePath(uuid), "r");
     if (!file)
         return false;
@@ -222,12 +259,18 @@ bool ProfileManager::saveProfile(Profile &profile) {
     JsonObject obj = doc.to<JsonObject>();
     writeProfile(obj, profile);
 
-    bool ok = serializeJson(doc, file) > 0;
+    // A short write (full card, I/O error) returns a partial count, not zero; only a complete file may replace the old one.
+    const size_t written = serializeJson(doc, file);
+    file.flush();
     file.close();
-    // FAT (SD card) cannot rename onto an existing file, LittleFS can; remove first only if the plain rename fails.
-    ok = ok && (_fs->rename(tmpPath, path) || (_fs->remove(path) && _fs->rename(tmpPath, path)));
-    if (!ok && _fs->exists(path)) // keep the temp file if the old profile is already gone
+    bool ok = written == measureJson(doc);
+    if (ok)
+        ok = replaceProfileFile(tmpPath, path, profileBackupPath(profile.id));
+    else
         _fs->remove(tmpPath);
+    if (!ok)
+        ESP_LOGE("ProfileManager", "Could not save profile %s (%u of %u bytes)", profile.id.c_str(), (unsigned)written,
+                 (unsigned)measureJson(doc));
     if (profile.id == selectedProfile.id) {
         selectedProfile = Profile{};
         loadSelectedProfile(selectedProfile);
@@ -255,6 +298,10 @@ bool ProfileManager::deleteProfile(const String &uuid) {
     }
     if (hasProfileImage(uuid)) {
         _fs->remove(profile_image::path(uuid));
+    }
+    for (const String &leftover : {String(profilePath(uuid) + ".tmp"), profileBackupPath(uuid)}) {
+        if (_fs->exists(leftover))
+            _fs->remove(leftover);
     }
     return _fs->remove(profilePath(uuid));
 }

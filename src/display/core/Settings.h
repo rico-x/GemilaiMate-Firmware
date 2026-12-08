@@ -78,9 +78,14 @@ struct AutoWakeupSchedule {
 
 // Serialized as "time1|days1;time2|days2|off2" where days is a 7-bit string (e.g. "1111100" for weekdays) and off is optional
 std::vector<AutoWakeupSchedule> parseAutoWakeupSchedules(const String &serialized);
-String serializeAutoWakeupSchedules(const std::vector<AutoWakeupSchedule> &schedules);
+String serializeAutoWakeupSchedules(const std::vector<AutoWakeupSchedule> &schedules, bool withOffTimes = true);
 
+// NVS keeps the schedule key in the v1.10.0 format "time|days;...", so a display rolled back to the official firmware
+// reads the same days. Official v1.10.0 takes "1111100|12:30" for a malformed day mask and enables every day.
+// Off times live under OFF_KEY as "<schedule string>\n<off1;off2;...>" and apply only while the schedule string matches,
+// so schedules rewritten by an older firmware never pick up stale off times.
 template <> struct PreferencesCodec<std::vector<AutoWakeupSchedule>> {
+    static constexpr const char *OFF_KEY = "ab_off";
     static std::vector<AutoWakeupSchedule> read(Preferences &prefs, const char *key, const std::vector<AutoWakeupSchedule> &def);
     static void write(Preferences &prefs, const char *key, const std::vector<AutoWakeupSchedule> &value);
 };
