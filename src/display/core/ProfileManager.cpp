@@ -259,18 +259,21 @@ bool ProfileManager::saveProfile(Profile &profile) {
     JsonObject obj = doc.to<JsonObject>();
     writeProfile(obj, profile);
 
-    // A short write (full card, I/O error) returns a partial count, not zero; only a complete file may replace the old one.
+    // Only a complete file may replace the old one. A short write returns a partial count; a buffered write can also
+    // fail later in flush() or close(), which report nothing, so the size on disk is checked after closing.
+    const size_t expected = measureJson(doc);
     const size_t written = serializeJson(doc, file);
     file.flush();
     file.close();
-    bool ok = written == measureJson(doc);
+    const long stored = written == expected ? fs_util::storedSize(*_fs, tmpPath) : -1;
+    bool ok = stored == static_cast<long>(expected);
     if (ok)
         ok = replaceProfileFile(tmpPath, path, profileBackupPath(profile.id));
-    else
+    else if (_fs->exists(tmpPath))
         _fs->remove(tmpPath);
     if (!ok)
-        ESP_LOGE("ProfileManager", "Could not save profile %s (%u of %u bytes)", profile.id.c_str(), (unsigned)written,
-                 (unsigned)measureJson(doc));
+        ESP_LOGE("ProfileManager", "Could not save profile %s (%u written, %ld stored, %u expected)", profile.id.c_str(),
+                 (unsigned)written, stored, (unsigned)expected);
     if (profile.id == selectedProfile.id) {
         selectedProfile = Profile{};
         loadSelectedProfile(selectedProfile);
