@@ -23,8 +23,6 @@ out/
 
 web/store
 
-# Local GemilaiMate hardware tools and KiCad state
+# Local Python environment and macOS metadata
 .venv/
 .DS_Store
-*.kicad_prl
-*-backups/

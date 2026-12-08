@@ -1,9 +1,0 @@
-{
-  "format": 4,
-  "router": "Freerouting 2.5.0 with automatic neckdown disabled; two outer layers, conservative local completion, reviewed explicit copper before widening",
-  "dsn_normalized_sha256": "7982a33aa7d80131b8e657e9d09efd8b20a986640de4c5526a30a7c9d49533cb",
-  "routing_sha256": "af1ff3cde7893d1b69807dd7000cf9268e148f42369f726a4c2e14557afda51f",
-  "accepted_pcb_sha256": "4dfb7a79e3d45e0a29e8b60b5ae39ebfdc1fa8c1b8d83610b23cbd98774c28f2",
-  "physical_tests": false,
-  "footprint_library_sha256": "477a74cb20000cd5476a19998b9c0c75950acd4cf426b4874966131fffff13c6"
-}

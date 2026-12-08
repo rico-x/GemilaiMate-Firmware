@@ -2,12 +2,12 @@
 
 Форк GaggiMate для Gemilai 3007Z. Программная база — [GaggiMate v1.10.0](https://github.com/jniebuhr/gaggimate/releases/tag/v1.10.0). Ветка `gemilaimate` предназначена для дальнейшей разработки веб-интерфейса и дисплея с сохранением совместимости с ванильным контроллером.
 
-- [Аппаратная документация GemilaiMate](README.gemilaimate.md)
-- [KiCad, Gerber, BOM и жгуты Carrier, Shield и Compact](hardware/)
-- [Штатная плата Gemilai 3007](docs/gemilai-3007-stock-board.md) и [схема подключения Compact](docs/compact-wiring.html)
+Платы Carrier, Shield и Compact — KiCad, Gerber, BOM, жгуты, сборка, закупка и стендовые протоколы — находятся в репозитории [GemilaiMate](https://github.com/rico-x/GemilaiMate) и на [сайте проекта](https://rico-x.github.io/GemilaiMate/). Здесь только прошивка.
+
 - [Как прошить экран с ванильного GaggiMate с сохранением настроек](docs/vanilla-to-gemilaimate.md) · [релизы дисплея](https://github.com/rico-x/GemilaiMate-Firmware/releases)
 - [Разработка и сборка](docs/development.md) · [Прошивка и проверенные конфигурации](docs/flashing.md)
 - [Экран и веб-интерфейс](docs/screens.md)
+- [Штатная плата Gemilai 3007](https://github.com/rico-x/GemilaiMate/blob/main/docs/gemilai-3007-stock-board.md) и [схема подключения Compact](https://rico-x.github.io/GemilaiMate/compact-wiring.html)
 
 <p>
 <img src="docs/assets/screens/display-brew-running.png" width="240" alt="Экран дисплея: идёт пролив">
@@ -16,7 +16,20 @@
 
 > **На стенде Compact проверены RobotDyn и SSR на лампе, отключение по таймауту BLE и холодный старт. При сбросе Compact во время пролива оба выхода повторно включились после восстановления связи. До исправления прошивки дисплея и повторной приёмки подключать помпу и клапан рано.**
 
-[Стенд Compact от 07.12.2026](docs/compact-bench-2026-12-07.md) · [Измерительная часть Compact и замена R43](docs/compact-bench-2026-12-04.md) · [Стенд Shield](docs/shield-bench-2026-12-01.md).
+[Стенд Compact от 07.12.2026](https://github.com/rico-x/GemilaiMate/blob/main/docs/compact-bench-2026-12-07.md) · [Измерительная часть Compact и замена R43](https://github.com/rico-x/GemilaiMate/blob/main/docs/compact-bench-2026-12-04.md) · [Стенд Shield](https://github.com/rico-x/GemilaiMate/blob/main/docs/shield-bench-2026-12-01.md).
+
+## Прошивка
+
+Дисплей LilyGo T-RGB и обе версии Headless собираются из этого форка. Контроллер остаётся на официальной GaggiMate той же серии: сейчас v1.10.0, BLE-протокол 16.
+
+- **Русский язык** на экране и в веб-интерфейсе, кириллические шрифты дисплея.
+- **GemilaiMate вместо GaggiMate.** На экранах ожидания и приветствия логотип с подписью «форк GaggiMate». В веб-интерфейсе логотип-самовар и ссылки на репозиторий и Telegram-канал [@SPROmod](https://t.me/SPROmod).
+- **Обновления.** Канал Stable/Nightly один на оба компонента. Дисплей обновляется из [релизов форка](https://github.com/rico-x/GemilaiMate-Firmware/releases), контроллер — из сборок GaggiMate, чей BLE-протокол и хэш образа проверены для этого дисплея. Перед установкой образ сверяется по SHA-256. Ночная сборка дисплея публикуется после каждого push в `gemilaimate`.
+- **Откат на официальный GaggiMate** — на вкладке «Система и обновления», на новейший стабильный релиз серии 1.10.x. Вернуться на GemilaiMate после отката можно только по USB.
+- **Проверено 06–07.12.2026.** Сборки записаны по USB на LilyGo T‑RGB. Подтверждены BLE, веб-диагностика, сохранение настроек и команды пролива на лампе. При USB-сбросе Compact во время пролива выходы J8/J9 повторно включились после восстановления связи. [Протокол стенда](https://github.com/rico-x/GemilaiMate/blob/main/docs/compact-bench-2026-12-07.md).
+- **Дальше:** [собственные плагины и поддержка кофеварок Gemilai](docs/plans/plugins-and-gemilai.md).
+
+Контроллер на стенде — [официальный релиз GaggiMate v1.10.0](https://github.com/jniebuhr/gaggimate/releases/tag/v1.10.0). Дисплей может быть официальным или собранным из этого форка: оба используют протокол 16. Порядок установки описан в [инструкции](docs/flashing.md).
 
 ## Исходный проект GaggiMate
 
