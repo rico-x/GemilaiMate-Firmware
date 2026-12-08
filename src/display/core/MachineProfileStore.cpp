@@ -134,10 +134,12 @@ bool MachineProfileStore::save(JsonVariantConst profile, String &error, bool rep
     File file = fs.open(temporary, "w");
     if (!file)
         return fail(error, "Could not write machine profile");
+    const size_t expected = measureJson(profile);
     const size_t written = serializeJson(profile, file);
     file.flush();
     file.close();
-    if (written != measureJson(profile)) {
+    // flush() and close() report nothing, so a buffered write that failed late shows only in the stored size.
+    if (written != expected || fs_util::storedSize(fs, temporary) != static_cast<long>(expected)) {
         fs.remove(temporary);
         return fail(error, "Could not write complete machine profile");
     }

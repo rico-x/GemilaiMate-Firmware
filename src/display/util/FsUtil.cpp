@@ -66,6 +66,18 @@ bool copyDir(fs::FS &src, fs::FS &dst, const String &dir, uint8_t *buf) {
 
 } // namespace
 
+long storedSize(fs::FS &fs, const String &path) {
+    File file = fs.open(path, "r");
+    if (!file || file.isDirectory()) {
+        if (file)
+            file.close();
+        return -1;
+    }
+    const long size = static_cast<long>(file.size());
+    file.close();
+    return size;
+}
+
 bool isHiddenPath(const String &path) { return baseName(path).startsWith("."); }
 
 bool isEmptyVolume(fs::FS &fs) {
