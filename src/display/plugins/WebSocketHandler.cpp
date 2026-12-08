@@ -10,6 +10,7 @@
 #include <display/util/PsramStlAllocator.h>
 #include <display/util/PsramWsBuffer.h>
 #include <display/util/mathutils.h>
+#include <ReleaseChannel.h>
 #include <version.h>
 #include <string>
 #include <unordered_map>
@@ -436,6 +437,8 @@ void WebSocketHandler::publishState(unsigned long now) {
     doc["cp"] = caps.pressure;
     doc["cd"] = caps.dimming;
     doc["gp"] = caps.hasAddon(7);
+    // Official 1.10.0 skips the gear pump floor (GM-307); the WebUI marks the setting unavailable there.
+    doc["gpm"] = caps.hasAddon(7) && gm_ota::controllerHasMinPumpPower(controller->getSystemInfo().version.c_str());
     doc["hs"] = caps.hwScale;
     doc["scaleSource"] = controller->getActiveScaleSourceName();
     doc["led"] = caps.ledControl;

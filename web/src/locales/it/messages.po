@@ -3698,6 +3698,10 @@ msgstr "Nessuna"
 msgid "Normal"
 msgstr "Normal"
 
+#: src/pages/Settings/tabs/MachineTab.jsx
+msgid "Not available: the connected controller ignores this setting. It needs GaggiMate newer than v1.10.0."
+msgstr "Not available: the connected controller ignores this setting. It needs GaggiMate newer than v1.10.0."
+
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Not calibrated"
 msgstr ""

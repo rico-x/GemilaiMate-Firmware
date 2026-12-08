@@ -57,6 +57,14 @@ void installs_only_controllers_with_a_verified_protocol() {
                      gm_ota::ControllerCheck::UnknownProtocol);
 }
 
+void minimum_pump_power_needs_gm307_controller() {
+    for (const char *version : {"1.10.0-11-g459b16fc", "v1.10.0-12-gabc1234", "1.10.0-12-gabc1234-dirty", "1.10.1", "v1.11.0", "2.0.0"})
+        TEST_ASSERT_TRUE_MESSAGE(gm_ota::controllerHasMinPumpPower(version), version);
+    for (const char *version : {"1.10.0", "v1.10.0", "1.10.0-10-gf61198fa", "1.9.9", "1.9.9-40-g0123abc", "sim-3.0", "", "v",
+                                "1.10.0-x-g459b16fc", "1.10.0-11", "1.10.0-11-459b16fc", "1.10"})
+        TEST_ASSERT_FALSE_MESSAGE(gm_ota::controllerHasMinPumpPower(version), version);
+}
+
 void verified_controllers_pin_an_image() {
     for (const auto &verified : gm_ota::verifiedControllers) {
         TEST_ASSERT_TRUE(gm_ota::inControllerSeries(verified.version));
@@ -244,6 +252,7 @@ int main() {
     RUN_TEST(limits_controller_to_supported_series);
     RUN_TEST(installs_only_controllers_with_a_verified_protocol);
     RUN_TEST(verified_controllers_pin_an_image);
+    RUN_TEST(minimum_pump_power_needs_gm307_controller);
     RUN_TEST(nightly_follows_each_repository);
     RUN_TEST(vanilla_rollback_targets_supported_gaggimate_release);
     RUN_TEST(vanilla_rollback_picks_newest_release_of_the_series);

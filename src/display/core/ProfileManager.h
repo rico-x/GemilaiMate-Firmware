@@ -46,6 +46,11 @@ class ProfileManager {
     String _dir;
     bool ensureDirectory() const;
     String profilePath(const String &uuid) const;
+    String profileBackupPath(const String &uuid) const;
+    // Puts a fully written temp file in place of a profile; FAT keeps the old file as a backup until the swap succeeds.
+    bool replaceProfileFile(const String &tmpPath, const String &path, const String &backupPath);
+    // Restores a profile whose replacement was interrupted between moving it aside and renaming the new file.
+    void recoverProfileBackup(const String &uuid);
     void migrate(const std::vector<String> &existingProfiles);
     void ensureSystemProfiles();
 };

@@ -18,6 +18,8 @@ import { validateTankCalibration } from '../../../utils/waterLevel.js';
 import { formatUnit } from '../../../utils/units.js';
 
 const gearpumpAddon = computed(() => machine.value.capabilities.gearpumpAddon);
+// Official GaggiMate 1.10.0 ignores the minimum gear pump power; the display reports which controllers apply it.
+const gearpumpMinPower = computed(() => machine.value.capabilities.gearpumpMinPower);
 const ledControl = computed(() => machine.value.capabilities.ledControl);
 const pressureAvailable = computed(() => machine.value.capabilities.pressure);
 const tofDistance = computed(() => machine.value.status.tofDistance);
@@ -889,13 +891,33 @@ export function MachineTab({ formData, onChange, setField, profiles = [] }) {
                 className='input input-bordered w-full'
                 value={formData.minPumpPower?.toString()}
                 onChange={onChange('minPumpPower')}
+                disabled={!gearpumpMinPower.value}
+                aria-describedby={
+                  gearpumpMinPower.value
+                    ? 'minPumpPowerHint'
+                    : 'minPumpPowerHint minPumpPowerUnavailable'
+                }
               />
-              <span className='mt-1 text-xs opacity-70'>
+              <span id='minPumpPowerHint' className='mt-1 text-xs opacity-70'>
                 <Trans>
                   The pump never drops below this while it has a pressure or flow target above zero,
                   so the motor driver does not shut down mid-shot. 0 turns it off.
                 </Trans>
               </span>
+              {!gearpumpMinPower.value && (
+                <div
+                  id='minPumpPowerUnavailable'
+                  role='note'
+                  className='alert alert-warning mt-2 text-xs'
+                >
+                  <span>
+                    <Trans>
+                      Not available: the connected controller ignores this setting. It needs
+                      GaggiMate newer than v1.10.0.
+                    </Trans>
+                  </span>
+                </div>
+              )}
             </div>
             <div className='form-control'>
               <label htmlFor='pumpSlipCoeffs' className='mb-2 block text-sm font-medium'>
