@@ -3,7 +3,7 @@
 ## Совместимость
 
 - Контроллер — официальный GaggiMate **v1.10.0** (BLE-протокол 16), его не нужно перепрошивать. Carrier v0.1 и Shield v0.2.4 определяются как Pro LEGO (ID=3), Compact 0.3.1 — как Pro PCB Rev 1.1 (ID=4).
-- Shield и Compact проверены на низковольтном стенде с этим контроллером. Испытания в кофемашине, холодные пуски Compact, давление по эталону и нагрузки J8/J9 ещё не проведены ([план испытаний](https://github.com/rico-x/GemilaiMate-Firmware/blob/gemilaimate/docs/bench.md)).
+- Shield и Compact проверены на низковольтном стенде с этим контроллером. Испытания в кофемашине, холодные пуски Compact, давление по эталону и нагрузки J8/J9 ещё не проведены ([план испытаний](https://github.com/rico-x/GemilaiMate/blob/main/docs/bench.md)).
 
 ## Что нового относительно GaggiMate v1.10.0
 
