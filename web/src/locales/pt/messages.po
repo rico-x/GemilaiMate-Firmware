@@ -497,8 +497,8 @@ msgid "Automatically measure and record coffee doses using a calibrated dosing c
 msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
-msgid "Automatically switch to brew mode at specified time(s) of day."
-msgstr "Muda automaticamente para o modo de extração no(s) horário(s) definido(s)."
+msgid "Automatically switch to brew mode at specified time(s) of day. An optional off time switches back to standby once the machine was idle for two minutes."
+msgstr "Mudar automaticamente para o modo de extração no(s) horário(s) definido(s). Um horário de desligamento opcional volta ao modo de espera quando a máquina fica dois minutos sem uso."
 
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Autotune Complete!"
@@ -3350,6 +3350,10 @@ msgctxt "column type"
 msgid "Min/Max"
 msgstr "Mín./Máx."
 
+#: src/pages/Settings/tabs/MachineTab.jsx
+msgid "Minimum Pump Power (0 - 1)"
+msgstr "Potência mínima da bomba (0 - 1)"
+
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "mismatch"
 msgstr "mismatch"
@@ -6051,6 +6055,14 @@ msgstr "Mudar o modo de importação para Salvar no navegador"
 msgid "Switch import mode to View temporarily"
 msgstr "Mudar o modo de importação para Ver temporariamente"
 
+#: src/pages/Settings/PluginCard.jsx
+msgid "Switch off (optional)"
+msgstr "Desligar (opcional)"
+
+#: src/pages/Settings/PluginCard.jsx
+msgid "Switch on"
+msgstr "Ligar"
+
 #: src/pages/DashboardSettings/index.jsx
 msgid "Switch to compact view"
 msgstr "Mudar para a visualização compacta"
@@ -6482,6 +6494,10 @@ msgstr "O perfil provavelmente foi atualizado desde que esta extração foi grav
 #: src/pages/Settings/PluginCard.jsx
 msgid "The profile's dose is saved to the shot history."
 msgstr "A dose do perfil é salva no histórico de extrações."
+
+#: src/pages/Settings/tabs/MachineTab.jsx
+msgid "The pump never drops below this while it has a pressure or flow target above zero, so the motor driver does not shut down mid-shot. 0 turns it off."
+msgstr "A bomba nunca fica abaixo deste valor enquanto tiver um alvo de pressão ou de fluxo acima de zero, para que o driver do motor não desligue no meio da extração. 0 desativa."
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The pump runs with the 3-way valve closed until pressure stops rising. Then the pump stops and the valve opens, which should release the pressure to about 0 bar."
