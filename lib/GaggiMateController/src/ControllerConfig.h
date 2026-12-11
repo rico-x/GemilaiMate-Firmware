@@ -12,6 +12,7 @@ struct Capabilities {
     bool ledControls = false;
     bool tof = false;
     bool dualBoiler = false;
+    bool stockBoard = false; // Gemilai stock board found on the stock I2C pins, see StockBoard
 };
 
 struct ControllerConfig {
@@ -63,6 +64,10 @@ struct ControllerConfig {
     uint8_t ext3Pin;
     uint8_t ext4Pin;
     uint8_t ext5Pin;
+
+    // Gemilai stock control board (GemilaiMate): I2C pins probed at boot, 0 = never probed.
+    uint8_t stockSdaPin = 0;
+    uint8_t stockSclPin = 0;
 
     Capabilities capabilites;
     // ADC channels 0..3 in SPS; zero disables the channel. Total <= 570.
@@ -224,6 +229,8 @@ const ControllerConfig GM_PRO_REV_11 = {.name = "GaggiMate Pro Rev 1.1",
                                         .ext3Pin = 8,
                                         .ext4Pin = 12,
                                         .ext5Pin = 13,
+                                        .stockSdaPin = 15, // Compact J18
+                                        .stockSclPin = 16,
                                         .capabilites =
                                             {
                                                 .dimming = true,

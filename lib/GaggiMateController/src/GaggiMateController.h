@@ -19,6 +19,7 @@
 #include <peripherals/PwmLight.h>
 #include <peripherals/SimpleRelay.h>
 #include <peripherals/addons/GearpumpAddon.h>
+#include <stockboard/StockBoard.h>
 #include <vector>
 
 constexpr double PING_TIMEOUT_SECONDS = 20.0;
@@ -39,10 +40,13 @@ class GaggiMateController {
   private:
     void clearRetainedOutputDemands();
     void detectBoard();
+    void detectStockBoard();
+    void detectStockNtcTap();
     void detectAddon();
     void loadMachineHardware();
     void storeMachineHardware(const gm::MachineHardwareSettings &settings);
     void updateDualBoilerOutputs(unsigned long now);
+    bool steamLevelRequired() const;
     void handlePing();
     void handlePingTimeout(void);
     void stopOutputs();
@@ -94,6 +98,7 @@ class GaggiMateController {
     std::unique_ptr<HardwareScale> hardwareScale;
 
     std::unique_ptr<GearpumpAddon> gearpumpAddon;
+    std::unique_ptr<StockBoard> stockBoard;
 
     std::array<char, 128> albaSwTxBuffer{};
     std::array<char, 128> albaSwRxBuffer{};

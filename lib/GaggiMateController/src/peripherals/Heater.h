@@ -18,6 +18,8 @@ using heater_autotune_fail_callback_t = std::function<void()>;
 // in Heater::loopAutotune as 1000 / heaterWattage when wattage > 0; 0 when the
 // caller didn't supply a wattage.
 using pid_result_callback_t = std::function<void(float Kp, float Ki, float Kd, float Kff)>;
+// Switches the heater element when the heater pin is not the output, e.g. a triac on the Gemilai stock board.
+using heater_output_t = std::function<void(bool on)>;
 
 class HeaterCoordinator;
 
@@ -27,6 +29,7 @@ class Heater {
            const pid_result_callback_t &pid_callback, const heater_autotune_fail_callback_t &autotune_fail_callback = nullptr);
     void setup();
     void loop();
+    void setOutput(heater_output_t sink) { outputSink = std::move(sink); } // before setup()
 
     void setSetpoint(float setpoint);
     float getSetpoint() { return setpoint; };
@@ -56,6 +59,7 @@ class Heater {
     float calculateSafetyScaling(float tempError);
     TemperatureSensor *sensor;
     uint8_t heaterPin;
+    heater_output_t outputSink;
     xTaskHandle taskHandle;
     std::unique_ptr<SimplePID> simplePid;
     std::unique_ptr<Autotune> autotuner;

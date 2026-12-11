@@ -4,19 +4,36 @@
 #include <GaggiMateController.h>
 
 DimmedPump::DimmedPump(uint8_t ssr_pin, uint8_t sense_pin, PressureSensor *pressure_sensor, PressureControlRate controlRate)
-    : _ssr_pin(ssr_pin), _sense_pin(sense_pin), _psm(_sense_pin, _ssr_pin, 100, FALLING, 1, 4), _pressureSensor(pressure_sensor),
-      _controlRate(controlRate), _pressureController(pressureControlPeriodS(controlRate), &_ctrlPressure, &_ctrlFlow,
-                                                     &_currentPressure, &_controllerPower, &_valveStatus) {
-    _psm.set(0);
+    : _ssr_pin(ssr_pin), _sense_pin(sense_pin), _psm(std::make_unique<PSM>(_sense_pin, _ssr_pin, 100, FALLING, 1, 4)),
+      _pressureSensor(pressure_sensor), _controlRate(controlRate),
+      _pressureController(pressureControlPeriodS(controlRate), &_ctrlPressure, &_ctrlFlow, &_currentPressure, &_controllerPower,
+                          &_valveStatus) {
+    writePower(0);
+}
+
+DimmedPump::DimmedPump(output_t output, PressureSensor *pressure_sensor, PressureControlRate controlRate)
+    : _ssr_pin(0), _sense_pin(0), _output(std::move(output)), _pressureSensor(pressure_sensor), _controlRate(controlRate),
+      _pressureController(pressureControlPeriodS(controlRate), &_ctrlPressure, &_ctrlFlow, &_currentPressure, &_controllerPower,
+                          &_valveStatus) {
+    writePower(0);
+}
+
+void DimmedPump::writePower(int power) {
+    if (_psm)
+        _psm->set(power);
+    else if (_output)
+        _output(power);
 }
 
 void DimmedPump::setup() {
-    _cps = _psm.cps();
-    ESP_LOGI("DimmedPump", "Detected ZC frequency: %dHz", _cps);
-    if (_cps > 70) {
-        _cps = _cps / 2;
-        _psm.setDivider(2);
-        ESP_LOGI("DimmedPump", "Detected 2 signals per wave, dividing down to %dHz", _cps);
+    if (_psm) {
+        _cps = _psm->cps();
+        ESP_LOGI("DimmedPump", "Detected ZC frequency: %dHz", _cps);
+        if (_cps > 70) {
+            _cps = _cps / 2;
+            _psm->setDivider(2);
+            ESP_LOGI("DimmedPump", "Detected 2 signals per wave, dividing down to %dHz", _cps);
+        }
     }
     xTaskCreate(loopTask, "DimmedPump::loop", configMINIMAL_STACK_SIZE * 4, this, 1, &taskHandle);
 }
@@ -43,7 +60,7 @@ void DimmedPump::setPower(float setpoint) {
     if (_power == 0.0f) {
         _currentFlow = 0.0f;
     }
-    _psm.set(static_cast<int>(_binaryMode ? (_power > 0 ? 100.0f : 0.0f) : _power));
+    writePower(static_cast<int>(_binaryMode ? (_power > 0 ? 100.0f : 0.0f) : _power));
 }
 
 float DimmedPump::getCoffeeVolume() { return _pressureController.getCoffeeOutputEstimate(); }
@@ -81,9 +98,9 @@ void DimmedPump::updatePower(bool freshPressure, float sampleTime, float elapsed
     }
     if (_binaryMode) {
         int binaryPower = (_controllerPower > 0 || _ctrlPressure > 0 || _ctrlFlow > 0) ? 100 : 0;
-        _psm.set(binaryPower);
+        writePower(binaryPower);
     } else {
-        _psm.set(static_cast<int>(_power));
+        writePower(static_cast<int>(_power));
     }
 }
 

@@ -9,6 +9,8 @@
 
 #include <memory>
 #include <peripherals/NtcThermistor.h>
+#include <stockboard/StockBoardTemperature.h>
+#include <stockboard/StockNtcSensor.h>
 #include <utility>
 
 constexpr uint32_t ADDON_GEARPUMP = 7;
@@ -25,6 +27,8 @@ GaggiMateController::GaggiMateController(String version) : _version(std::move(ve
 }
 
 bool GaggiMateController::isBondingSwitchOn() const {
+    if (stockBoard) // the steam knob latches, so "held at power-on" is the knob left open
+        return stockBoard->steamKnob();
     uint8_t pin = _config.waterButtonPin > 0 ? _config.waterButtonPin : _config.steamButtonPin;
     pinMode(pin, INPUT_PULLUP);
     for (int i = 0; i < 5; i++) { // active low; require a steady reading so a bouncing contact never opens the window
@@ -40,12 +44,14 @@ void GaggiMateController::setup() {
     hardwareRequests = xQueueCreate(1, sizeof(gm::MachineHardwareSettings));
     configASSERT(hardwareRequests);
     detectBoard();
+    detectStockBoard();
+    detectStockNtcTap();
     // Display UART TX lands here; keep the pin an input until the UART claims it.
     pinMode(_config.ext4Pin, INPUT);
     loadMachineHardware();
     detectAddon();
 
-    if (!_config.capabilites.dualBoiler) {
+    if (!_config.capabilites.dualBoiler && !brewTemperature) { // unless detectStockNtcTap() supplied one
         brewTemperature = std::make_unique<Max31855Thermocouple>(
             _config.maxCsPin, _config.maxMisoPin, _config.maxSckPin, [this](float temperature) { /* noop */ },
             [this]() { thermalRunawayShutdown(); });
@@ -54,7 +60,7 @@ void GaggiMateController::setup() {
         adc = std::make_unique<ADSAdc>(_config.pressureSda, _config.pressureScl, _config.adcRates,
                                        gearpumpAddon ? gearpumpAddon->sharedBusMutex() : nullptr);
         pressureSensor = std::make_unique<PressureSensor>(this->adc.get(), _config.pressureControlRate);
-        if (_config.capabilites.dualBoiler) {
+        if (_config.capabilites.dualBoiler && !stockBoard) {
             this->brewTemperature = std::make_unique<NtcThermistor>(
                 this->adc.get(), 2, [this]() { thermalRunawayShutdown(); }, machineHardware.ntc_brew_nominal_resistance,
                 machineHardware.ntc_brew_series_resistance, machineHardware.ntc_brew_supply_voltage,
@@ -65,6 +71,10 @@ void GaggiMateController::setup() {
                 machineHardware.ntc_steam_beta, _config.ntcTiming[3]);
         }
     }
+    if (stockBoard) {
+        brewTemperature = std::make_unique<StockBoardTemperature>(stockBoard.get(), StockBoard::Channel::Coffee);
+        steamTemperature = std::make_unique<StockBoardTemperature>(stockBoard.get(), StockBoard::Channel::Steam);
+    }
     heater = std::make_unique<Heater>(
         this->brewTemperature.get(), _config.heaterPin, [this]() { thermalRunawayShutdown(); },
         [this](float Kp, float Ki, float Kd, float Kf) { _comms.sendAutotuneResult(Kp, Ki, Kd, Kf); },
@@ -74,9 +84,20 @@ void GaggiMateController::setup() {
             this->steamTemperature.get(), _config.altPin, [this]() { thermalRunawayShutdown(); },
             [this](float Kp, float Ki, float Kd, float Kf) { _comms.sendAutotuneResult(Kp, Ki, Kd, Kf); },
             [this]() { _comms.sendError(ERROR_CODE_AUTOTUNE_TIMEOUT); });
+        if (stockBoard) {
+            StockBoard *board = stockBoard.get();
+            heater->setOutput([board](bool on) { board->setHeater(StockBoard::Channel::Coffee, on); });
+            heater2->setOutput([board](bool on) { board->setHeater(StockBoard::Channel::Steam, on); });
+        }
         heaterCoordinator = std::make_unique<HeaterCoordinator>(heater.get(), heater2.get());
-        refill = std::make_unique<SimpleRelay>(_config.refillPin, _config.valveOn);
-        aux = std::make_unique<SimpleRelay>(_config.auxPin, _config.valveOn);
+        if (stockBoard) {
+            StockBoard *board = stockBoard.get();
+            refill = std::make_unique<SimpleRelay>([](bool) {}); // the thermoblock has no level to refill
+            aux = std::make_unique<SimpleRelay>([board](bool open) { board->setHotWater(open); });
+        } else {
+            refill = std::make_unique<SimpleRelay>(_config.refillPin, _config.valveOn);
+            aux = std::make_unique<SimpleRelay>(_config.auxPin, _config.valveOn);
+        }
         if (machineHardware.steam_level_enabled && _config.waterSensePin != 0)
             waterSense = std::make_unique<DigitalInput>(
                 _config.waterSensePin,
@@ -99,18 +120,27 @@ void GaggiMateController::setup() {
     } else {
         alt = std::make_unique<SimpleRelay>(_config.altPin, _config.altOn);
     }
-    valve = std::make_unique<SimpleRelay>(_config.valvePin, _config.valveOn);
-    if (_config.capabilites.dimming) {
+    if (stockBoard) {
+        StockBoard *board = stockBoard.get();
+        valve = std::make_unique<SimpleRelay>([board](bool open) { board->setBrewValve(open); });
+        pump = std::make_unique<DimmedPump>([board](int power) { board->setPump(power); }, pressureSensor.get(),
+                                            _config.pressureControlRate);
+    } else if (_config.capabilites.dimming) {
+        valve = std::make_unique<SimpleRelay>(_config.valvePin, _config.valveOn);
         pump = std::make_unique<DimmedPump>(_config.pumpPin, _config.pumpSensePin, pressureSensor.get(),
                                             _config.pressureControlRate);
     } else {
+        valve = std::make_unique<SimpleRelay>(_config.valvePin, _config.valveOn);
         pump = std::make_unique<SimplePump>(_config.pumpPin, _config.pumpOn, _config.capabilites.ssrPump ? 1000.0f : 5000.0f);
     }
-    brewBtn =
-        std::make_unique<DigitalInput>(_config.brewButtonPin, [this](const bool state) { _comms.sendButtonState(0, state); });
-    steamBtn =
-        std::make_unique<DigitalInput>(_config.steamButtonPin, [this](const bool state) { _comms.sendButtonState(1, state); });
-    if (_config.waterButtonPin != 0) {
+    // With the stock board the panel buttons arrive over I2C (see StockBoard::start below).
+    if (!stockBoard) {
+        brewBtn = std::make_unique<DigitalInput>(_config.brewButtonPin,
+                                                 [this](const bool state) { _comms.sendButtonState(0, state); });
+        steamBtn = std::make_unique<DigitalInput>(_config.steamButtonPin,
+                                                  [this](const bool state) { _comms.sendButtonState(1, state); });
+    }
+    if (!stockBoard && _config.waterButtonPin != 0) {
         waterBtn = std::make_unique<DigitalInput>(_config.waterButtonPin,
                                                   [this](const bool state) { _comms.sendButtonState(2, state); });
     }
@@ -215,8 +245,14 @@ void GaggiMateController::setup() {
     heater->setup();
     valve->setup();
     pump->setup();
-    brewBtn->setup();
-    steamBtn->setup();
+    if (brewBtn)
+        brewBtn->setup();
+    if (steamBtn)
+        steamBtn->setup();
+    if (stockBoard) {
+        stockBoard->start([this](uint8_t index, bool pressed) { _comms.sendButtonState(index, pressed); },
+                          [this](const char *reason) { thermalRunawayShutdown(); });
+    }
     if (waterBtn != nullptr) {
         waterBtn->setup();
     }
@@ -266,7 +302,7 @@ void GaggiMateController::setup() {
         if (mode == BoilerControlMode::Temperature) {
             if (_config.capabilites.dualBoiler && index == 1) {
                 steamRequestedSetpoint = setpoint;
-                target->setSetpoint(machineHardware.steam_level_enabled && (!steamLevelKnown || steamLevelLow) ? 0.0f : setpoint);
+                target->setSetpoint(steamLevelRequired() && (!steamLevelKnown || steamLevelLow) ? 0.0f : setpoint);
             } else {
                 target->setSetpoint(setpoint);
             }
@@ -469,6 +505,43 @@ void GaggiMateController::sendTankLevel() {
 
 void GaggiMateController::registerBoardConfig(ControllerConfig config) { configs.push_back(config); }
 
+// GemilaiMate: the Gemilai stock board stays in the machine as the power stage; the controller then runs both heaters,
+// the pump and the valves through it and reports a dual-boiler machine (coffee boiler + steam thermoblock).
+void GaggiMateController::detectStockBoard() {
+    if (_config.stockSdaPin == 0 || _config.stockSclPin == 0 || !_config.capabilites.dimming || !_config.capabilites.pressure)
+        return;
+    auto board = std::make_unique<StockBoard>(_config.stockSdaPin, _config.stockSclPin);
+    for (int attempt = 0; attempt < 3; attempt++) {
+        if (board->probe()) {
+            stockBoard = std::move(board);
+            _config.name = "GemilaiMate Stock Board";
+            _config.capabilites.dualBoiler = true;
+            _config.capabilites.stockBoard = true;
+            ESP_LOGI(LOG_TAG, "Using Board: %s on GPIO%u/%u", _config.name.c_str(), _config.stockSdaPin, _config.stockSclPin);
+            return;
+        }
+        delay(200);
+    }
+    ESP_LOGI(LOG_TAG, "No stock board on GPIO%u/%u", _config.stockSdaPin, _config.stockSclPin);
+}
+
+// GemilaiMate with the stock firmware kept: the coffee temperature comes from the stock board's own NTC through an
+// isolated ADS1115 on the same pins instead of a thermocouple; the stock board keeps the steam side.
+void GaggiMateController::detectStockNtcTap() {
+    if (stockBoard || _config.capabilites.dualBoiler || _config.stockSdaPin == 0 || _config.stockSclPin == 0)
+        return;
+    auto tap = std::make_unique<StockNtcSensor>(_config.stockSdaPin, _config.stockSclPin, [this]() { thermalRunawayShutdown(); });
+    for (int attempt = 0; attempt < 3; attempt++) {
+        if (tap->probe()) {
+            brewTemperature = std::move(tap);
+            ESP_LOGI(LOG_TAG, "Coffee temperature from the stock NTC tap on GPIO%u/%u", _config.stockSdaPin, _config.stockSclPin);
+            return;
+        }
+        delay(100);
+    }
+    ESP_LOGI(LOG_TAG, "No stock NTC tap on GPIO%u/%u, using MAX31855", _config.stockSdaPin, _config.stockSclPin);
+}
+
 void GaggiMateController::detectBoard() {
     constexpr int MAX_DETECT_RETRIES = 3;
     pinMode(DETECT_EN_PIN, OUTPUT);
@@ -496,13 +569,18 @@ void GaggiMateController::detectBoard() {
     ESP.restart();
 }
 
+// The Gemilai thermoblock has no level probe; the stored Max default (level sensor on) must not hold its heater off.
+bool GaggiMateController::steamLevelRequired() const { return machineHardware.steam_level_enabled && !stockBoard; }
+
 void GaggiMateController::updateDualBoilerOutputs(unsigned long now) {
     const bool safe = errorState == ERROR_CODE_NONE && hardwareSessionReady;
-    const float target = safe && (!machineHardware.steam_level_enabled || (steamLevelKnown && !steamLevelLow))
+    const float target = safe && (!steamLevelRequired() || (steamLevelKnown && !steamLevelLow))
                              ? steamRequestedSetpoint.load()
                              : 0.0f;
     if (heater2->getSetpoint() != target)
         heater2->setSetpoint(target);
+    if (stockBoard)
+        stockBoard->setSteamTarget(target);
     const bool fault = !safe || (machineHardware.tank_level_enabled && !tankLevelOK);
     if (lights)
         lights->update(now, fault, safe);
@@ -543,6 +621,8 @@ void GaggiMateController::clearRetainedOutputDemands() { steamRequestedSetpoint 
 
 void GaggiMateController::stopOutputs() {
     clearRetainedOutputDemands();
+    if (stockBoard)
+        stockBoard->stop();
     this->heater->stop();
     this->pump->setPower(0);
     this->valve->set(false);
@@ -583,6 +663,8 @@ void GaggiMateController::thermalRunawayShutdown() {
         return;
     clearRetainedOutputDemands();
     ESP_LOGE(LOG_TAG, "Thermal runaway detected! Turning off heater and pump!\n");
+    if (stockBoard)
+        stockBoard->stop();
     // Turn off the heater and pump immediately
     this->heater->stop();
     this->pump->setPower(0);
