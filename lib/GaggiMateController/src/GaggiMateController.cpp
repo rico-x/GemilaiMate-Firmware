@@ -29,6 +29,8 @@ GaggiMateController::GaggiMateController(String version) : _version(std::move(ve
 bool GaggiMateController::isBondingSwitchOn() const {
     if (stockBoard) // the steam knob latches, so "held at power-on" is the knob left open
         return stockBoard->steamKnob();
+    if (stockTap)
+        return stockTap->steamKnob();
     uint8_t pin = _config.waterButtonPin > 0 ? _config.waterButtonPin : _config.steamButtonPin;
     pinMode(pin, INPUT_PULLUP);
     for (int i = 0; i < 5; i++) { // active low; require a steady reading so a bouncing contact never opens the window
@@ -133,14 +135,14 @@ void GaggiMateController::setup() {
         valve = std::make_unique<SimpleRelay>(_config.valvePin, _config.valveOn);
         pump = std::make_unique<SimplePump>(_config.pumpPin, _config.pumpOn, _config.capabilites.ssrPump ? 1000.0f : 5000.0f);
     }
-    // With the stock board the panel buttons arrive over I2C (see StockBoard::start below).
-    if (!stockBoard) {
+    // With the stock board or the NTC tap the panel buttons arrive over I2C (see StockBoard::start and the tap below).
+    if (!stockBoard && !stockTap) {
         brewBtn = std::make_unique<DigitalInput>(_config.brewButtonPin,
                                                  [this](const bool state) { _comms.sendButtonState(0, state); });
         steamBtn = std::make_unique<DigitalInput>(_config.steamButtonPin,
                                                   [this](const bool state) { _comms.sendButtonState(1, state); });
     }
-    if (!stockBoard && _config.waterButtonPin != 0) {
+    if (!stockBoard && !stockTap && _config.waterButtonPin != 0) {
         waterBtn = std::make_unique<DigitalInput>(_config.waterButtonPin,
                                                   [this](const bool state) { _comms.sendButtonState(2, state); });
     }
@@ -241,6 +243,8 @@ void GaggiMateController::setup() {
             else if (channel < SYSTEM_LED_CHANNEL && ledController)
                 ledController->setChannel(channel, brightness);
         });
+    if (stockTap)
+        stockTap->setButtonCallback([this](uint8_t index, bool pressed) { _comms.sendButtonState(index, pressed); });
     brewTemperature->setup();
     heater->setup();
     valve->setup();
@@ -533,6 +537,7 @@ void GaggiMateController::detectStockNtcTap() {
     auto tap = std::make_unique<StockNtcSensor>(_config.stockSdaPin, _config.stockSclPin, [this]() { thermalRunawayShutdown(); });
     for (int attempt = 0; attempt < 3; attempt++) {
         if (tap->probe()) {
+            stockTap = tap.get();
             brewTemperature = std::move(tap);
             ESP_LOGI(LOG_TAG, "Coffee temperature from the stock NTC tap on GPIO%u/%u", _config.stockSdaPin, _config.stockSclPin);
             return;

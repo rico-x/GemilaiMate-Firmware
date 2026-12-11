@@ -20,6 +20,7 @@
 #include <peripherals/SimpleRelay.h>
 #include <peripherals/addons/GearpumpAddon.h>
 #include <stockboard/StockBoard.h>
+#include <stockboard/StockNtcSensor.h>
 #include <vector>
 
 constexpr double PING_TIMEOUT_SECONDS = 20.0;
@@ -99,6 +100,7 @@ class GaggiMateController {
 
     std::unique_ptr<GearpumpAddon> gearpumpAddon;
     std::unique_ptr<StockBoard> stockBoard;
+    StockNtcSensor *stockTap = nullptr; // owned by brewTemperature when the NTC tap was found
 
     std::array<char, 128> albaSwTxBuffer{};
     std::array<char, 128> albaSwRxBuffer{};

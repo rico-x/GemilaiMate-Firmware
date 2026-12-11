@@ -2,7 +2,8 @@
 
 // Coffee boiler temperature taken from the Gemilai stock board's own NTC while the stock firmware keeps running:
 // an ADS1115 on the stock side measures the NTC divider node and the 5 V that feeds it, so the ratio matches what the
-// stock MCU's ADC sees. Contract and wiring: docs/stock-ntc-tap.md. STL only, covered by the host tests.
+// stock MCU's ADC sees. The two spare inputs read the panel: the Power/S1/S2 resistor ladder and the steam knob switch.
+// Contract and wiring: docs/stock-ntc-tap.md. STL only, covered by the host tests.
 
 #include <cmath>
 #include <cstdint>
@@ -23,13 +24,16 @@ inline constexpr uint8_t regConversion = 0x00;
 inline constexpr uint8_t regConfig = 0x01;
 inline constexpr uint8_t nodeChannel = 0;   // AIN0: NTC divider node
 inline constexpr uint8_t supplyChannel = 1; // AIN1: the 5 V feeding the pull-up
-inline constexpr uint32_t conversionMs = 9; // 128 SPS
+inline constexpr uint8_t ladderChannel = 2; // AIN2: Power/S1/S2 resistor ladder (PCB-C.2)
+inline constexpr uint8_t knobChannel = 3;   // AIN3: steam knob switch line (SW)
+inline constexpr uint32_t conversionMs = 9;     // 128 SPS, temperature
+inline constexpr uint32_t fastConversionMs = 2; // 860 SPS, panel levels
 inline constexpr float fullScaleVolts = 6.144f;
 
-// Single-shot AINx against GND, +-6.144 V, 128 SPS, comparator off.
-inline constexpr uint16_t singleShotConfig(uint8_t channel) {
+// Single-shot AINx against GND, +-6.144 V, comparator off; 128 SPS, or 860 SPS when fast.
+inline constexpr uint16_t singleShotConfig(uint8_t channel, bool fast = false) {
     return static_cast<uint16_t>((1u << 15) | ((0b100u | (channel & 0b11u)) << 12) | (0b000u << 9) | (1u << 8) |
-                                 (0b100u << 5) | 0b11u);
+                                 ((fast ? 0b111u : 0b100u) << 5) | 0b11u);
 }
 
 inline float countsToVolts(int16_t counts) { return counts * fullScaleVolts / 32768.0f; }
@@ -71,6 +75,94 @@ inline TapReading convertTap(float nodeVolts, float supplyVolts, const NtcDivide
     reading.temperature = ntcTemperature(divider.pullupOhms * ratio / (1.0f - ratio), divider);
     return reading;
 }
+
+// Panel buttons. CRM3007L README: Power, S1 and S2 each connect PCB-C.1 (5 V) to the analog line through 1, 10 and
+// 30 kOhm, with 10 kOhm to GND on the input. Check the values on our board revision.
+struct LadderDivider {
+    float pulldownOhms = 10000.0f;
+    float powerOhms = 1000.0f;
+    float s1Ohms = 10000.0f;
+    float s2Ohms = 30000.0f;
+};
+
+struct PanelButtons {
+    bool s1 = false;
+    bool s2 = false;
+    bool power = false;
+    bool operator==(const PanelButtons &other) const {
+        return s1 == other.s1 && s2 == other.s2 && power == other.power;
+    }
+};
+
+// Farther than this from every expected level (a contact in transition, a misread) the sample is dropped.
+inline constexpr float ladderTolerance = 0.06f;
+
+inline float ladderRatio(float buttonOhms, const LadderDivider &divider) {
+    return divider.pulldownOhms / (divider.pulldownOhms + buttonOhms);
+}
+
+// Line voltage as a fraction of the 5 V to the pressed buttons. S1 + S2 together is a level of its own; Power with
+// anything else reads as Power alone, as on the stock board.
+inline bool decodeLadder(float ratio, const LadderDivider &divider, PanelButtons &buttons) {
+    struct Level {
+        float ratio;
+        PanelButtons buttons;
+    };
+    const float s1AndS2 = divider.s1Ohms * divider.s2Ohms / (divider.s1Ohms + divider.s2Ohms);
+    const Level levels[] = {{0.0f, {false, false, false}},
+                            {ladderRatio(divider.s2Ohms, divider), {false, true, false}},
+                            {ladderRatio(divider.s1Ohms, divider), {true, false, false}},
+                            {ladderRatio(s1AndS2, divider), {true, true, false}},
+                            {ladderRatio(divider.powerOhms, divider), {false, false, true}}};
+    const Level *best = nullptr;
+    for (const auto &level : levels) {
+        if (best == nullptr || std::fabs(ratio - level.ratio) < std::fabs(ratio - best->ratio))
+            best = &level;
+    }
+    if (!(std::fabs(ratio - best->ratio) <= ladderTolerance))
+        return false;
+    buttons = best->buttons;
+    return true;
+}
+
+// The steam knob switch is active low (CRM3007L README): an open knob pulls SW to GND. Levels in between are dropped.
+inline constexpr float knobOpenBelow = 0.2f;
+inline constexpr float knobClosedAbove = 0.5f;
+
+inline bool decodeKnob(float ratio, bool &open) {
+    if (ratio <= knobOpenBelow) {
+        open = true;
+        return true;
+    }
+    if (ratio >= knobClosedAbove) {
+        open = false;
+        return true;
+    }
+    return false;
+}
+
+// Takes a new state after `needed` equal samples in a row; returns true when the state changed.
+template <typename T> struct Debounce {
+    T state{};
+    T candidate{};
+    uint8_t count = 0;
+
+    bool update(const T &sample, uint8_t needed) {
+        if (sample == state) {
+            count = 0;
+            return false;
+        }
+        if (count == 0 || !(sample == candidate)) {
+            candidate = sample;
+            count = 0;
+        }
+        if (++count < needed)
+            return false;
+        state = sample;
+        count = 0;
+        return true;
+    }
+};
 
 inline const char *tapFaultName(TapFault fault) {
     switch (fault) {
