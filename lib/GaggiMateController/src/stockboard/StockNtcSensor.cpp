@@ -19,15 +19,15 @@ StockNtcSensor::~StockNtcSensor() {
     wire.end(); // release the pins without pull-ups when no tap was found
 }
 
-bool StockNtcSensor::readVolts(uint8_t channel, float &volts) {
-    const uint16_t config = ads1115::singleShotConfig(channel);
+bool StockNtcSensor::readVolts(uint8_t channel, float &volts, bool fast) {
+    const uint16_t config = ads1115::singleShotConfig(channel, fast);
     wire.beginTransmission(ads1115::address);
     wire.write(ads1115::regConfig);
     wire.write(static_cast<uint8_t>(config >> 8));
     wire.write(static_cast<uint8_t>(config & 0xFF));
     if (wire.endTransmission() != 0)
         return false;
-    delay(ads1115::conversionMs);
+    delay(fast ? ads1115::fastConversionMs : ads1115::conversionMs);
     wire.beginTransmission(ads1115::address);
     wire.write(ads1115::regConversion);
     if (wire.endTransmission(false) != 0 || wire.requestFrom(ads1115::address, static_cast<uint8_t>(2)) != 2)
@@ -52,6 +52,19 @@ bool StockNtcSensor::probe() {
         ESP_LOGI(LOG_TAG, "Stock NTC tap: %.3f V / %.3f V, %.1f C (%s)", node, supply, reading.temperature,
                  tapFaultName(reading.fault));
     }
+    float ladder = NAN;
+    float knobVolts = NAN;
+    readVolts(ads1115::ladderChannel, ladder);
+    readVolts(ads1115::knobChannel, knobVolts);
+    bool open = false;
+    const bool knobKnown = decodeKnob(knobVolts / supply, open);
+    if (knobKnown) {
+        knob.state = open;
+        knobOpen = open;
+    }
+    ESP_LOGI(LOG_TAG, "Stock panel: buttons %.3f V, steam knob %.3f V (%s)", ladder, knobVolts,
+             knobKnown ? (open ? "open" : "closed") : "unknown");
+    lastSupply = supply;
     return true;
 }
 
@@ -75,17 +88,27 @@ void StockNtcSensor::setup() {
     xTaskCreate(monitorTask, "StockNtc::monitor", configMINIMAL_STACK_SIZE * 4, this, 1, &taskHandle);
 }
 
+// Every panelIntervalMs: the panel, and the temperature on every tick that completes its own interval.
 void StockNtcSensor::loop() {
+    const uint32_t ticksPerTemperature = std::max<uint32_t>(1u, (timing.updateIntervalMs + panelIntervalMs / 2) / panelIntervalMs);
+    if (tick++ % ticksPerTemperature == 0)
+        loopTemperature();
+    loopPanel();
+}
+
+void StockNtcSensor::loopTemperature() {
     if (fault)
         return; // latched until restart, like NtcThermistor
     const uint32_t now = millis();
     float node = 0.0f;
     float supply = 0.0f;
     if (!readVolts(ads1115::supplyChannel, supply) || !readVolts(ads1115::nodeChannel, node)) {
+        lastSupply = NAN;
         if (now - lastFreshMs >= staleTimeoutMs)
             fail("ADS1115 stopped answering");
         return;
     }
+    lastSupply = supply >= tapSupplyMin && supply <= tapSupplyMax ? supply : NAN;
     const uint32_t elapsedMs = now - lastSampleMs;
     lastSampleMs = now;
     const auto reading = convertTap(node, supply, divider);
@@ -106,11 +129,44 @@ void StockNtcSensor::loop() {
         fail("maximum safe temperature exceeded");
 }
 
+void StockNtcSensor::loopPanel() {
+    if (!std::isfinite(lastSupply))
+        return; // no trusted 5 V to compare against
+    float volts = 0.0f;
+    PanelButtons sample;
+    if (readVolts(ads1115::ladderChannel, volts, true) && decodeLadder(volts / lastSupply, ladderDivider, sample)) {
+        const PanelButtons before = panel.state;
+        if (panel.update(sample, panelDebounceSamples)) {
+            const PanelButtons &now = panel.state;
+            ESP_LOGI(LOG_TAG, "Stock panel: S1 %d, S2 %d, Power %d (%.3f V)", now.s1, now.s2, now.power, volts);
+            if (buttonCallback && now.s1 != before.s1)
+                buttonCallback(s1Index, now.s1);
+            if (buttonCallback && now.s2 != before.s2)
+                buttonCallback(s2Index, now.s2);
+        }
+    }
+    if (knobReleaseIn > 0) { // a turn is being reported; the next one waits until its release has gone out
+        if (--knobReleaseIn == 0 && buttonCallback)
+            buttonCallback(knobIndex, false);
+        return;
+    }
+    bool open = false;
+    if (readVolts(ads1115::knobChannel, volts, true) && decodeKnob(volts / lastSupply, open) &&
+        knob.update(open, panelDebounceSamples)) {
+        knobOpen = open;
+        ESP_LOGI(LOG_TAG, "Stock panel: steam knob %s (%.3f V)", open ? "open" : "closed", volts);
+        if (buttonCallback) { // one momentary press per turn: opening enters steam mode, closing leaves it
+            buttonCallback(knobIndex, true);
+            knobReleaseIn = knobPulseTicks;
+        }
+    }
+}
+
 [[noreturn]] void StockNtcSensor::monitorTask(void *arg) {
     auto *sensor = static_cast<StockNtcSensor *>(arg);
     TickType_t lastWake = xTaskGetTickCount();
     while (true) {
         sensor->loop();
-        xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(sensor->timing.updateIntervalMs));
+        xTaskDelayUntil(&lastWake, pdMS_TO_TICKS(panelIntervalMs));
     }
 }
