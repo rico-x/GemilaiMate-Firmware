@@ -5,12 +5,18 @@
 #include "PressureSensor.h"
 #include "Pump.h"
 #include <Arduino.h>
+#include <functional>
+#include <memory>
 
 class DimmedPump : public Pump {
   public:
     enum class ControlMode { POWER, PRESSURE, FLOW };
 
+    // Pump power 0..100 for a driver that does its own phase or cycle control, e.g. the Gemilai stock board.
+    using output_t = std::function<void(int power)>;
+
     DimmedPump(uint8_t ssr_pin, uint8_t sense_pin, PressureSensor *pressureSensor, PressureControlRate controlRate);
+    DimmedPump(output_t output, PressureSensor *pressureSensor, PressureControlRate controlRate);
     ~DimmedPump() = default;
 
     void setup() override;
@@ -45,7 +51,8 @@ class DimmedPump : public Pump {
   private:
     uint8_t _ssr_pin;
     uint8_t _sense_pin;
-    PSM _psm;
+    std::unique_ptr<PSM> _psm; // null when _output drives the pump
+    output_t _output;
     PressureSensor *_pressureSensor;
     const PressureControlRate _controlRate;
     PressureController _pressureController;
@@ -73,6 +80,7 @@ class DimmedPump : public Pump {
     static constexpr float MAX_FREQ = 60.0f;
 
     void updatePower(bool freshPressure, float sampleTime, float elapsed);
+    void writePower(int power);
     int64_t _lastUpdateUs = 0;
     void onPressureUpdate(float pressure);
 

@@ -14,7 +14,8 @@ Heater::Heater(TemperatureSensor *sensor, uint8_t heaterPin, const heater_error_
 }
 
 void Heater::setup() {
-    pinMode(heaterPin, OUTPUT);
+    if (!outputSink)
+        pinMode(heaterPin, OUTPUT);
     setupPid();
     xTaskCreate(loopTask, "Heater::loop", configMINIMAL_STACK_SIZE * 4, this, 1, &taskHandle);
 }
@@ -241,7 +242,12 @@ void Heater::requestOutput(bool on) {
         writeOutput(on);
 }
 
-void Heater::writeOutput(bool on) { digitalWrite(heaterPin, on ? HIGH : LOW); }
+void Heater::writeOutput(bool on) {
+    if (outputSink)
+        outputSink(on);
+    else
+        digitalWrite(heaterPin, on ? HIGH : LOW);
+}
 
 void Heater::plot(float optimumOutput, float outputScale, uint8_t everyNth) {
     if (plotCount >= everyNth) {
