@@ -2,8 +2,8 @@
 #define STOCKNTCSENSOR_H
 
 // Coffee boiler temperature from the stock board's NTC (stock firmware untouched): an ADS1115 powered from the stock
-// board's 5 V and isolated from the controller (ISO1540 class) sits on the J18 I2C pins. Its spare inputs read the
-// panel buttons and the steam knob. See NtcTap.h and docs/stock-ntc-tap.md.
+// board's 5 V and isolated from the controller (ISO1540 class) sits on the J18 I2C pins. The same ADC reads the steam
+// block NTC for display, the panel buttons and the steam knob. See NtcTap.h and docs/stock-ntc-tap.md.
 
 #include "NtcTap.h"
 #include <Arduino.h>
@@ -33,12 +33,15 @@ class StockNtcSensor : public TemperatureSensor {
     StockNtcSensor(const StockNtcSensor &) = delete;
     StockNtcSensor &operator=(const StockNtcSensor &) = delete;
 
-    // Before setup(): true when an ADS1115 answers and reads a plausible 5 V rail on AIN1. Also takes the first
-    // steam knob reading, so steamKnob() is valid right after.
+    // Before setup(): true when an ADS1115 answers and AIN3 gives a plausible 5 V rail. Also takes the first steam
+    // knob reading, so steamKnob() is valid right after.
     bool probe();
     // Before setup().
     void setButtonCallback(button_callback_t callback) { buttonCallback = std::move(callback); }
     bool steamKnob() const { return knobOpen.load(); }
+    // Steam block temperature for display only: the stock board keeps the steam heating, nothing here acts on it.
+    float steamTemperature() const { return steamValid() ? steamTemp.load() : 0.0f; }
+    bool steamValid() const { return steamInitialized.load() && millis() - steamFreshMs.load() < staleTimeoutMs; }
 
     float read() override;
     bool isErrorState() override;
@@ -46,9 +49,12 @@ class StockNtcSensor : public TemperatureSensor {
 
   private:
     bool readVolts(uint8_t channel, float &volts, bool fast = false);
+    float freshSupply(uint32_t now) const;
     void loop();
     void loopTemperature();
+    void loopSteam(uint32_t now, float supply);
     void loopPanel();
+    void loopKnobPulse();
     void fail(const char *reason);
     [[noreturn]] static void monitorTask(void *arg);
 
@@ -58,6 +64,7 @@ class StockNtcSensor : public TemperatureSensor {
     error_callback_t errorCallback;
     button_callback_t buttonCallback;
     gm_stockboard::NtcDivider divider;
+    gm_stockboard::NtcDivider steamDivider = gm_stockboard::steamNtcDivider();
     gm_stockboard::LadderDivider ladderDivider;
     NtcTiming timing;
     NtcFaultWindow faultWindow;
@@ -70,18 +77,28 @@ class StockNtcSensor : public TemperatureSensor {
     uint32_t lastSampleMs = 0;
     uint32_t staleTimeoutMs = 1000;
     uint32_t tick = 0;
-    float lastSupply = NAN; // 5 V of the last temperature cycle, the reference for the panel levels
+
+    // The 5 V comes from AIN3 on every panel tick; the temperatures use it only while it is this fresh.
+    static constexpr uint32_t supplyMaxAgeMs = 250;
+    gm_stockboard::SupplyKnob supplyKnob;
+    uint32_t supplyMs = 0;
+
+    std::atomic<float> steamTemp{0.0f};
+    std::atomic<bool> steamInitialized{false};
+    std::atomic<uint32_t> steamFreshMs{0};
+    bool steamFaultLogged = false;
 
     // Two equal samples 25 ms apart: a press of 50 ms or longer is seen, a transition of the ladder is not.
     static constexpr uint32_t panelIntervalMs = 25;
     static constexpr uint8_t panelDebounceSamples = 2;
-    // Button reports coalesce per index in the outbound queue, which sends one frame at a time and waits for its
-    // ACK, so the knob's release goes out 400 ms after its press.
-    static constexpr uint8_t knobPulseTicks = 16;
-    uint8_t knobReleaseIn = 0;
     gm_stockboard::Debounce<gm_stockboard::PanelButtons> panel;
-    gm_stockboard::Debounce<bool> knob;
     std::atomic<bool> knobOpen{false};
+    // Button reports coalesce per index in the outbound queue, which sends one frame at a time and waits for its
+    // ACK: the knob's press is held 400 ms, and the next press waits as long after the release.
+    static constexpr uint8_t knobPulseTicks = 16;
+    uint8_t knobPulseTimer = 0;
+    bool knobReleasePending = false;
+    bool knobTurnPending = false; // two quick turns cancel out, like two presses of a momentary steam button
 
     const char *LOG_TAG = "StockNtc";
 };

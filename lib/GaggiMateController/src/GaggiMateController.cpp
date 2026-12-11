@@ -716,14 +716,15 @@ void GaggiMateController::sendSensorData() {
     p.content.sensor.has_steam_boiler_low = waterSense != nullptr && steamLevelKnown.load();
     p.content.sensor.steam_boiler_low = steamLevelLow.load();
     p.content.sensor.tank_level_ok = tankLevelOK;
-    p.content.sensor.boilers_count = _config.capabilites.dualBoiler ? 2 : 1; // boiler 0; schema allows more
+    // Boiler 1 is the steam boiler; with the NTC tap it is the stock steam block, reported for display only.
+    p.content.sensor.boilers_count = _config.capabilites.dualBoiler || stockTap ? 2 : 1; // schema allows more
     p.content.sensor.boilers[0].index = 0;
     p.content.sensor.boilers[0].temperature = this->brewTemperature->read();
     p.content.sensor.boilers[0].pressure = pressure;
     p.content.sensor.boilers[0].power = heaterPower;
-    if (_config.capabilites.dualBoiler) {
+    if (_config.capabilites.dualBoiler || stockTap) {
         p.content.sensor.boilers[1].index = 1;
-        p.content.sensor.boilers[1].temperature = this->steamTemperature->read();
+        p.content.sensor.boilers[1].temperature = stockTap ? stockTap->steamTemperature() : this->steamTemperature->read();
         p.content.sensor.boilers[1].pressure = 0.0f;
     }
     p.content.sensor.puck_flow = puckFlow;

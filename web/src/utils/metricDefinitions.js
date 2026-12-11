@@ -88,6 +88,17 @@ export const METRIC_DEFINITIONS = [
     disabled: ds => ds.mode === 0 || !ds.systemReady || ds.steamControlsAvailable === false,
   },
   {
+    // A single-boiler controller with the stock NTC tap reports the machine's own steam block: read-only, the
+    // stock board heats it.
+    id: 'steamblock',
+    labelMsg: msg`Steam Temp`,
+    required: true,
+    available: ds => !ds.dualBoiler && (ds.currentSteamTemperature ?? 0) > 0,
+    getValue: ds => `${(ds.currentSteamTemperature ?? 0).toFixed(1)}°`,
+    unit: '°C',
+    adjustable: () => false,
+  },
+  {
     id: 'pumppower',
     labelMsg: msg`Pump Power`,
     required: false,

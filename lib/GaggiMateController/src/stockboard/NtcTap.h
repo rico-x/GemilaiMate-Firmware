@@ -1,9 +1,10 @@
 #pragma once
 
-// Coffee boiler temperature taken from the Gemilai stock board's own NTC while the stock firmware keeps running:
-// an ADS1115 on the stock side measures the NTC divider node and the 5 V that feeds it, so the ratio matches what the
-// stock MCU's ADC sees. The two spare inputs read the panel: the Power/S1/S2 resistor ladder and the steam knob switch.
-// Contract and wiring: docs/stock-ntc-tap.md. STL only, covered by the host tests.
+// Coffee boiler and steam block temperatures taken from the Gemilai stock board's own NTCs while the stock firmware
+// keeps running: an ADS1115 on the stock side measures both NTC divider nodes and the 5 V that feeds them, so the
+// ratios match what the stock MCU's ADC sees. The same ADC reads the panel: the Power/S1/S2 resistor ladder, and the
+// steam knob switch, which shares its input with the 5 V. Contract and wiring: docs/stock-ntc-tap.md. STL only, covered
+// by the host tests.
 
 #include <cmath>
 #include <cstdint>
@@ -18,14 +19,23 @@ struct NtcDivider {
     float beta = 4262.0f;
 };
 
+// The steam block NTC on the same kind of divider, fitted to the steam column of the same table: 50..110 C within
+// 0.55 C. Above 110 C, where the block works, the Beta model extrapolates.
+inline NtcDivider steamNtcDivider() {
+    NtcDivider divider;
+    divider.r25Ohms = 10397.0f;
+    divider.beta = 4268.0f;
+    return divider;
+}
+
 namespace ads1115 {
 inline constexpr uint8_t address = 0x48; // ADDR to GND
 inline constexpr uint8_t regConversion = 0x00;
 inline constexpr uint8_t regConfig = 0x01;
-inline constexpr uint8_t nodeChannel = 0;   // AIN0: NTC divider node
-inline constexpr uint8_t supplyChannel = 1; // AIN1: the 5 V feeding the pull-up
-inline constexpr uint8_t ladderChannel = 2; // AIN2: Power/S1/S2 resistor ladder (PCB-C.2)
-inline constexpr uint8_t knobChannel = 3;   // AIN3: steam knob switch line (SW)
+inline constexpr uint8_t nodeChannel = 0;       // AIN0: coffee NTC divider node (NTC1)
+inline constexpr uint8_t steamChannel = 1;      // AIN1: steam block NTC divider node (NTC2)
+inline constexpr uint8_t ladderChannel = 2;     // AIN2: Power/S1/S2 resistor ladder (PCB-C.2)
+inline constexpr uint8_t supplyKnobChannel = 3; // AIN3: the 5 V and the steam knob switch (SW), see SupplyKnob
 inline constexpr uint32_t conversionMs = 9;     // 128 SPS, temperature
 inline constexpr uint32_t fastConversionMs = 2; // 860 SPS, panel levels
 inline constexpr float fullScaleVolts = 6.144f;
@@ -125,22 +135,6 @@ inline bool decodeLadder(float ratio, const LadderDivider &divider, PanelButtons
     return true;
 }
 
-// The steam knob switch is active low (CRM3007L README): an open knob pulls SW to GND. Levels in between are dropped.
-inline constexpr float knobOpenBelow = 0.2f;
-inline constexpr float knobClosedAbove = 0.5f;
-
-inline bool decodeKnob(float ratio, bool &open) {
-    if (ratio <= knobOpenBelow) {
-        open = true;
-        return true;
-    }
-    if (ratio >= knobClosedAbove) {
-        open = false;
-        return true;
-    }
-    return false;
-}
-
 // Takes a new state after `needed` equal samples in a row; returns true when the state changed.
 template <typename T> struct Debounce {
     T state{};
@@ -161,6 +155,47 @@ template <typename T> struct Debounce {
         state = sample;
         count = 0;
         return true;
+    }
+};
+
+// AIN3 sits behind 100 kOhm from the 5 V and 100 kOhm from SW. The steam knob switch is active low (CRM3007L README):
+// a closed knob leaves SW pulled up to the same 5 V, no current flows and AIN3 reads the rail; an open knob grounds SW
+// and AIN3 reads the rail through the 1:1 divider. Either way the reading gives the 5 V, and its level gives the knob.
+inline constexpr float knobSplitVolts = 3.75f; // open is at most 5.5 V * 0.55, closed at least 4.5 V
+inline constexpr float supplyKnobMinVolts = 1.5f; // below this SW or the tap wiring is broken
+inline constexpr float knobOpenRatioNominal = 0.5f;
+inline constexpr float knobOpenRatioMin = 0.45f;
+inline constexpr float knobOpenRatioMax = 0.55f;
+
+struct SupplyKnob {
+    float openRatio = knobOpenRatioNominal; // refined on every turn of the knob, the 5 V barely moves meanwhile
+    Debounce<bool> knob;                    // state: open
+    float lastVolts = NAN;                  // last sample of the confirmed knob state
+    float supply = NAN;
+
+    struct Result {
+        bool valid = false;   // `supply` was updated from this sample
+        bool changed = false; // the knob state changed
+    };
+
+    // A sample of the other knob state is not used for the 5 V until the state is confirmed.
+    Result update(float volts, uint8_t debounceSamples) {
+        Result result;
+        if (!(volts >= supplyKnobMinVolts))
+            return result;
+        const bool open = volts < knobSplitVolts;
+        result.changed = knob.update(open, debounceSamples);
+        if (open != knob.state)
+            return result;
+        if (result.changed && std::isfinite(lastVolts)) {
+            const float ratio = open ? volts / lastVolts : lastVolts / volts;
+            if (ratio >= knobOpenRatioMin && ratio <= knobOpenRatioMax)
+                openRatio = 0.7f * openRatio + 0.3f * ratio;
+        }
+        lastVolts = volts;
+        supply = open ? volts / openRatio : volts;
+        result.valid = true;
+        return result;
     }
 };
 
