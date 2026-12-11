@@ -941,8 +941,13 @@ void DefaultUI::updateProfileInfo() {
 
 void DefaultUI::updateBoiler() {
     const ::Settings &settings = controller->getSettings();
-    bool showSteamTemp = dualBoiler && currentScreen == SCREEN_ID_STEAM_SCREEN;
-    boiler.current_temperature(showSteamTemp ? controller->getCurrentSteamTemp() : controller->getCurrentTemp());
+    const bool onSteamScreen = currentScreen == SCREEN_ID_STEAM_SCREEN;
+    bool showSteamTemp = dualBoiler && onSteamScreen;
+    // A single-boiler controller may still report the machine's own steam block (stock NTC tap): show it on the steam
+    // screen. The target stays the controller's, which is the steam target in steam mode anyway.
+    const bool showSteamBlock = !dualBoiler && onSteamScreen && controller->getCurrentSteamTemp() > 0.0f;
+    boiler.current_temperature(showSteamTemp || showSteamBlock ? controller->getCurrentSteamTemp()
+                                                               : controller->getCurrentTemp());
     boiler.target_temperature(showSteamTemp ? controller->getTargetSteamTemp() : controller->getTargetTemp());
     boiler.current_pressure(pressure);
     boiler.target_pressure(controller->getTargetPressure());

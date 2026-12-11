@@ -1,4 +1,4 @@
-// Unit tests: coffee temperature and panel buttons from the Gemilai stock board through an ADS1115 tap.
+// Unit tests: coffee and steam temperatures and the panel from the Gemilai stock board through an ADS1115 tap.
 // Host-side, no ESP32/Arduino runtime -- pio test -e native -f test_stock_ntc_tap.
 
 #include <stockboard/NtcTap.h>
@@ -36,6 +36,22 @@ static void test_matches_the_stock_lookup_table() {
         TEST_ASSERT_TRUE(reading.fault == TapFault::None);
         TEST_ASSERT_FLOAT_WITHIN(0.15f, row[1] / 10.0f, reading.temperature);
     }
+}
+
+static void test_steam_block_table() {
+    // CRM3007L.FW steam column: {adc, deci-degrees}.
+    const int table[][2] = {{3167, 500}, {2858, 600}, {2518, 700}, {2165, 800}, {1960, 860}, {1892, 880},
+                            {1826, 900}, {1761, 920}, {1698, 940}, {1635, 960}, {1511, 1000}, {1227, 1100}};
+    const NtcDivider divider = steamNtcDivider();
+    for (const auto &row : table) {
+        const auto reading = convertTap(nodeForAdc(row[0]), 5.0f, divider);
+        TEST_ASSERT_TRUE(reading.fault == TapFault::None);
+        TEST_ASSERT_FLOAT_WITHIN(0.55f, row[1] / 10.0f, reading.temperature);
+    }
+    // Working range of the block, extrapolated: 140 C sits at about 0.16 of the rail.
+    const auto hot = convertTap(5.0f * 0.162f, 5.0f, divider);
+    TEST_ASSERT_TRUE(hot.fault == TapFault::None);
+    TEST_ASSERT_FLOAT_WITHIN(0.5f, 140.0f, hot.temperature);
 }
 
 static void test_ratio_cancels_the_supply() {
@@ -103,15 +119,57 @@ static void test_ladder_tolerates_resistor_spread() {
     TEST_ASSERT_TRUE(decodeLadder(9.5f / (9.5f + 1.05f), divider, buttons) && same(buttons, false, false, true));
 }
 
-static void test_knob() {
-    bool open = false;
-    TEST_ASSERT_TRUE(decodeKnob(0.02f, open) && open);
-    TEST_ASSERT_TRUE(decodeKnob(0.98f, open) && !open);
-    TEST_ASSERT_TRUE(decodeKnob(3.3f / 5.0f, open) && !open); // a 3.3 V pull-up still reads closed
-    open = true;
-    TEST_ASSERT_FALSE(decodeKnob(0.35f, open));
-    TEST_ASSERT_FALSE(decodeKnob(NAN, open));
-    TEST_ASSERT_TRUE(open); // untouched
+static void test_supply_knob_closed() {
+    SupplyKnob sk;
+    auto r = sk.update(4.98f, 2);
+    TEST_ASSERT_TRUE(r.valid);
+    TEST_ASSERT_FALSE(r.changed);
+    TEST_ASSERT_FALSE(sk.knob.state);
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 4.98f, sk.supply);
+}
+
+static void test_supply_knob_turns() {
+    SupplyKnob sk;
+    sk.update(5.0f, 2);
+    auto r = sk.update(2.5f, 2); // first open sample: not confirmed, the 5 V stays
+    TEST_ASSERT_FALSE(r.valid);
+    TEST_ASSERT_FALSE(r.changed);
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 5.0f, sk.supply);
+    r = sk.update(2.5f, 2);
+    TEST_ASSERT_TRUE(r.valid && r.changed);
+    TEST_ASSERT_TRUE(sk.knob.state);
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 5.0f, sk.supply);
+    sk.update(4.9f, 2);
+    r = sk.update(4.9f, 2);
+    TEST_ASSERT_TRUE(r.valid && r.changed);
+    TEST_ASSERT_FALSE(sk.knob.state);
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 4.9f, sk.supply);
+}
+
+static void test_supply_knob_learns_the_divider() {
+    SupplyKnob sk;
+    // 1 % resistors the wrong way round: the open level is 0.51 of the rail.
+    for (int turn = 0; turn < 20; turn++) {
+        sk.update(5.0f, 1);
+        sk.update(2.55f, 1);
+    }
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.51f, sk.openRatio);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 5.0f, sk.supply);
+    // A ratio no 1:1 divider gives is not learned.
+    SupplyKnob odd;
+    odd.update(5.0f, 1);
+    odd.update(3.5f, 1);
+    TEST_ASSERT_FLOAT_WITHIN(0.0001f, knobOpenRatioNominal, odd.openRatio);
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 7.0f, odd.supply); // out of range, convertTap reports it as a supply fault
+}
+
+static void test_supply_knob_broken_wiring() {
+    SupplyKnob sk;
+    sk.update(5.0f, 1);
+    TEST_ASSERT_FALSE(sk.update(0.2f, 1).valid);
+    TEST_ASSERT_FALSE(sk.update(NAN, 1).valid);
+    TEST_ASSERT_FALSE(sk.knob.state);
+    TEST_ASSERT_TRUE(convertTap(2.0f, 2.5f / knobOpenRatioNominal * 1.4f, NtcDivider{}).fault == TapFault::Supply);
 }
 
 static void test_debounce() {
@@ -137,13 +195,17 @@ int main(int, char **) {
     RUN_TEST(test_config_words);
     RUN_TEST(test_counts_to_volts);
     RUN_TEST(test_matches_the_stock_lookup_table);
+    RUN_TEST(test_steam_block_table);
     RUN_TEST(test_ratio_cancels_the_supply);
     RUN_TEST(test_room_temperature);
     RUN_TEST(test_faults);
     RUN_TEST(test_ladder_levels);
     RUN_TEST(test_ladder_drops_levels_in_between);
     RUN_TEST(test_ladder_tolerates_resistor_spread);
-    RUN_TEST(test_knob);
+    RUN_TEST(test_supply_knob_closed);
+    RUN_TEST(test_supply_knob_turns);
+    RUN_TEST(test_supply_knob_learns_the_divider);
+    RUN_TEST(test_supply_knob_broken_wiring);
     RUN_TEST(test_debounce);
     return UNITY_END();
 }

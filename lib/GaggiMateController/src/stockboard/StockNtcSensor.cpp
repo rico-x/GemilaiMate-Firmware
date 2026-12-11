@@ -39,32 +39,31 @@ bool StockNtcSensor::readVolts(uint8_t channel, float &volts, bool fast) {
 }
 
 bool StockNtcSensor::probe() {
-    float supply = 0.0f;
-    if (!readVolts(ads1115::supplyChannel, supply))
+    float supplyKnobVolts = NAN;
+    if (!readVolts(ads1115::supplyKnobChannel, supplyKnobVolts))
         return false;
-    if (supply < tapSupplyMin || supply > tapSupplyMax) {
-        ESP_LOGW(LOG_TAG, "ADS1115 on the stock tap reads %.2f V on AIN1, expected the stock 5 V", supply);
+    supplyKnob = SupplyKnob{};
+    const bool decoded = supplyKnob.update(supplyKnobVolts, 1).valid;
+    const float supply = supplyKnob.supply;
+    if (!decoded || supply < tapSupplyMin || supply > tapSupplyMax) {
+        ESP_LOGW(LOG_TAG, "ADS1115 on the stock tap reads %.2f V on AIN3, expected the stock 5 V or half of it", supplyKnobVolts);
         return false;
     }
-    float node = 0.0f;
-    if (readVolts(ads1115::nodeChannel, node)) {
-        const auto reading = convertTap(node, supply, divider);
-        ESP_LOGI(LOG_TAG, "Stock NTC tap: %.3f V / %.3f V, %.1f C (%s)", node, supply, reading.temperature,
-                 tapFaultName(reading.fault));
-    }
+    supplyMs = millis();
+    knobOpen = supplyKnob.knob.state;
+    float node = NAN;
+    float steam = NAN;
     float ladder = NAN;
-    float knobVolts = NAN;
+    readVolts(ads1115::nodeChannel, node);
+    readVolts(ads1115::steamChannel, steam);
     readVolts(ads1115::ladderChannel, ladder);
-    readVolts(ads1115::knobChannel, knobVolts);
-    bool open = false;
-    const bool knobKnown = decodeKnob(knobVolts / supply, open);
-    if (knobKnown) {
-        knob.state = open;
-        knobOpen = open;
-    }
-    ESP_LOGI(LOG_TAG, "Stock panel: buttons %.3f V, steam knob %.3f V (%s)", ladder, knobVolts,
-             knobKnown ? (open ? "open" : "closed") : "unknown");
-    lastSupply = supply;
+    const auto coffee = convertTap(node, supply, divider);
+    const auto block = convertTap(steam, supply, steamDivider);
+    ESP_LOGI(LOG_TAG, "Stock NTC tap: %.3f V / %.3f V, %.1f C (%s)", node, supply, coffee.temperature,
+             tapFaultName(coffee.fault));
+    ESP_LOGI(LOG_TAG, "Stock steam block: %.3f V, %.1f C (%s)", steam, block.temperature, tapFaultName(block.fault));
+    ESP_LOGI(LOG_TAG, "Stock panel: buttons %.3f V, AIN3 %.3f V, steam knob %s", ladder, supplyKnobVolts,
+             supplyKnob.knob.state ? "open" : "closed");
     return true;
 }
 
@@ -88,76 +87,115 @@ void StockNtcSensor::setup() {
     xTaskCreate(monitorTask, "StockNtc::monitor", configMINIMAL_STACK_SIZE * 4, this, 1, &taskHandle);
 }
 
-// Every panelIntervalMs: the panel, and the temperature on every tick that completes its own interval.
+float StockNtcSensor::freshSupply(uint32_t now) const { return now - supplyMs <= supplyMaxAgeMs ? supplyKnob.supply : NAN; }
+
+// Every panelIntervalMs: the panel and the 5 V, and the temperatures on every tick that completes their interval.
 void StockNtcSensor::loop() {
+    loopPanel();
     const uint32_t ticksPerTemperature = std::max<uint32_t>(1u, (timing.updateIntervalMs + panelIntervalMs / 2) / panelIntervalMs);
     if (tick++ % ticksPerTemperature == 0)
         loopTemperature();
-    loopPanel();
 }
 
 void StockNtcSensor::loopTemperature() {
-    if (fault)
-        return; // latched until restart, like NtcThermistor
     const uint32_t now = millis();
+    const float supply = freshSupply(now); // NaN when stale: convertTap reports a supply fault
+    if (!fault) {
+        float node = 0.0f;
+        if (!readVolts(ads1115::nodeChannel, node)) {
+            if (now - lastFreshMs >= staleTimeoutMs)
+                fail("ADS1115 stopped answering");
+        } else {
+            const uint32_t elapsedMs = now - lastSampleMs;
+            lastSampleMs = now;
+            const auto reading = convertTap(node, supply, divider);
+            const bool invalid =
+                reading.fault != TapFault::None || !std::isfinite(reading.temperature) || reading.temperature <= 0.0f;
+            if (invalid)
+                ESP_LOGW(LOG_TAG, "Invalid reading: %s, node %.3f V, supply %.3f V", tapFaultName(reading.fault), node, supply);
+            if (faultWindow.update(invalid, elapsedMs)) {
+                fail(reading.fault != TapFault::None ? tapFaultName(reading.fault) : "invalid readings persisted");
+            } else if (!invalid) {
+                const float alpha = timing.alpha(now - lastFreshMs);
+                temperature =
+                    filterInitialized ? alpha * reading.temperature + (1.0f - alpha) * temperature : reading.temperature;
+                filterInitialized = true;
+                lastFreshMs = now;
+                if (temperature > MAX_SAFE_TEMP)
+                    fail("maximum safe temperature exceeded");
+            }
+        }
+    }
+    loopSteam(now, supply);
+}
+
+// Display only: an invalid steam reading shows as no reading and trips nothing.
+void StockNtcSensor::loopSteam(uint32_t now, float supply) {
     float node = 0.0f;
-    float supply = 0.0f;
-    if (!readVolts(ads1115::supplyChannel, supply) || !readVolts(ads1115::nodeChannel, node)) {
-        lastSupply = NAN;
-        if (now - lastFreshMs >= staleTimeoutMs)
-            fail("ADS1115 stopped answering");
+    if (!readVolts(ads1115::steamChannel, node))
+        return;
+    const auto reading = convertTap(node, supply, steamDivider);
+    if (reading.fault != TapFault::None || !std::isfinite(reading.temperature)) {
+        if (!steamFaultLogged)
+            ESP_LOGW(LOG_TAG, "Steam block reading invalid: %s, node %.3f V, supply %.3f V", tapFaultName(reading.fault),
+                     node, supply);
+        steamFaultLogged = true;
         return;
     }
-    lastSupply = supply >= tapSupplyMin && supply <= tapSupplyMax ? supply : NAN;
-    const uint32_t elapsedMs = now - lastSampleMs;
-    lastSampleMs = now;
-    const auto reading = convertTap(node, supply, divider);
-    const bool invalid = reading.fault != TapFault::None || !std::isfinite(reading.temperature) || reading.temperature <= 0.0f;
-    if (invalid)
-        ESP_LOGW(LOG_TAG, "Invalid reading: %s, node %.3f V, supply %.3f V", tapFaultName(reading.fault), node, supply);
-    if (faultWindow.update(invalid, elapsedMs)) {
-        fail(reading.fault != TapFault::None ? tapFaultName(reading.fault) : "invalid readings persisted");
-        return;
-    }
-    if (invalid)
-        return;
-    const float alpha = timing.alpha(now - lastFreshMs);
-    temperature = filterInitialized ? alpha * reading.temperature + (1.0f - alpha) * temperature : reading.temperature;
-    filterInitialized = true;
-    lastFreshMs = now;
-    if (temperature > MAX_SAFE_TEMP)
-        fail("maximum safe temperature exceeded");
+    steamFaultLogged = false;
+    const float alpha = timing.alpha(now - steamFreshMs.load());
+    const float previous = steamTemp.load();
+    steamTemp = steamInitialized.load() ? alpha * reading.temperature + (1.0f - alpha) * previous : reading.temperature;
+    steamInitialized = true;
+    steamFreshMs = now;
 }
 
 void StockNtcSensor::loopPanel() {
-    if (!std::isfinite(lastSupply))
-        return; // no trusted 5 V to compare against
+    const uint32_t now = millis();
     float volts = 0.0f;
-    PanelButtons sample;
-    if (readVolts(ads1115::ladderChannel, volts, true) && decodeLadder(volts / lastSupply, ladderDivider, sample)) {
-        const PanelButtons before = panel.state;
-        if (panel.update(sample, panelDebounceSamples)) {
-            const PanelButtons &now = panel.state;
-            ESP_LOGI(LOG_TAG, "Stock panel: S1 %d, S2 %d, Power %d (%.3f V)", now.s1, now.s2, now.power, volts);
-            if (buttonCallback && now.s1 != before.s1)
-                buttonCallback(s1Index, now.s1);
-            if (buttonCallback && now.s2 != before.s2)
-                buttonCallback(s2Index, now.s2);
+    if (readVolts(ads1115::supplyKnobChannel, volts, true)) {
+        const auto result = supplyKnob.update(volts, panelDebounceSamples);
+        if (result.valid)
+            supplyMs = now;
+        if (result.changed) {
+            knobOpen = supplyKnob.knob.state;
+            ESP_LOGI(LOG_TAG, "Stock panel: steam knob %s (AIN3 %.3f V, divider %.3f)", knobOpen ? "open" : "closed", volts,
+                     supplyKnob.openRatio);
+            knobTurnPending = !knobTurnPending;
         }
     }
-    if (knobReleaseIn > 0) { // a turn is being reported; the next one waits until its release has gone out
-        if (--knobReleaseIn == 0 && buttonCallback)
-            buttonCallback(knobIndex, false);
-        return;
+    loopKnobPulse();
+
+    const float supply = freshSupply(now);
+    PanelButtons sample;
+    if (std::isfinite(supply) && readVolts(ads1115::ladderChannel, volts, true) &&
+        decodeLadder(volts / supply, ladderDivider, sample)) {
+        const PanelButtons before = panel.state;
+        if (panel.update(sample, panelDebounceSamples)) {
+            const PanelButtons &state = panel.state;
+            ESP_LOGI(LOG_TAG, "Stock panel: S1 %d, S2 %d, Power %d (%.3f V)", state.s1, state.s2, state.power, volts);
+            if (buttonCallback && state.s1 != before.s1)
+                buttonCallback(s1Index, state.s1);
+            if (buttonCallback && state.s2 != before.s2)
+                buttonCallback(s2Index, state.s2);
+        }
     }
-    bool open = false;
-    if (readVolts(ads1115::knobChannel, volts, true) && decodeKnob(volts / lastSupply, open) &&
-        knob.update(open, panelDebounceSamples)) {
-        knobOpen = open;
-        ESP_LOGI(LOG_TAG, "Stock panel: steam knob %s (%.3f V)", open ? "open" : "closed", volts);
-        if (buttonCallback) { // one momentary press per turn: opening enters steam mode, closing leaves it
+}
+
+// One momentary press per turn of the knob: opening enters steam mode, closing leaves it.
+void StockNtcSensor::loopKnobPulse() {
+    if (knobPulseTimer > 0 && --knobPulseTimer == 0 && knobReleasePending) {
+        if (buttonCallback)
+            buttonCallback(knobIndex, false);
+        knobReleasePending = false;
+        knobPulseTimer = knobPulseTicks; // gap before the next press
+    }
+    if (knobPulseTimer == 0 && knobTurnPending) {
+        knobTurnPending = false;
+        if (buttonCallback) {
             buttonCallback(knobIndex, true);
-            knobReleaseIn = knobPulseTicks;
+            knobReleasePending = true;
+            knobPulseTimer = knobPulseTicks;
         }
     }
 }
