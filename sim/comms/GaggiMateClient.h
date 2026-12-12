@@ -66,6 +66,7 @@ class GaggiMateClient {
     using ScaleCallback =
         std::function<void(float weight, float cell1Weight, float cell2Weight, bool cell1Valid, bool cell2Valid)>;
     using SteamLevelCallback = std::function<void(bool low)>;
+    using StockChangeoverCallback = std::function<void(bool coil, uint8_t request, uint8_t wait)>;
     using TankLevelCallback = std::function<void(bool present, bool full)>;
     using MachineHardwareCallback = std::function<void(uint32_t hash, bool ready, bool error)>;
     using TofCallback = std::function<void(uint32_t distance)>;
@@ -189,6 +190,7 @@ class GaggiMateClient {
     void onTofMeasurement(TofCallback cb) { _tofCb = std::move(cb); }
     void onSteamLevel(SteamLevelCallback cb) { _steamLevelCb = std::move(cb); } // the single-boiler mock has no level sensors
     void onTankLevel(TankLevelCallback cb) { _tankLevelCb = std::move(cb); }
+    void onStockChangeover(StockChangeoverCallback cb) { _stockChangeoverCb = std::move(cb); } // the mock has no relays
     void onMachineHardware(MachineHardwareCallback cb) { _machineHardwareCb = std::move(cb); }
     void onError(ErrorCallback cb) { _errorCb = std::move(cb); }
 
@@ -219,6 +221,7 @@ class GaggiMateClient {
     TofCallback _tofCb;
     SteamLevelCallback _steamLevelCb;
     TankLevelCallback _tankLevelCb;
+    StockChangeoverCallback _stockChangeoverCb;
     MachineHardwareCallback _machineHardwareCb;
     ErrorCallback _errorCb;
 };

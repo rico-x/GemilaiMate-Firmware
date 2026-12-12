@@ -39,6 +39,15 @@ class StockNtcSensor : public TemperatureSensor {
     // Before setup().
     void setButtonCallback(button_callback_t callback) { buttonCallback = std::move(callback); }
     bool steamKnob() const { return knobOpen.load(); }
+    // Closed knob that the changeover may rely on: a fresh AIN3 sample reads closed and the last test current, within
+    // knobProbeMaxAgeMs, confirmed that SW is really there (a broken tap also reads as closed). A failed, inconclusive
+    // or unread test and every knob turn clear the confirmation at once.
+    bool knobClosedConfirmed() const;
+    // Tick of the last passed SW test; the changeover takes over only after a test that completed after its stop.
+    uint32_t knobConfirmedMs() const { return knobConfirmation.lastPassMs(); }
+    // No panel button or knob change for `ms`: a stock cycle started from the panel has ended. True when the panel has
+    // not been touched since start.
+    bool panelQuietFor(uint32_t ms) const;
     // Steam block temperature for display only: the stock board keeps the steam heating, nothing here acts on it.
     float steamTemperature() const { return steamValid() ? steamTemp.load() : 0.0f; }
     bool steamValid() const { return steamInitialized.load() && millis() - steamFreshMs.load() < staleTimeoutMs; }
@@ -49,6 +58,10 @@ class StockNtcSensor : public TemperatureSensor {
 
   private:
     bool readVolts(uint8_t channel, float &volts, bool fast = false);
+    bool writeRegister(uint8_t reg, uint16_t value);
+    bool readConversion(float &volts);
+    void probeKnob(uint32_t now, float unloadedVolts);
+    void notePanelActivity(uint32_t now);
     float freshSupply(uint32_t now) const;
     void loop();
     void loopTemperature();
@@ -81,7 +94,17 @@ class StockNtcSensor : public TemperatureSensor {
     // The 5 V comes from AIN3 on every panel tick; the temperatures use it only while it is this fresh.
     static constexpr uint32_t supplyMaxAgeMs = 250;
     gm_stockboard::SupplyKnob supplyKnob;
-    uint32_t supplyMs = 0;
+    std::atomic<uint32_t> supplyMs{0};
+
+    // Test current through R12 on AIN3 once a second while the knob reads closed.
+    static constexpr uint8_t knobProbeTicks = 40;
+    static constexpr uint32_t knobProbeMaxAgeMs = 1500;
+    uint8_t knobProbeTimer = 0;
+    uint8_t openCircuitCount = 0;
+    gm_stockboard::KnobConfirmation knobConfirmation{knobProbeMaxAgeMs};
+
+    std::atomic<uint32_t> panelActivityMs{0};
+    std::atomic<bool> panelActivitySeen{false};
 
     std::atomic<float> steamTemp{0.0f};
     std::atomic<bool> steamInitialized{false};

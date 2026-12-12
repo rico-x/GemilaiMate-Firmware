@@ -185,6 +185,13 @@ class Controller {
     bool hasSteamLevel() const { return systemInfo.capabilities.dualBoiler && settings.getSteamLevelEnabled(); }
     bool hasSteamLevelReading() const { return steamLevelKnown.load(); }
     bool isSteamBoilerLow() const { return steamBoilerLow; }
+    // GemilaiMate NTC tap changeover relays as the controller reports them with every sensor frame (4 a second).
+    bool hasStockChangeoverStatus() const {
+        return stockChangeoverSeen.load() && uint32_t(millis() - stockChangeoverAt.load()) < STOCK_CHANGEOVER_STATUS_TIMEOUT_MS;
+    }
+    bool isStockChangeoverCoilOn() const { return stockChangeoverCoil.load(); } // a command: contacts not read back
+    uint8_t getStockChangeoverRequest() const { return stockChangeoverRequest.load(); } // 0 none since boot, 1 off, 2 on
+    uint8_t getStockChangeoverWait() const { return stockChangeoverWait.load(); }
     bool isSteamSwitchOn() const { return steamSwitchOn; }
     bool isFlushPending() const { return flushPending; }
     WarningManager &getWarnings() { return warnings; }
@@ -299,6 +306,7 @@ class Controller {
     RelayCommand lastRefill{};
     RelayCommand lastWater{};
     bool lastAlt = false;
+    bool lastChangeover = false;
     std::atomic<bool> controlStateSent{false};
     std::atomic<bool> stateResendPending{false}; // set from comms threads, serviced in loop()
     unsigned long settleResendAt = 0;            // one full re-send once a fresh link has settled (0 = none)
@@ -363,6 +371,12 @@ class Controller {
     std::atomic<uint32_t> lastTofReading{0};
     std::atomic<bool> tankLevelKnown{false};
     std::atomic<bool> steamLevelKnown{false};
+    static constexpr uint32_t STOCK_CHANGEOVER_STATUS_TIMEOUT_MS = 3000;
+    std::atomic<bool> stockChangeoverSeen{false};
+    std::atomic<uint32_t> stockChangeoverAt{0};
+    std::atomic<bool> stockChangeoverCoil{false};
+    std::atomic<uint8_t> stockChangeoverRequest{0};
+    std::atomic<uint8_t> stockChangeoverWait{0};
     bool tankLevelPresent = false;
     bool tankLevelOK = true;
     unsigned long steamRefillClearedAt = 0;

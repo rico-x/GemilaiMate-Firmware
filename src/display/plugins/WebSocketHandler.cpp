@@ -440,6 +440,16 @@ void WebSocketHandler::publishState(unsigned long now) {
     // Official 1.10.0 skips the gear pump floor (GM-307); the WebUI marks the setting unavailable there.
     doc["gpm"] = caps.hasAddon(7) && gm_ota::controllerHasMinPumpPower(controller->getSystemInfo().version.c_str());
     doc["hs"] = caps.hwScale;
+    doc["sco"] = caps.hasAddon(101); // GemilaiMate NTC tap changeover relays
+    // Their state from the controller: coil command, not read back (c), the setting it received (r), why they wait (w).
+    if (caps.hasAddon(101) && controller->hasStockChangeoverStatus()) {
+        JsonObject scs = doc["scs"].to<JsonObject>();
+        scs["c"] = controller->isStockChangeoverCoilOn();
+        scs["r"] = controller->getStockChangeoverRequest();
+        scs["w"] = controller->getStockChangeoverWait();
+    } else {
+        doc["scs"] = nullptr;
+    }
     doc["scaleSource"] = controller->getActiveScaleSourceName();
     doc["led"] = caps.ledControl;
     doc["tofc"] = caps.tof;

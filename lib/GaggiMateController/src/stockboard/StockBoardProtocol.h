@@ -20,6 +20,10 @@ inline constexpr uint8_t i2cAddress = 0x10;
 inline constexpr uint8_t protocolV1 = 0;
 inline constexpr uint8_t protocolV2 = 2;
 
+// Only a board that drops its outputs on I2C silence may carry the loads: v1 keeps its last command, a heater included,
+// when the controller hangs or restarts.
+inline constexpr bool supportsLoadControl(uint8_t protocol) { return protocol >= protocolV2; }
+
 namespace reg {
 inline constexpr uint8_t switches = 0x00;
 inline constexpr uint8_t coffeeTemp = 0x01; // deci-degrees C, little-endian, 0xFFFF on a sensor fault

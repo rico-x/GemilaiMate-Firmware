@@ -13,6 +13,7 @@ export const CHECKBOX_KEYS = [
   'mahlkonigActive',
   'homeAssistant',
   'momentaryButtons',
+  'stockChangeover',
   'heaterCoordinationEnabled',
   'delayAdjust',
   'clock24hFormat',

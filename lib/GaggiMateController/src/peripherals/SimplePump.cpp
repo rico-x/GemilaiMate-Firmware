@@ -10,6 +10,7 @@ void SimplePump::setup() {
 }
 
 void SimplePump::loop() {
+    std::lock_guard<std::mutex> lock(_mutex);
     if (_setpoint == .0f) {
         digitalWrite(_pin, !_pumpOn);
         relayStatus = false;
@@ -47,6 +48,7 @@ void SimplePump::loop() {
 }
 
 void SimplePump::setPower(float setpoint) {
+    std::lock_guard<std::mutex> lock(_mutex);
     _setpoint = setpoint;
     if (_setpoint == .0f) {
         digitalWrite(_pin, !_pumpOn);

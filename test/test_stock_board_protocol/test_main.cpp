@@ -204,6 +204,11 @@ static void test_steam_feed_stops_on_knob_brew_and_faults() {
     TEST_ASSERT_FALSE(feed.active());
 }
 
+static void test_load_control_needs_v2() {
+    TEST_ASSERT_FALSE(supportsLoadControl(protocolV1)); // keeps its last command when I2C stops
+    TEST_ASSERT_TRUE(supportsLoadControl(protocolV2));
+}
+
 int main(int, char **) {
     UNITY_BEGIN();
     RUN_TEST(test_steam_feed_waits_for_a_hot_block);
@@ -224,5 +229,6 @@ int main(int, char **) {
     RUN_TEST(test_link_monitor_needs_fresh_status);
     RUN_TEST(test_link_monitor_trips_on_failed_transfers);
     RUN_TEST(test_link_monitor_survives_millis_rollover);
+    RUN_TEST(test_load_control_needs_v2);
     return UNITY_END();
 }

@@ -28,6 +28,18 @@ bool StockNtcSensor::readVolts(uint8_t channel, float &volts, bool fast) {
     if (wire.endTransmission() != 0)
         return false;
     delay(fast ? ads1115::fastConversionMs : ads1115::conversionMs);
+    return readConversion(volts);
+}
+
+bool StockNtcSensor::writeRegister(uint8_t reg, uint16_t value) {
+    wire.beginTransmission(ads1115::address);
+    wire.write(reg);
+    wire.write(static_cast<uint8_t>(value >> 8));
+    wire.write(static_cast<uint8_t>(value & 0xFF));
+    return wire.endTransmission() == 0;
+}
+
+bool StockNtcSensor::readConversion(float &volts) {
     wire.beginTransmission(ads1115::address);
     wire.write(ads1115::regConversion);
     if (wire.endTransmission(false) != 0 || wire.requestFrom(ads1115::address, static_cast<uint8_t>(2)) != 2)
@@ -87,7 +99,58 @@ void StockNtcSensor::setup() {
     xTaskCreate(monitorTask, "StockNtc::monitor", configMINIMAL_STACK_SIZE * 4, this, 1, &taskHandle);
 }
 
-float StockNtcSensor::freshSupply(uint32_t now) const { return now - supplyMs <= supplyMaxAgeMs ? supplyKnob.supply : NAN; }
+float StockNtcSensor::freshSupply(uint32_t now) const {
+    return now - supplyMs.load() <= supplyMaxAgeMs ? supplyKnob.supply : NAN;
+}
+
+bool StockNtcSensor::knobClosedConfirmed() const {
+    const uint32_t now = millis();
+    return !knobOpen.load() && now - supplyMs.load() <= supplyMaxAgeMs && knobConfirmation.confirmed(now);
+}
+
+bool StockNtcSensor::panelQuietFor(uint32_t ms) const {
+    return !panelActivitySeen.load() || millis() - panelActivityMs.load() >= ms;
+}
+
+void StockNtcSensor::notePanelActivity(uint32_t now) {
+    panelActivityMs = now;
+    panelActivitySeen = true;
+}
+
+// R12 pulls AIN3 towards GND only while the comparator holds ALERT low. Continuous conversions keep the comparator
+// state across samples; the next single-shot config (COMP_QUE = 11) releases ALERT and AIN3 recovers well before the
+// next panel tick reads it.
+void StockNtcSensor::probeKnob(uint32_t now, float unloadedVolts) {
+    float probed = NAN;
+    // Thresholds every time: an ADS1115 that lost power is back at the defaults, under which ALERT never asserts.
+    bool ok = writeRegister(ads1115::regLoThresh, ads1115::probeLoThresh) &&
+              writeRegister(ads1115::regHiThresh, ads1115::probeHiThresh) &&
+              writeRegister(ads1115::regConfig, ads1115::knobProbeConfig());
+    if (ok) {
+        delay(ads1115::probeSettleMs);
+        ok = readConversion(probed);
+    }
+    writeRegister(ads1115::regConfig, ads1115::singleShotConfig(ads1115::supplyKnobChannel, true)); // ALERT off
+    const KnobProbe result = ok ? classifyKnobProbe(unloadedVolts, probed) : KnobProbe::Inconclusive;
+    knobConfirmation.record(result, now);
+    if (!ok) {
+        ESP_LOGD(LOG_TAG, "SW tap test not read");
+        return;
+    }
+    switch (result) {
+    case KnobProbe::Closed:
+        openCircuitCount = 0;
+        return;
+    case KnobProbe::OpenCircuit:
+        if (openCircuitCount < 3 && ++openCircuitCount == 3)
+            ESP_LOGE(LOG_TAG, "SW tap open: AIN3 %.3f V drops to %.3f V under the test current, steam knob unknown",
+                     unloadedVolts, probed);
+        return;
+    default:
+        ESP_LOGD(LOG_TAG, "SW tap test inconclusive: AIN3 %.3f V, %.3f V under the test current", unloadedVolts, probed);
+        return;
+    }
+}
 
 // Every panelIntervalMs: the panel and the 5 V, and the temperatures on every tick that completes their interval.
 void StockNtcSensor::loop() {
@@ -113,7 +176,10 @@ void StockNtcSensor::loopTemperature() {
                 reading.fault != TapFault::None || !std::isfinite(reading.temperature) || reading.temperature <= 0.0f;
             if (invalid)
                 ESP_LOGW(LOG_TAG, "Invalid reading: %s, node %.3f V, supply %.3f V", tapFaultName(reading.fault), node, supply);
-            if (faultWindow.update(invalid, elapsedMs)) {
+            if (overTemperature(reading, MAX_SAFE_TEMP)) {
+                temperature = reading.temperature;
+                fail("maximum safe temperature exceeded");
+            } else if (faultWindow.update(invalid, elapsedMs)) {
                 fail(reading.fault != TapFault::None ? tapFaultName(reading.fault) : "invalid readings persisted");
             } else if (!invalid) {
                 const float alpha = timing.alpha(now - lastFreshMs);
@@ -121,8 +187,6 @@ void StockNtcSensor::loopTemperature() {
                     filterInitialized ? alpha * reading.temperature + (1.0f - alpha) * temperature : reading.temperature;
                 filterInitialized = true;
                 lastFreshMs = now;
-                if (temperature > MAX_SAFE_TEMP)
-                    fail("maximum safe temperature exceeded");
             }
         }
     }
@@ -158,10 +222,17 @@ void StockNtcSensor::loopPanel() {
         if (result.valid)
             supplyMs = now;
         if (result.changed) {
+            notePanelActivity(now);
+            knobConfirmation.clear(); // a closed knob is confirmed again by a test after the turn
+            knobProbeTimer = 0;
             knobOpen = supplyKnob.knob.state;
             ESP_LOGI(LOG_TAG, "Stock panel: steam knob %s (AIN3 %.3f V, divider %.3f)", knobOpen ? "open" : "closed", volts,
                      supplyKnob.openRatio);
             knobTurnPending = !knobTurnPending;
+        }
+        if (result.valid && !supplyKnob.knob.state && ++knobProbeTimer >= knobProbeTicks) {
+            knobProbeTimer = 0;
+            probeKnob(now, volts);
         }
     }
     loopKnobPulse();
@@ -172,6 +243,7 @@ void StockNtcSensor::loopPanel() {
         decodeLadder(volts / supply, ladderDivider, sample)) {
         const PanelButtons before = panel.state;
         if (panel.update(sample, panelDebounceSamples)) {
+            notePanelActivity(now);
             const PanelButtons &state = panel.state;
             ESP_LOGI(LOG_TAG, "Stock panel: S1 %d, S2 %d, Power %d (%.3f V)", state.s1, state.s2, state.power, volts);
             if (buttonCallback && state.s1 != before.s1)

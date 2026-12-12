@@ -6,6 +6,7 @@
 #include "BleConstants.h"
 #include "BleOtaReceiver.h"
 #include <NimBLEDevice.h>
+#include <atomic>
 
 // BLE peripheral (server) transport for the controller: RX write / TX notify chars (one datagram each) + OTA DFU service.
 // Pairing: bonds one display on first boot, then directed-advertises to it only until clearBonds(); comms require encryption.
@@ -28,8 +29,13 @@ class BleServerTransport : public Transport, public NimBLEServerCallbacks, publi
     size_t maxDatagram() const override { return BLE_MAX_DATAGRAM; }
     bool isUpdating() const { return _ota.isUpdating(); };
 
-    // Link-layer disconnect for the ping watchdog: LL_TERMINATE_IND propagates even when GATT writes silently drop.
+    // Link-layer disconnect: LL_TERMINATE_IND propagates even when GATT writes silently drop.
     void disconnect();
+
+    uint32_t linkId() const override { return _linkId.load(); }
+    // Link-layer disconnect for the ping watchdog, run on the NimBLE host task (where connections come and go) and only
+    // while connection `linkId` is still up.
+    void drop(uint32_t linkId) override;
 
     // Forget the paired display and advertise openly again; escape hatch for replaced hardware.
     void clearBonds();
@@ -43,6 +49,10 @@ class BleServerTransport : public Transport, public NimBLEServerCallbacks, publi
     NimBLEAddress _pairedPeer{};
     bool _havePairedPeer = false;
     uint16_t _connHandle = BLE_HS_CONN_HANDLE_NONE;
+    std::atomic<uint32_t> _linkId{0};     // bumped on the host task each time a display connects
+    std::atomic<uint32_t> _dropLinkId{0}; // drop() request, taken up on the host task
+    ble_npl_event _dropEvent{};
+    static void onDropEvent(ble_npl_event *event);
     NimBLEServer *_server = nullptr;
     NimBLEAdvertising *_advertising = nullptr;
     NimBLECharacteristic *_rxChar = nullptr;   // client -> server (write)

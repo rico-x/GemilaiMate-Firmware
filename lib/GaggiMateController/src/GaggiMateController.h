@@ -1,6 +1,7 @@
 #ifndef GAGGIMATECONTROLLER_H
 #define GAGGIMATECONTROLLER_H
 #include "ControllerConfig.h"
+#include "PowerOutputGate.h"
 #include "GaggiMateServer.h"
 #include <array>
 #include <atomic>
@@ -20,6 +21,7 @@
 #include <peripherals/SimpleRelay.h>
 #include <peripherals/addons/GearpumpAddon.h>
 #include <stockboard/StockBoard.h>
+#include <stockboard/StockChangeover.h>
 #include <stockboard/StockNtcSensor.h>
 #include <vector>
 
@@ -42,14 +44,17 @@ class GaggiMateController {
     void clearRetainedOutputDemands();
     void detectBoard();
     void detectStockBoard();
+    void restoreRetainedFault();
     void detectStockNtcTap();
     void detectAddon();
     void loadMachineHardware();
     void storeMachineHardware(const gm::MachineHardwareSettings &settings);
     void updateDualBoilerOutputs(unsigned long now);
+    void updateChangeover(unsigned long now);
     bool steamLevelRequired() const;
-    void handlePing();
-    void handlePingTimeout(void);
+    void handlePingTimeout(uint32_t now);
+    static constexpr uint32_t LINK_DROP_RETRY_MS = 5000;
+    uint32_t linkDroppedMs = 0; // when the watchdog last dropped a timed-out link
     void stopOutputs();
     void thermalRunawayShutdown(void);
     void startPidAutotune(void);
@@ -101,6 +106,13 @@ class GaggiMateController {
     std::unique_ptr<GearpumpAddon> gearpumpAddon;
     std::unique_ptr<StockBoard> stockBoard;
     StockNtcSensor *stockTap = nullptr; // owned by brewTemperature when the NTC tap was found
+    std::unique_ptr<gm_stockboard::StockChangeover> changeover; // relays on stockRelayPin, NTC tap build only
+    // Display setting (RelayControl index 4) as one StockChangeover::Request, kept across link loss.
+    std::atomic<gm_stockboard::StockChangeover::Request> changeoverRequest{gm_stockboard::StockChangeover::Request::Unknown};
+    std::atomic<bool> outputsBlocked{false};          // pump, brew valve and heater held off while the relays move
+    std::atomic<float> boilerRequestedSetpoint{0.0f}; // coffee setpoint held back while the outputs are blocked
+    uint8_t changeoverWait = 0;                       // last logged StockChangeover::Wait
+    uint32_t retainedAtBoot = 0;                      // changeover record the reset left (restoreRetainedFault)
 
     std::array<char, 128> albaSwTxBuffer{};
     std::array<char, 128> albaSwRxBuffer{};
@@ -110,10 +122,10 @@ class GaggiMateController {
     std::vector<ControllerConfig> configs;
 
     String _version;
-    unsigned long lastPingTime = 0;
     unsigned long lastLedHealthCheck = 0;
     unsigned long lastTankLevelSend = 0;
-    size_t errorState = ERROR_CODE_NONE;
+    // Error state, ping watchdog and every power output write from the different tasks (see PowerOutputGate).
+    PowerOutputGate gate{static_cast<uint32_t>(PING_TIMEOUT_SECONDS * 1000.0)};
 
     const char *LOG_TAG = "GaggiMateController";
 };

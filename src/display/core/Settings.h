@@ -316,6 +316,8 @@ class Settings {
     int getHomeAssistantPort() const { return homeAssistantPort.get(); }
     String getHomeAssistantTopic() const { return homeAssistantTopic.get(); }
     bool isMomentaryButtons() const { return momentaryButtons.get(); }
+    // GemilaiMate NTC tap: the controller drives pump, brew valve and heater through the changeover relays.
+    bool isStockChangeover() const { return stockChangeover.get(); }
     int getFlushDuration() const { return flushDuration.get(); } // seconds, 0 = as long as the button is held
     String getTimezone() const { return timezone.get(); }
     bool isClock24hFormat() const { return clock24hFormat.get(); }
@@ -436,6 +438,7 @@ class Settings {
     void setHomeAssistantPort(int homeAssistantPort);
     void setHomeAssistantTopic(const String &homeAssistantTopic);
     void setMomentaryButtons(bool momentary_buttons);
+    void setStockChangeover(bool value) { stockChangeover.set(value); }
     void setFlushDuration(int seconds);
     void setWarnWaterLevel(int level);
     void setWarnFlush(int level);
@@ -585,6 +588,7 @@ class Settings {
     Property<int> homeAssistantPort{registry, "ha_p", 1883};
     Property<String> homeAssistantTopic{registry, "ha_t", DEFAULT_HOME_ASSISTANT_TOPIC};
     Property<bool> momentaryButtons{registry, "mb", false};
+    Property<bool> stockChangeover{registry, "sco", false};
     Property<int> flushDuration{registry, "fl_dur", DEFAULT_FLUSH_DURATION_S};
     Property<String> timezone{registry, "tz", DEFAULT_TIMEZONE};
     Property<bool> clock24hFormat{registry, "clk_24h", true};

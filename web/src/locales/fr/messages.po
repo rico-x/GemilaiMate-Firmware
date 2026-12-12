@@ -194,6 +194,10 @@ msgstr "Une extraction a démarré sur la machine."
 msgid "A cleaning warning is shown once either interval is reached; set an interval to 0 to turn it off. Running the cleaning profile to the end marks it complete."
 msgstr "Un avertissement de nettoyage s'affiche dès qu'un des intervalles est atteint ; mettez un intervalle à 0 pour le désactiver. Exécuter le profil de nettoyage jusqu'au bout le marque comme effectué."
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "A fault is latched: the relays keep their owner until the machine is switched off."
+msgstr "A fault is latched: the relays keep their owner until the machine is switched off."
+
 #: src/pages/SetupWizard/index.jsx
 msgid "A few brew profiles come pre-installed for use after configuring your machine:"
 msgstr "Quelques profils d'extraction sont préinstallés et utilisables une fois votre machine configurée :"
@@ -951,6 +955,10 @@ msgstr "Graphique d'abord"
 #: src/pages/SetupWizard/index.jsx
 msgid "Check the connection to your machine and try again."
 msgstr "Vérifiez la connexion à votre machine et réessayez."
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Checking the SW wire after the stop."
+msgstr "Checking the SW wire after the stop."
 
 #: src/app/ConnectionGate.jsx
 msgid "Choose another machine"
@@ -2495,6 +2503,10 @@ msgstr "gaggimate.local ou 192.168.1.20"
 msgid "Gear pump add-on"
 msgstr "Module pompe à engrenages"
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "GemilaiMate drives the pump, brew valve and heater"
+msgstr "GemilaiMate drives the pump, brew valve and heater"
+
 #: src/pages/Settings/index.jsx
 msgid "General"
 msgstr "Général"
@@ -3577,6 +3589,10 @@ msgstr "Aucune image"
 msgid "No items found."
 msgstr "Aucun élément trouvé."
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "No link to the display."
+msgstr "No link to the display."
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "No more types available"
 msgstr "Plus aucun type disponible"
@@ -3742,6 +3758,10 @@ msgstr "Not measured. The controller does not report it; read it from the contro
 msgid "Not rated"
 msgstr "Non noté"
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "not received since power-on"
+msgstr "not received since power-on"
+
 #: src/pages/ShotAnalyzer/services/analyzer/shotAnalysis.js
 msgid "Not recorded"
 msgstr "Non enregistré"
@@ -3788,11 +3808,23 @@ msgstr "Les notifications sont bloquées. Autorisez-les pour GaggiMate dans les 
 msgid "Now Brewing"
 msgstr "Extraction en cours"
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "off"
+msgstr "off"
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgctxt "pump mode"
 msgid "Off"
 msgstr "Arrêt"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "off: leave the loads to the stock board"
+msgstr "off: leave the loads to the stock board"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Off: the stock board runs the machine, steam included. On: the controller takes over once the steam knob is closed and checked and the panel buttons have not been used for a minute. After every power-on the setting has to be switched off and on again. It never switches back by itself, not on steam and not on a lost display link."
+msgstr "Off: the stock board runs the machine, steam included. On: the controller takes over once the steam knob is closed and checked and the panel buttons have not been used for a minute. After every power-on the setting has to be switched off and on again. It never switches back by itself, not on steam and not on a lost display link."
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
@@ -3807,6 +3839,10 @@ msgstr "Ancien firmware"
 msgid "Oldest First"
 msgstr "Plus anciens d'abord"
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "on"
+msgstr "on"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "On startup (s)"
 msgstr "Au démarrage (s)"
@@ -3818,6 +3854,10 @@ msgstr "À la désactivation de la vapeur (s)"
 #: src/app/MachineSetup.jsx
 msgid "On this network"
 msgstr "Sur ce réseau"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "on: hand the loads to GemilaiMate"
+msgstr "on: hand the loads to GemilaiMate"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate builds whose Bluetooth protocol is verified for this display."
@@ -4789,6 +4829,10 @@ msgstr "Shot de référence"
 msgid "Relative time: <0>h</0> (now), <1>h-7d</1> (7 days ago)"
 msgstr "Temps relatif : <0>h</0> (maintenant), <1>h-7d</1> (il y a 7 jours)"
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Relay command"
+msgstr "Relay command"
+
 #: src/pages/Settings/PatchNotes.jsx
 msgid "Release notes"
 msgstr "Notes de version"
@@ -5383,6 +5427,10 @@ msgstr "Définit la hauteur de l'aperçu du graphique de profil affiché dans le
 msgid "Sets the maximum number of columns. On smaller screens, fewer columns are used to keep metrics readable."
 msgstr "Définit le nombre maximal de colonnes. Sur les petits écrans, moins de colonnes sont utilisées pour garder les métriques lisibles."
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Setting on the controller"
+msgstr "Setting on the controller"
+
 #: src/components/Navigation.jsx
 #: src/pages/Settings/index.jsx
 msgid "Settings"
@@ -5961,6 +6009,10 @@ msgstr "Fixer le dernier panneau en bas"
 msgid "Still in steam mode"
 msgstr "Toujours en mode vapeur"
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Stock board changeover"
+msgstr "Stock board changeover"
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Stop"
 msgstr "Arrêter"
@@ -5993,6 +6045,10 @@ msgstr "Arrêté : manuellement"
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 msgid "Stopped: Safety timeout"
 msgstr "Arrêté : délai de sécurité"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Stopping the controller's pump, valve and heater."
+msgstr "Stopping the controller's pump, valve and heater."
 
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 msgid "Stops"
@@ -6059,6 +6115,10 @@ msgstr "Éteindre (facultatif)"
 #: src/pages/Settings/PluginCard.jsx
 msgid "Switch on"
 msgstr "Allumer"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Switch only with the machine stopped: no shot, steam or hot water running on either board. The controller stops its own pump, valve and heater before the relays move, but it cannot see the stock board's. Before steaming with the stock board, turn this off and wait until the relay command is off."
+msgstr "Switch only with the machine stopped: no shot, steam or hot water running on either board. The controller stops its own pump, valve and heater before the relays move, but it cannot see the stock board's. Before steaming with the stock board, turn this off and wait until the relay command is off."
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Switch to compact view"
@@ -6476,6 +6536,10 @@ msgstr "The machine profile {0} is not in this display's library. Import the pro
 msgid "The machine restarts and connects to your network. Connect this device to {ssid} as well, then open <0>http://{host}</0> or scan the QR code on the machine's display."
 msgstr "La machine redémarre et se connecte à votre réseau. Connectez aussi cet appareil à {ssid}, puis ouvrez <0>http://{host}</0> ou scannez le QR code affiché sur l'écran de la machine."
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "The panel was used within the last minute: a stock cycle may be running."
+msgstr "The panel was used within the last minute: a stock cycle may be running."
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "The physical reservoir sensor takes priority."
 msgstr "Le capteur physique du réservoir est prioritaire."
@@ -6500,6 +6564,10 @@ msgstr "La pompe ne descend jamais sous cette valeur tant qu'elle a une consigne
 msgid "The pump runs with the 3-way valve closed until pressure stops rising. Then the pump stops and the valve opens, which should release the pressure to about 0 bar."
 msgstr "La pompe tourne avec l'électrovanne 3 voies fermée jusqu'à ce que la pression cesse de monter. La pompe s'arrête alors et la vanne s'ouvre, ce qui devrait faire retomber la pression à environ 0 bar."
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "The relay contacts are not read back. With the JP1 jumper off or a failed relay the stock board keeps the loads even when the command is on: listen for the relay click."
+msgstr "The relay contacts are not read back. With the JP1 jumper off or a failed relay the stock board keeps the loads even when the command is on: listen for the relay click."
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "The scale was found, but the Bluetooth connection failed. Try again or restart the scale."
 msgstr "La balance a été trouvée, mais la connexion Bluetooth a échoué. Réessayez ou redémarrez la balance."
@@ -6511,6 +6579,18 @@ msgstr "La balance est introuvable. Vérifiez qu'elle est allumée et à proximi
 #: src/pages/ProfileList/index.jsx
 msgid "The selected profile can't be deleted"
 msgstr "Le profil sélectionné ne peut pas être supprimé"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "The setting was already on at power-on. Switch it off and on again to confirm."
+msgstr "The setting was already on at power-on. Switch it off and on again to confirm."
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "The steam knob is open, or its SW wire is not confirmed."
+msgstr "The steam knob is open, or its SW wire is not confirmed."
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "The stock board fills the steam block after power-on (30 s)."
+msgstr "The stock board fills the steam block after power-on (30 s)."
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The temperature did not rise. Check the heater wiring, the SSR and the thermal fuses."
@@ -6786,6 +6866,11 @@ msgstr "Champ inconnu « {fieldRaw} ». Champs pris en charge : {supportedFields
 msgid "Unknown Profile"
 msgstr "Profil inconnu"
 
+#. placeholder {0}: state.wait
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Unknown reason ({0})."
+msgstr "Unknown reason ({0})."
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Unknown Scale"
 msgstr "Balance inconnue"
@@ -6793,6 +6878,10 @@ msgstr "Balance inconnue"
 #: src/pages/Statistics/components/statisticsView/helpers.js
 msgid "Unknown Shot"
 msgstr "Shot inconnu"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "unknown, no data from the controller"
+msgstr "unknown, no data from the controller"
 
 #: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
 msgid "Unpin {displayName}"
@@ -7109,6 +7198,10 @@ msgstr "M"
 msgid "Wait for the controller to confirm the applied configuration before exporting."
 msgstr "Attendez que le contrôleur confirme la configuration appliquée avant d'exporter."
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Waiting"
+msgstr "Waiting"
+
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Waiting for controller"
 msgstr "Waiting for controller"
@@ -7116,6 +7209,10 @@ msgstr "Waiting for controller"
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Waiting for controller configuration…"
 msgstr "En attente de la configuration du contrôleur…"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Waiting for the stop to settle."
+msgstr "Waiting for the stop to settle."
 
 #: src/utils/machineProfiles.js
 msgid "Waiting for your controller to identify its board. Please keep the machine connected."

@@ -46,13 +46,14 @@ void Endpoint::dispatchTaskFn(void *arg) {
     for (;;) {
         if (xQueueReceive(self->_rxQueue, &event, portMAX_DELAY) != pdTRUE)
             continue;
+        self->_dispatchConnection = event.connection;
         if (event.isConnection) {
             if (self->_connHandler)
                 self->_connHandler(event.connected);
-        } else {
+        } else if (event.connection == self->_connection.load()) {
             self->_dispatchSession = event.session;
             self->dispatch(event.payload);
-        }
+        } // else a payload of a connection that has changed since it arrived: dropped
     }
 }
 
@@ -255,6 +256,10 @@ bool Endpoint::pumpLocked() {
 }
 
 void Endpoint::handleData(const uint8_t *data, size_t length) {
+    // The link this frame came in on, fixed on arrival: the transport hands frames on in order with its connection
+    // changes (LinkSelector), so a change after this point cannot relabel the frame as the new connection's.
+    const uint32_t session = _session.load();
+    const uint32_t connection = _connection.load();
     memset(&_rxFrame, 0, sizeof(_rxFrame));
     pb_istream_t is = pb_istream_from_buffer(data, length);
     if (!pb_decode(&is, &gaggimate_Frame_msg, &_rxFrame)) {
@@ -267,7 +272,6 @@ void Endpoint::handleData(const uint8_t *data, size_t length) {
 
     bool duplicate = false;
     lock();
-    const uint32_t session = _session.load(); // the link this frame came in on, kept with its payloads
     if (ack != 0 && _inFlight && ack == _inFlightId) {
         // Sample RTT only when the frame was ACKed without a retransmit -- after
         // a retransmit we can't tell which copy this ACK answers (Karn's rule).
@@ -308,6 +312,7 @@ void Endpoint::handleData(const uint8_t *data, size_t length) {
                 DispatchEvent event;
                 event.payload = _rxFrame.payloads[i];
                 event.session = session;
+                event.connection = connection;
                 xQueueSend(_rxQueue, &event, 0);
             }
         }
@@ -329,6 +334,8 @@ void Endpoint::handleData(const uint8_t *data, size_t length) {
 void Endpoint::handleConnection(bool connected) {
     lock();
     _session.fetch_add(1); // batches built for the old link are refused from here on
+    const uint32_t connection = _link.update(connected);
+    _connection = connection;
     _inFlight = false;
     _retries = 0;
     _timeoutShift = 0;
@@ -351,6 +358,7 @@ void Endpoint::handleConnection(bool connected) {
         DispatchEvent event;
         event.isConnection = true;
         event.connected = connected;
+        event.connection = connection;
         xQueueSend(_rxQueue, &event, 0);
     }
 }

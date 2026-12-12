@@ -4,6 +4,7 @@
 #include "../Transport.h"
 #include "UartFraming.h"
 #include <Arduino.h>
+#include <atomic>
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 
@@ -43,6 +44,10 @@ class UartTransport : public Transport {
     // No link to drop on a wire, so go silent (no keepalives, RX ignored) long enough for the peer to time out too.
     void disconnect();
 
+    uint32_t linkId() const override { return _linkId.load(); }
+    // Goes silent as disconnect() does, from loop() and only while connection `linkId` is still up.
+    void drop(uint32_t linkId) override;
+
   private:
     static constexpr size_t CHANNEL_LEN = 1;
     static constexpr size_t CRC_LEN = 2;
@@ -73,6 +78,9 @@ class UartTransport : public Transport {
     unsigned long _lastKeepaliveMs = 0;
     volatile bool _muted = false;
     volatile unsigned long _mutedAt = 0;
+    std::atomic<uint32_t> _linkId{0};       // bumped in loop() each time the link comes up
+    std::atomic<uint32_t> _dropLinkId{0};   // drop() request, taken up by loop()
+    std::atomic<bool> _dropRequested{false};
 
     // RX reassembly, only touched from loop().
     uint8_t _rxBuf[ENCODED_CAP]{};

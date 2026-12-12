@@ -150,6 +150,7 @@ void GearpumpAddon::loop() {
             ESP_LOGI(LOG_TAG, "DAC started after retry");
         }
     }
+    std::lock_guard<std::mutex> lock(_outputMutex);
     const float fraction = *_power / 100.0f * _maxPower;
     const uint16_t value =
         std::isfinite(fraction) ? uint16_t(std::round(std::max(0.0f, std::min(1.0f, fraction)) * MCP4725_MAXVALUE)) : 0;
@@ -176,6 +177,11 @@ void GearpumpAddon::loop() {
 }
 
 void GearpumpAddon::setMaxPower(float maxPower) { _maxPower = maxPower; }
+
+void GearpumpAddon::stop() {
+    std::lock_guard<std::mutex> lock(_outputMutex);
+    _lastDacValue = UINT16_MAX; // the task rewrites the stopped power even if the cache already holds it
+}
 
 void GearpumpAddon::loopTask(void *arg) {
     auto *pump = static_cast<GearpumpAddon *>(arg);

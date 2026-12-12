@@ -77,6 +77,9 @@ void StockBoard::setHotWater(bool open) { hotWater = open; }
 void StockBoard::setSteamTarget(float setpoint) { steamTarget = setpoint > 0.0f ? setpoint : 0.0f; }
 
 void StockBoard::stop() {
+    // The poll task builds and sends its command with the bus held, so clearing the outputs with the bus held too
+    // leaves no command built from the old ones to follow the safe state.
+    const bool locked = xSemaphoreTake(busMutex, pdMS_TO_TICKS(stopBusWaitMs)) == pdTRUE;
     heater[0] = false;
     heater[1] = false;
     pump = 0;
@@ -84,14 +87,17 @@ void StockBoard::stop() {
     hotWater = false;
     steamTarget = 0.0f;
     feeding = false;
-    // Push the safe state now instead of on the next poll; the poll task skips a cycle if it holds the bus.
-    if (xSemaphoreTake(busMutex, pdMS_TO_TICKS(50)) == pdTRUE) {
-        const auto frame = encodeSafeState();
-        wire.beginTransmission(i2cAddress);
-        wire.write(frame.data(), frame.size());
-        wire.endTransmission();
-        xSemaphoreGive(busMutex);
+    if (!locked) {
+        ESP_LOGE(LOG_TAG, "Bus held for over %lu ms; the next poll writes the stopped outputs",
+                 static_cast<unsigned long>(stopBusWaitMs));
+        return;
     }
+    // Push the safe state now instead of on the next poll.
+    const auto frame = encodeSafeState();
+    wire.beginTransmission(i2cAddress);
+    wire.write(frame.data(), frame.size());
+    wire.endTransmission();
+    xSemaphoreGive(busMutex);
 }
 
 float StockBoard::temperature(Channel channel) const {
@@ -129,11 +135,11 @@ Command StockBoard::buildCommand() {
     return command;
 }
 
-bool StockBoard::transfer(const Command &command, Status &status, uint8_t *raw) {
+bool StockBoard::transfer(Status &status) {
     uint8_t buffer[statusLength]{};
     if (xSemaphoreTake(busMutex, pdMS_TO_TICKS(pollIntervalMs)) != pdTRUE)
         return false;
-    const auto frame = encodeCommand(command, valveMap);
+    const auto frame = encodeCommand(buildCommand(), valveMap); // with the bus held: see stop()
     wire.beginTransmission(i2cAddress);
     wire.write(frame.data(), frame.size());
     bool ok = wire.endTransmission() == 0;
@@ -148,8 +154,6 @@ bool StockBoard::transfer(const Command &command, Status &status, uint8_t *raw) 
     xSemaphoreGive(busMutex);
     if (!ok)
         return false;
-    if (raw != nullptr)
-        std::copy(buffer, buffer + statusLength, raw);
     const auto decoded = decodeStatus(buffer, sizeof(buffer));
     if (!decoded)
         return false;
@@ -199,7 +203,7 @@ void StockBoard::raise(const char *reason) {
 void StockBoard::poll() {
     const uint32_t now = millis();
     Status status;
-    const bool ok = transfer(buildCommand(), status);
+    const bool ok = transfer(status);
     link.onTransfer(ok, now);
     linkHealthy = link.healthy(now);
     if (ok)

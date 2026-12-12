@@ -19,6 +19,7 @@ void LinkSelector::add(LinkType type, Transport &transport) {
         return;
     _links[_count++] = {type, &transport};
     transport.onData([this, type](const uint8_t *data, size_t length) {
+        std::lock_guard<std::mutex> lock(_delivery); // see the class comment
         if (_active.load() == type)
             emitData(data, length);
     });
@@ -34,36 +35,65 @@ Transport *LinkSelector::transportFor(LinkType type) const {
 }
 
 void LinkSelector::handleConnection(LinkType type, bool connected) {
-    if (connected) {
-        LinkType expected = LinkType::None;
-        if (_active.compare_exchange_strong(expected, type)) {
-            ESP_LOGI(LOG_TAG, "Controller link established over %s", linkName(type));
-            if (_selectCb)
-                _selectCb(type);
-            emitConnection(true);
-        } else if (expected == type) {
-            emitConnection(true); // BLE reports a link twice (connect + subscribe); keep that visible to the session
-        } else if (type == _preferred && _active.compare_exchange_strong(expected, type)) {
-            // The session restarts on the preferred link; the owner drops the old one from the select callback.
-            ESP_LOGI(LOG_TAG, "%s is up, taking the session over from %s", linkName(type), linkName(expected));
+    // The active link and the session events change with the delivery lock held (see the class comment); the callbacks
+    // into the owner run after it is released.
+    enum class Then { Nothing, Select, Reject };
+    Then then = Then::Nothing;
+    LinkType selected = LinkType::None;
+    {
+        std::lock_guard<std::mutex> lock(_delivery);
+        const LinkType active = _active.load();
+        if (connected) {
+            if (active == LinkType::None) {
+                _active = type;
+                ESP_LOGI(LOG_TAG, "Controller link established over %s", linkName(type));
+                emitConnection(true);
+                then = Then::Select;
+                selected = type;
+            } else if (active == type) {
+                emitConnection(true); // BLE reports a link twice (connect + subscribe); keep that visible to the session
+            } else if (type == _preferred) {
+                // The session restarts on the preferred link; the owner drops the old one from the select callback.
+                ESP_LOGI(LOG_TAG, "%s is up, taking the session over from %s", linkName(type), linkName(active));
+                _active = type;
+                emitConnection(false);
+                emitConnection(true);
+                then = Then::Select;
+                selected = type;
+            } else {
+                ESP_LOGW(LOG_TAG, "%s connected while %s carries the session, dropping it", linkName(type),
+                         linkName(active));
+                then = Then::Reject;
+            }
+        } else if (active == type) {
+            ESP_LOGI(LOG_TAG, "%s link lost, searching on all links", linkName(type));
+            _active = LinkType::None;
             emitConnection(false);
-            if (_selectCb)
-                _selectCb(type);
-            emitConnection(true);
-        } else {
-            ESP_LOGW(LOG_TAG, "%s connected while %s carries the session, dropping it", linkName(type), linkName(expected));
-            if (_rejectCb)
-                _rejectCb(type);
-        }
-        return;
+            then = Then::Select;
+            selected = LinkType::None;
+        } // else a link that never carried the session went away
     }
-    LinkType expected = type;
-    if (!_active.compare_exchange_strong(expected, LinkType::None))
-        return; // a link that never carried the session went away
-    ESP_LOGI(LOG_TAG, "%s link lost, searching on all links", linkName(type));
-    emitConnection(false);
-    if (_selectCb)
-        _selectCb(LinkType::None);
+    if (then == Then::Select && _selectCb)
+        _selectCb(selected);
+    else if (then == Then::Reject && _rejectCb)
+        _rejectCb(type);
+}
+
+bool LinkSelector::dropActive(const std::function<bool()> &current) {
+    Transport *transport = nullptr;
+    uint32_t link = 0;
+    {
+        std::lock_guard<std::mutex> lock(_delivery);
+        const LinkType active = _active.load();
+        if (active == LinkType::None || !current())
+            return false;
+        transport = transportFor(active);
+        if (transport == nullptr)
+            return false;
+        link = transport->linkId();
+    }
+    transport->drop(link); // outside the lock: the BLE host task may be waiting for it to hand on a frame
+    return true;
 }
 
 bool LinkSelector::send(const uint8_t *data, size_t length) {
