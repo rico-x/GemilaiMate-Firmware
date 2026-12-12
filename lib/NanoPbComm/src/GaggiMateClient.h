@@ -33,6 +33,9 @@ class GaggiMateClient {
     using ScaleCallback =
         std::function<void(float weight, float cell1Weight, float cell2Weight, bool cell1Valid, bool cell2Valid)>;
     using SteamLevelCallback = std::function<void(bool low)>;
+    // GemilaiMate NTC tap changeover relays: coil command (contacts not read back), setting as received
+    // (StockChangeover::Request: 0 nothing since boot, 1 off, 2 on), wait reason (StockChangeover::Wait).
+    using StockChangeoverCallback = std::function<void(bool coil, uint8_t request, uint8_t wait)>;
     using TankLevelCallback = std::function<void(bool present, bool full)>;
     using MachineHardwareCallback = std::function<void(uint32_t hash, bool ready, bool error)>;
     using TofCallback = std::function<void(uint32_t distance)>;
@@ -146,6 +149,7 @@ class GaggiMateClient {
     void onVolumetricMeasurement(VolumetricCallback cb) { _volumetricCb = std::move(cb); }
     void onScaleMeasurement(ScaleCallback cb) { _scaleCb = std::move(cb); }
     void onSteamLevel(SteamLevelCallback cb) { _steamLevelCb = std::move(cb); }
+    void onStockChangeover(StockChangeoverCallback cb) { _stockChangeoverCb = std::move(cb); }
     void onTankLevel(TankLevelCallback cb) { _tankLevelCb = std::move(cb); }
     void onTofMeasurement(TofCallback cb) { _tofCb = std::move(cb); }
     void sendMachineHardware(const gm::MachineHardwareSettings &settings);
@@ -182,6 +186,7 @@ class GaggiMateClient {
     SensorCallback _sensorCb;
     TankLevelCallback _tankLevelCb;
     SteamLevelCallback _steamLevelCb;
+    StockChangeoverCallback _stockChangeoverCb;
     ButtonCallback _buttonCb;
     AutotuneResultCallback _autotuneResultCb;
     VolumetricCallback _volumetricCb;

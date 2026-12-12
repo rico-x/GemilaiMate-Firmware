@@ -49,6 +49,7 @@
 
 const String LOG_TAG = F("Controller");
 constexpr uint32_t ADDON_HW_SCALE = 8;
+constexpr uint32_t ADDON_STOCK_CHANGEOVER = 101; // GemilaiMate NTC tap changeover relays
 constexpr double DISPLAY_NEGATIVE_WEIGHT_THRESHOLD = -0.1;
 
 float normalizeWeightForDisplay(double measurement) {
@@ -352,6 +353,13 @@ void Controller::setupBluetooth() {
         tankLevelKnown = present;
     });
     comms.onSteamLevel([this](bool low) { onSteamLevelRead(low); });
+    comms.onStockChangeover([this](bool coil, uint8_t request, uint8_t wait) {
+        stockChangeoverCoil = coil;
+        stockChangeoverRequest = request;
+        stockChangeoverWait = wait;
+        stockChangeoverAt = millis();
+        stockChangeoverSeen = true;
+    });
     comms.onButtonState([this](uint8_t index, bool pressed, uint32_t session) {
         // A report received on a link that has gone since describes the old link and acts on nothing here.
         if (session != comms.getSession()) {
@@ -1236,6 +1244,12 @@ void Controller::updateControl() {
         batch[count++] = comms.buildRelayControl(relay.index, relay.open); // index 0 = brew valve
     if (full || altRelayActive != lastAlt)
         batch[count++] = comms.buildRelayControl(1, altRelayActive); // index 1 = alt relay
+    // GemilaiMate NTC tap: the user's changeover setting. The controller moves the relays only after stopping its
+    // pump and brew valve, and never on its own while the machine runs.
+    const bool changeoverAvailable = systemInfo.capabilities.hasAddon(ADDON_STOCK_CHANGEOVER);
+    const bool changeover = changeoverAvailable && settings.isStockChangeover();
+    if (changeoverAvailable && (full || changeover != lastChangeover))
+        batch[count++] = comms.buildRelayControl(4, changeover); // index 4 = stock changeover relays
 
     // The link can change while the batch is built; then it is refused and the new link gets a full state.
     if (count > 0 && !comms.sendBatch(batch, count, session))
@@ -1245,6 +1259,7 @@ void Controller::updateControl() {
     lastPump = pump;
     lastRelay = relay;
     lastAlt = altRelayActive;
+    lastChangeover = changeover;
 }
 
 void Controller::activate(bool ignoreWarnings) { activateOnLink(comms.getSession(), ignoreWarnings); }

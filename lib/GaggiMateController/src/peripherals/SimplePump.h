@@ -3,6 +3,7 @@
 
 #include "Pump.h"
 #include <Arduino.h>
+#include <mutex>
 
 class SimplePump : public Pump {
   public:
@@ -24,6 +25,8 @@ class SimplePump : public Pump {
     unsigned long windowStartTime = 0;
     unsigned long nextSwitchTime = 0;
     xTaskHandle taskHandle;
+    // Held while the PWM task decides and writes the relay, and by setPower(): a setPower(0) is the last write.
+    std::mutex _mutex;
 
     const char *LOG_TAG = "SimplePump";
     static void loopTask(void *arg);

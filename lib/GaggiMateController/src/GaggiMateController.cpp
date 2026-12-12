@@ -4,8 +4,11 @@
 #include <Arduino.h>
 #include <ExtensionIOXL9555.hpp>
 #include <Preferences.h>
+#include <esp_attr.h>
+#include <esp_system.h>
 #include <peripherals/DimmedPump.h>
 #include <peripherals/SimplePump.h>
+#include <stockboard/ChangeoverRecord.h>
 
 #include <memory>
 #include <peripherals/NtcThermistor.h>
@@ -15,6 +18,56 @@
 
 constexpr uint32_t ADDON_GEARPUMP = 7;
 constexpr uint32_t ADDON_HW_SCALE = 8;
+constexpr uint32_t ADDON_STOCK_CHANGEOVER = 101; // GemilaiMate: NTC tap changeover relays, display setting index 4
+static_assert(ControllerErrorState::NONE == ERROR_CODE_NONE && ControllerErrorState::RUNAWAY == ERROR_CODE_RUNAWAY &&
+                  ControllerErrorState::TIMEOUT == ERROR_CODE_TIMEOUT,
+              "ControllerErrorState codes must match the protocol");
+
+namespace {
+// Changeover record across a software reset (see ChangeoverRecord). The loop and a fault handler task both write it.
+using gm_stockboard::ChangeoverRecord;
+constexpr uint32_t RETAINED_ENGAGED = ChangeoverRecord::ENGAGED;
+constexpr uint32_t RETAINED_FAULT = ChangeoverRecord::FAULT;
+constexpr uint32_t RETAINED_FOUND = 1u << 31; // returned by retainedChangeoverState only: a record survived the reset
+RTC_NOINIT_ATTR ChangeoverRecord retainedChangeover;
+portMUX_TYPE retainedChangeoverMux = portMUX_INITIALIZER_UNLOCKED;
+
+// The loop drives the coil and records it in one step, under the fault handler's lock: a fault recorded by another
+// task since the loop last read the error state keeps the coil where it was. Returns the coil state driven. digitalWrite is
+// ISR-safe (gpio_set_level), so it may run inside the critical section.
+bool commitChangeoverCoil(uint8_t pin, bool coil, bool faultSeen) {
+    portENTER_CRITICAL(&retainedChangeoverMux);
+    coil = retainedChangeover.applyCoil(coil, faultSeen);
+    digitalWrite(pin, coil ? HIGH : LOW);
+    portEXIT_CRITICAL(&retainedChangeoverMux);
+    return coil;
+}
+
+// From the fault handler itself, before anything else: a reset right after the fault must still find it latched, and
+// the loop must not move the coil from here on (commitChangeoverCoil).
+void retainChangeoverFault() {
+    portENTER_CRITICAL(&retainedChangeoverMux);
+    retainedChangeover.recordFault();
+    portEXIT_CRITICAL(&retainedChangeoverMux);
+}
+
+// At boot, after reading what the reset left: start a fresh record.
+void resetRetainedChangeover(uint32_t state) {
+    portENTER_CRITICAL(&retainedChangeoverMux);
+    retainedChangeover.write(state & (RETAINED_ENGAGED | RETAINED_FAULT));
+    portEXIT_CRITICAL(&retainedChangeoverMux);
+}
+
+uint32_t retainedChangeoverState() {
+    const esp_reset_reason_t reason = esp_reset_reason();
+    const bool warm = reason == ESP_RST_SW || reason == ESP_RST_PANIC || reason == ESP_RST_INT_WDT ||
+                      reason == ESP_RST_TASK_WDT || reason == ESP_RST_WDT;
+    const ChangeoverRecord r = retainedChangeover;
+    if (!warm || !r.valid())
+        return 0;
+    return r.state | RETAINED_FOUND;
+}
+} // namespace
 
 GaggiMateController::GaggiMateController(String version) : _version(std::move(version)) {
     configs.push_back(GM_STANDARD_REV_1X);
@@ -46,6 +99,7 @@ void GaggiMateController::setup() {
     hardwareRequests = xQueueCreate(1, sizeof(gm::MachineHardwareSettings));
     configASSERT(hardwareRequests);
     detectBoard();
+    restoreRetainedFault(); // before anything that depends on the detected profile
     detectStockBoard();
     detectStockNtcTap();
     // Display UART TX lands here; keep the pin an input until the UART claims it.
@@ -209,11 +263,14 @@ void GaggiMateController::setup() {
     if (this->hardwareScale->isAvailable()) {
         addAddon(ADDON_HW_SCALE);
     }
+    if (changeover) {
+        addAddon(ADDON_STOCK_CHANGEOVER);
+    }
 
     // A display plugged onto the board talks over the ext header: ext4 = our RX, ext5 = our TX.
     _comms.enableUart(_config.ext4Pin, _config.ext5Pin);
     // Flash writes stall the control loops, so a UART update starts from all outputs off.
-    _comms.onUpdateStart([this]() { stopOutputs(); });
+    _comms.onUpdateStart([this]() { gate.exclusive([this] { stopOutputs(); }); });
     // Steam switch held at power-on opens the BLE pairing window; read it here since steamBtn->setup() runs later.
     _comms.init("GPBLS", _config.name.c_str(), _version, capabilities, isBondingSwitchOn());
 
@@ -286,12 +343,12 @@ void GaggiMateController::setup() {
         heater->setThermalFeedforward(pumpFlowPtr, 23.0f, valveStatusPtr);
         heater->setFeedforwardScale(0.0f);
     }
-    // Initialize last ping time
-    lastPingTime = millis();
+    gate.linkUp(millis(), _comms.connection()); // a full ping window from here
 
     // Output control is split into per-component, device-numbered messages. Each
     // arrives independently (or batched together in one frame for an atomic
-    // update). Control messages feed the connection watchdog via handlePing().
+    // update). Control messages feed the connection watchdog; power output commands are checked and applied under the
+    // output gate, so a fault or a ping timeout in another task cannot interleave with them (PowerOutputGate).
     _comms.onBoilerControl([this](uint8_t index, BoilerControlMode mode, float setpoint) {
         if (!_config.capabilites.dualBoiler && index > 0) {
             return;
@@ -299,78 +356,86 @@ void GaggiMateController::setup() {
         if (_config.capabilites.dualBoiler && !hardwareSessionReady)
             return;
         Heater *target = index == 0 ? this->heater.get() : this->heater2.get();
-        handlePing();
-        if (errorState != ERROR_CODE_NONE || _comms.isUartUpdating()) {
-            return;
-        }
-        if (mode == BoilerControlMode::Temperature) {
+        gate.command(millis(), _comms.messageConnection(), [&] {
+            if (_comms.isUartUpdating())
+                return;
+            if (mode != BoilerControlMode::Temperature)
+                return; // pressure-regulated boiler not supported by this hardware yet
+            if (changeover && index == 0) {
+                boilerRequestedSetpoint = setpoint; // applied when the relays have settled (updateChangeover)
+                if (outputsBlocked)
+                    return;
+            }
             if (_config.capabilites.dualBoiler && index == 1) {
                 steamRequestedSetpoint = setpoint;
                 target->setSetpoint(steamLevelRequired() && (!steamLevelKnown || steamLevelLow) ? 0.0f : setpoint);
             } else {
                 target->setSetpoint(setpoint);
             }
-        } else {
-            // Pressure-regulated boiler not supported by this hardware yet.
-            ESP_LOGW(LOG_TAG, "Boiler pressure mode requested but unsupported");
-        }
+        });
     });
     _comms.onPumpControl([this](uint8_t index, PumpControlMode mode, float power, float pressure, float flow) {
         if (index != 0) { // single pump today; reject unknown devices
             ESP_LOGW(LOG_TAG, "Ignoring pump control for unsupported index %u", index);
             return;
         }
-        handlePing();
-        if (errorState != ERROR_CODE_NONE || _comms.isUartUpdating()) {
-            return;
-        }
-        if (mode == PumpControlMode::Power) {
-            this->pump->setPower(power); // the gear pump task applies a new power, including 0, within 30 ms
-            return;
-        }
-        if (!_config.capabilites.dimming) {
-            return;
-        }
-        auto dimmedPump = static_cast<DimmedPump *>(pump.get());
-        if (mode == PumpControlMode::Pressure) {
-            dimmedPump->setPressureTarget(pressure, flow);
-        } else { // PumpControlMode::Flow
-            dimmedPump->setFlowTarget(flow, pressure);
-        }
+        gate.command(millis(), _comms.messageConnection(), [&] {
+            if (_comms.isUartUpdating() || outputsBlocked)
+                return;
+            if (mode == PumpControlMode::Power) {
+                this->pump->setPower(power); // the gear pump task applies a new power, including 0, within 30 ms
+                return;
+            }
+            if (!_config.capabilites.dimming)
+                return;
+            auto dimmedPump = static_cast<DimmedPump *>(pump.get());
+            if (mode == PumpControlMode::Pressure) {
+                dimmedPump->setPressureTarget(pressure, flow);
+            } else { // PumpControlMode::Flow
+                dimmedPump->setFlowTarget(flow, pressure);
+            }
+        });
     });
     // Binary outputs: index 0 = brew valve, index 1 = alt relay,
-    // index 2 = steam refill, index 3 = steam-pressure hot-water valve.
+    // index 2 = steam refill, index 3 = steam-pressure hot-water valve,
+    // index 4 = GemilaiMate NTC tap: the user setting for the changeover relays.
     _comms.onRelayControl([this](uint8_t index, bool open) {
-        handlePing();
-        if (errorState != ERROR_CODE_NONE || _comms.isUartUpdating()) {
+        if (index == 4) {
+            // Stored even while faulted: the changeover itself keeps the owner of a latched fault.
+            if (gate.ping(millis(), _comms.messageConnection()) && changeover)
+                changeoverRequest = open ? gm_stockboard::StockChangeover::Request::On
+                                         : gm_stockboard::StockChangeover::Request::Off;
             return;
         }
-        if (_config.capabilites.dualBoiler) {
-            switch (index) {
-            case 2:
-                this->refill->set(open && hardwareSessionReady);
+        gate.command(millis(), _comms.messageConnection(), [&] {
+            if (_comms.isUartUpdating())
                 return;
-            case 3:
-                this->aux->set(open);
+            if (_config.capabilites.dualBoiler) {
+                switch (index) {
+                case 2:
+                    this->refill->set(open && hardwareSessionReady);
+                    return;
+                case 3:
+                    this->aux->set(open);
+                    return;
+                default:
+                    // noop
+                    break;
+                }
+            } else if (index == 1) {
+                this->alt->set(open); // alt relay: an independent function, gated like the other outputs
                 return;
-            default:
-                // noop
-                break;
             }
-        } else if (index == 1) {
-            // Alt relay: independent function, no watchdog/error gating (matches
-            // the previous dedicated alt-control path).
-            this->alt->set(open);
-            return;
-        }
-        if (index != 0) {
-            ESP_LOGW(LOG_TAG, "Ignoring relay control for unsupported index %u", index);
-            return;
-        }
-        this->valve->set(open);
-        if (_config.capabilites.dimming) {
-            static_cast<DimmedPump *>(pump.get())->setValveState(open);
-        }
+            if (index != 0) {
+                ESP_LOGW(LOG_TAG, "Ignoring relay control for unsupported index %u", index);
+                return;
+            }
+            if (outputsBlocked)
+                return;
+            this->valve->set(open);
+            if (_config.capabilites.dimming)
+                static_cast<DimmedPump *>(pump.get())->setValveState(open);
+        });
     });
     _comms.onMachineHardware(
         [this](const gm::MachineHardwareSettings &settings) { xQueueOverwrite(hardwareRequests, &settings); });
@@ -406,23 +471,25 @@ void GaggiMateController::setup() {
             gearpumpAddon->setMaxPower(settings.maxBLDCPower);
         }
     });
-    _comms.onPing([this]() { handlePing(); });
-    // A new link gets a full ping window; a stale lastPingTime would trip the watchdog while the display is still
-    // discovering services. errorState is left alone so a timed-out session only recovers on a real ping.
+    _comms.onPing([this]() { gate.ping(millis(), _comms.messageConnection()); });
+    // A new link gets a full ping window, or a stale ping time would trip the watchdog while the display is still
+    // discovering services. It is also a new session: the timeout clears on its first message, never on a late one of
+    // the session that timed out.
     _comms.onConnectionChange([this](bool connected) {
         if (connected) {
-            lastPingTime = millis();
+            gate.linkUp(millis(), _comms.messageConnection()); // a BLE subscribe reports the same connection again
             controllerErrorPending = true;
         }
     });
     _comms.onAutotune([this](uint32_t testTimeSec, uint32_t windowSize, uint32_t heaterWattage) {
         if (_config.capabilites.dualBoiler && !hardwareSessionReady)
             return;
-        handlePing();
-        if (errorState != ERROR_CODE_NONE || _comms.isUartUpdating()) { // don't re-engage the heater while faulted
-            return;
-        }
-        this->heater->autotune(static_cast<int>(testTimeSec), static_cast<int>(windowSize), static_cast<int>(heaterWattage));
+        gate.command(millis(), _comms.messageConnection(), [&] {
+            if (_comms.isUartUpdating() || outputsBlocked) // nor while the relays move
+                return;
+            this->heater->autotune(static_cast<int>(testTimeSec), static_cast<int>(windowSize),
+                                   static_cast<int>(heaterWattage));
+        });
     });
     _comms.onHardwareScaleTare([this]() {
         if (hardwareScale != nullptr && hardwareScale->isAvailable()) {
@@ -443,6 +510,8 @@ void GaggiMateController::setup() {
             }
             hardwareScale->setConfiguration(scaleFactor1, scaleFactor2, sampleRateSps, idleFilterAlpha, activeFilterAlpha);
         });
+    if (gate.state().latched())
+        gate.exclusive([this] { stopOutputs(); }); // a fault restored at boot: every power output starts and stays off
     ESP_LOGI(LOG_TAG, "Initialization done");
 }
 
@@ -461,7 +530,7 @@ void GaggiMateController::loop() {
     // Report a pre-existing fault after the encrypted comms session is established.
     // NONE also clears the display's old fault after a successful controller restart.
     if (_comms.isConnected() && controllerErrorPending.exchange(false))
-        _comms.sendError(errorState);
+        _comms.sendError(gate.state().get());
     unsigned long now = millis();
 
     // Keep zero tracking and idle display quantization out of the measurement
@@ -473,9 +542,10 @@ void GaggiMateController::loop() {
         hardwareScale->setBrewingActive(scaleActivity);
     }
 
-    if (lastPingTime < now && (now - lastPingTime) / 1000 > PING_TIMEOUT_SECONDS) {
-        handlePingTimeout();
-    }
+    if (gate.pingOverdue(static_cast<uint32_t>(now)))
+        handlePingTimeout(static_cast<uint32_t>(now));
+    if (changeover)
+        updateChangeover(now);
     if (_config.capabilites.dualBoiler)
         updateDualBoilerOutputs(now);
     if (!_config.capabilites.dualBoiler || lastSensorSend == 0 || now - lastSensorSend >= 250) {
@@ -489,8 +559,8 @@ void GaggiMateController::loop() {
     if (tankLevel != nullptr && now - lastTankLevelSend >= TANK_LEVEL_SEND_INTERVAL_MS) {
         sendTankLevel();
     }
-    if (errorState != ERROR_CODE_NONE && errorState != ERROR_CODE_TIMEOUT) {
-        ESP_LOGW("GaggiMateController", "Error state: %d", errorState);
+    if (gate.state().latched()) {
+        ESP_LOGW("GaggiMateController", "Error state: %d", gate.state().get());
     }
     delay(_config.capabilites.dualBoiler ? 50 : 250);
     if (Serial.available()) {
@@ -517,6 +587,12 @@ void GaggiMateController::detectStockBoard() {
     auto board = std::make_unique<StockBoard>(_config.stockSdaPin, _config.stockSclPin);
     for (int attempt = 0; attempt < 3; attempt++) {
         if (board->probe()) {
+            // probe() has already written the safe state, which a v1 board keeps.
+            if (!gm_stockboard::supportsLoadControl(board->protocol())) {
+                ESP_LOGE(LOG_TAG, "Stock board firmware v%u keeps its last command when I2C stops; load control needs v%u",
+                         board->protocol(), gm_stockboard::protocolV2);
+                return;
+            }
             stockBoard = std::move(board);
             _config.name = "GemilaiMate Stock Board";
             _config.capabilites.dualBoiler = true;
@@ -529,22 +605,66 @@ void GaggiMateController::detectStockBoard() {
     ESP_LOGI(LOG_TAG, "No stock board on GPIO%u/%u", _config.stockSdaPin, _config.stockSclPin);
 }
 
+// A fault latched before a software reset holds whatever the board detection says now: a Compact has come up with
+// the LEGO build's ID, a profile that never reads the changeover record. Read right after detectBoard().
+void GaggiMateController::restoreRetainedFault() {
+    retainedAtBoot = retainedChangeoverState();
+    if (retainedAtBoot & RETAINED_FAULT) {
+        gate.fault([] {}); // reported once the display connects; the power outputs refuse commands
+        ESP_LOGE(LOG_TAG, "Fault latched before the reset is kept until a power cycle");
+    }
+}
+
 // GemilaiMate with the stock firmware kept: the coffee temperature comes from the stock board's own NTC through an
 // isolated ADS1115 on the same pins instead of a thermocouple; the stock board keeps the steam side.
 void GaggiMateController::detectStockNtcTap() {
-    if (stockBoard || _config.capabilites.dualBoiler || _config.stockSdaPin == 0 || _config.stockSclPin == 0)
+    const uint32_t retained = retainedAtBoot;
+    const bool tapProfile = !stockBoard && !_config.capabilites.dualBoiler && _config.stockSdaPin != 0 && _config.stockSclPin != 0;
+    if ((retained & RETAINED_FOUND) && !(tapProfile && _config.stockRelayPin != 0)) {
+        // The relays were in use before the reset, but this boot cannot drive them: the board was detected wrong (a
+        // Compact read as the LEGO build) or a stock board now answers. Block the power outputs until a power cycle.
+        gate.fault([] {});
+        resetRetainedChangeover(RETAINED_FAULT); // the coil is not driven in this boot
+        ESP_LOGE(LOG_TAG, "Changeover record from before the reset, but %s cannot drive the relays: outputs blocked "
+                          "until a power cycle", _config.name.c_str());
+    }
+    if (!tapProfile)
         return;
     auto tap = std::make_unique<StockNtcSensor>(_config.stockSdaPin, _config.stockSclPin, [this]() { thermalRunawayShutdown(); });
-    for (int attempt = 0; attempt < 3; attempt++) {
-        if (tap->probe()) {
-            stockTap = tap.get();
-            brewTemperature = std::move(tap);
-            ESP_LOGI(LOG_TAG, "Coffee temperature from the stock NTC tap on GPIO%u/%u", _config.stockSdaPin, _config.stockSclPin);
-            return;
-        }
-        delay(100);
+    bool found = false;
+    for (int attempt = 0; attempt < 3 && !found; attempt++) {
+        found = tap->probe();
+        if (!found)
+            delay(100);
     }
-    ESP_LOGI(LOG_TAG, "No stock NTC tap on GPIO%u/%u, using MAX31855", _config.stockSdaPin, _config.stockSclPin);
+    if (found) {
+        stockTap = tap.get();
+        brewTemperature = std::move(tap);
+        ESP_LOGI(LOG_TAG, "Coffee temperature from the stock NTC tap on GPIO%u/%u", _config.stockSdaPin, _config.stockSclPin);
+    } else {
+        ESP_LOGI(LOG_TAG, "No stock NTC tap on GPIO%u/%u, using MAX31855", _config.stockSdaPin, _config.stockSclPin);
+    }
+    // A cold start without the ADC is a build without the tap: GPIO5 stays untouched, its gate pull-down holds the relays
+    // off. After a reset that left a record the relays were in use: handle them even if the ADC is gone.
+    if (_config.stockRelayPin == 0 || (!found && !(retained & RETAINED_FOUND)))
+        return;
+    digitalWrite(_config.stockRelayPin, LOW);
+    pinMode(_config.stockRelayPin, OUTPUT);
+    changeover = std::make_unique<gm_stockboard::StockChangeover>();
+    if (!found) {
+        // No coffee temperature and no SW check: the sensor fault of a lost ADC, latched like any other. The relays keep
+        // the owner they had before the reset; the controller's outputs, if in the circuit, stay off.
+        gate.fault([] {});
+        ESP_LOGE(LOG_TAG, "Stock NTC tap lost across a reset: fault latched until a power cycle");
+    }
+    if (retained & RETAINED_ENGAGED) {
+        changeover->restoreEngaged();
+        digitalWrite(_config.stockRelayPin, HIGH);
+        ESP_LOGW(LOG_TAG, "Stock changeover relays on GPIO%u re-engaged after a reset, outputs off", _config.stockRelayPin);
+    } else {
+        ESP_LOGI(LOG_TAG, "Stock changeover relays on GPIO%u, stock board holds the outputs", _config.stockRelayPin);
+    }
+    resetRetainedChangeover((retained & RETAINED_ENGAGED) | (gate.state().latched() ? RETAINED_FAULT : 0u));
 }
 
 void GaggiMateController::detectBoard() {
@@ -578,19 +698,81 @@ void GaggiMateController::detectBoard() {
 bool GaggiMateController::steamLevelRequired() const { return machineHardware.steam_level_enabled && !stockBoard; }
 
 void GaggiMateController::updateDualBoilerOutputs(unsigned long now) {
-    const bool safe = errorState == ERROR_CODE_NONE && hardwareSessionReady;
-    const float target = safe && (!steamLevelRequired() || (steamLevelKnown && !steamLevelLow))
-                             ? steamRequestedSetpoint.load()
-                             : 0.0f;
-    if (heater2->getSetpoint() != target)
-        heater2->setSetpoint(target);
-    if (stockBoard)
-        stockBoard->setSteamTarget(target);
+    bool safe = false;
+    gate.exclusive([&] { // decided and written in one step against a fault or timeout in another task
+        safe = gate.state().ok() && hardwareSessionReady;
+        const float target = safe && (!steamLevelRequired() || (steamLevelKnown && !steamLevelLow))
+                                 ? steamRequestedSetpoint.load()
+                                 : 0.0f;
+        if (heater2->getSetpoint() != target)
+            heater2->setSetpoint(target);
+        if (stockBoard)
+            stockBoard->setSteamTarget(target);
+    });
+
     const bool fault = !safe || (machineHardware.tank_level_enabled && !tankLevelOK);
     if (lights)
         lights->update(now, fault, safe);
     if (baristaLight)
         baristaLight->update(now, false, safe);
+}
+
+// NTC tap build: the changeover relays move only on the user's setting, each time with the controller's pump, brew
+// valve and heater stopped and blocked first. See StockChangeover.
+void GaggiMateController::updateChangeover(unsigned long now) {
+    using gm_stockboard::StockChangeover;
+    StockChangeover::Inputs in;
+    in.request = changeoverRequest.load(); // one read: the setting and whether it was received come together
+    in.linkHealthy = _comms.isConnected() && gate.state().ok();
+    in.latchedFault = gate.state().latched();
+    // Without the ADC (lost across a reset, see detectStockNtcTap) a fault is latched and nothing here is used.
+    in.knobClosedConfirmed = stockTap && stockTap->knobClosedConfirmed();
+    in.knobConfirmedMs = stockTap ? stockTap->knobConfirmedMs() : 0;
+    in.panelQuiet = stockTap && stockTap->panelQuietFor(StockChangeover::STOCK_QUIET_MS);
+    in.outputsIdle = *pump->getPumpPowerPtr() < 0.01f && !valve->getState() && heater->getSetpoint() <= 0.0f &&
+                     !heater->isAutotuning() && !heater->isOutputOn();
+    const bool was = changeover->engaged();
+    const bool wasBlocked = outputsBlocked.load();
+    const auto out = changeover->update(static_cast<uint32_t>(now), in);
+    if (out.blockOutputs) {
+        gate.exclusive([&] {
+            outputsBlocked = true; // commands check it under the gate: none lands after this
+            if (!in.outputsIdle) {
+                pump->setPower(0);
+                valve->set(false);
+                if (_config.capabilites.dimming)
+                    static_cast<DimmedPump *>(pump.get())->setValveState(false);
+                heater->stop(); // J10 off too: the SSR conducts nothing while K2 moves
+            }
+        });
+    } else if (wasBlocked) {
+        gate.exclusive([&] {
+            outputsBlocked = false;
+            // The display sends a setpoint only when it changes: give back the one held during the move.
+            if (gate.state().ok() && !_comms.isUartUpdating())
+                heater->setSetpoint(boilerRequestedSetpoint.load());
+        });
+    }
+    // A fault latched by another task after the error state was read above keeps the coil where it was
+    // (commitChangeoverCoil).
+    const bool coil = commitChangeoverCoil(_config.stockRelayPin, out.coil, in.latchedFault);
+    if (coil != out.coil) {
+        changeover->keepCoil(coil);
+        ESP_LOGW(LOG_TAG, "Stock changeover: fault latched during the move, coil kept %s", coil ? "on" : "off");
+    }
+
+    const auto wait = changeover->wait();
+    if (static_cast<uint8_t>(wait) != changeoverWait && wait != StockChangeover::Wait::None)
+        ESP_LOGI(LOG_TAG, "Stock changeover: %s, waiting (%s)",
+                 in.request == StockChangeover::Request::On ? "takeover requested" : "release requested",
+                 StockChangeover::waitText(wait));
+    changeoverWait = static_cast<uint8_t>(wait);
+    if (coil == was)
+        return;
+    if (coil)
+        ESP_LOGI(LOG_TAG, "Stock changeover: coil on, controller drives pump, brew valve and heater");
+    else
+        ESP_LOGI(LOG_TAG, "Stock changeover: coil off, stock board drives pump, brew valve and heater (setting off)");
 }
 
 void GaggiMateController::detectAddon() {
@@ -614,22 +796,17 @@ void GaggiMateController::detectAddon() {
     }
 }
 
-void GaggiMateController::handlePing() {
-    if (errorState == ERROR_CODE_TIMEOUT) {
-        errorState = ERROR_CODE_NONE;
-    }
-    lastPingTime = millis();
-    ESP_LOGV(LOG_TAG, "Ping received, system is alive");
-}
-
 void GaggiMateController::clearRetainedOutputDemands() { steamRequestedSetpoint = 0.0f; }
 
+// Each output's stop waits for a write its background task has in progress, and its task writes only the stopped state
+// afterwards (Heater, DimmedPump, SimplePump, GearpumpAddon). The stock board, which every output on a Gemilai writes
+// through, is stopped last: once its safe state is sent, no output is left to set anything on again.
 void GaggiMateController::stopOutputs() {
     clearRetainedOutputDemands();
-    if (stockBoard)
-        stockBoard->stop();
     this->heater->stop();
     this->pump->setPower(0);
+    if (gearpumpAddon)
+        gearpumpAddon->stop();
     this->valve->set(false);
     if (_config.capabilites.dualBoiler) {
         this->heater2->stop();
@@ -640,50 +817,43 @@ void GaggiMateController::stopOutputs() {
     } else {
         this->alt->set(false);
     }
+    if (stockBoard)
+        stockBoard->stop();
 }
 
-void GaggiMateController::handlePingTimeout() {
-    // Turn off the heater and pump as a safety measure
-    stopOutputs();
-    // A communication timeout must not turn a latched thermal fault into a recoverable error.
-    if (errorState != ERROR_CODE_NONE && errorState != ERROR_CODE_TIMEOUT)
-        return;
-    // On the healthy->timeout transition, drop the BLE link. An in-band error
-    // notify can be silently swallowed on a wedged GATT (the failure mode this
-    // is here to recover from), but LL_TERMINATE_IND propagates reliably at
-    // the link layer. The display's existing disconnect path then rebuilds
-    // the link and re-sends control state. loop() re-enters every 250 ms while
-    // timed out -- guard so we don't repeatedly bounce the connection or spam
-    // the log.
-    if (errorState != ERROR_CODE_TIMEOUT) {
+void GaggiMateController::handlePingTimeout(uint32_t now) {
+    // Under the output gate: re-check that no message arrived since the loop's check, enter the timeout and stop the
+    // outputs in one step. A command waiting for the gate is then refused, and messages of the ended connection no
+    // longer count as pings, not even after a BLE subscribe on it (PowerOutputGate). The timeout is that of the
+    // connection the last ping time belongs to: a link that came up just now, whose id Endpoint already reports while
+    // its linkUp() is still queued, is not given the old link's timeout. A thermal fault latched meanwhile is never
+    // replaced by the timeout. Outputs are stopped on every overdue pass.
+    const bool dropLink = !_comms.isUpdating(); // an update keeps the link: its next ping clears the timeout
+    const auto timeout = gate.timeout(now, dropLink, [this] { stopOutputs(); });
+    if (timeout.entered)
         ESP_LOGE(LOG_TAG, "Ping timeout detected. Turning off heater and pump for safety.");
-        if (!_comms.isUpdating())
-            _comms.disconnect();
+    // Drop the ended link. An in-band error notify can be silently swallowed on a wedged GATT (the failure mode this is
+    // here to recover from), but LL_TERMINATE_IND propagates reliably at the link layer. The display's existing
+    // disconnect path then rebuilds the link and re-sends control state. While the ended link stays up, its messages are
+    // refused, so it is dropped again every few seconds rather than holding the controller off for good. Only that ended
+    // connection is dropped, checked at the moment of the drop: a link that came up during the stop (UART taking the
+    // session over) or a reconnect stays up.
+    const bool retry = dropLink && !timeout.dropLink && gate.ended(timeout.connection) &&
+                       now - linkDroppedMs >= LINK_DROP_RETRY_MS;
+    if (timeout.dropLink || retry) {
+        linkDroppedMs = now;
+        if (_comms.disconnect(timeout.connection) && retry)
+            ESP_LOGW(LOG_TAG, "Timed-out link still up, dropping it again");
     }
-    errorState = ERROR_CODE_TIMEOUT;
 }
 
 void GaggiMateController::thermalRunawayShutdown() {
-    if (errorState == ERROR_CODE_RUNAWAY)
-        return;
-    clearRetainedOutputDemands();
+    if (changeover)
+        retainChangeoverFault(); // first: a reset in the next moment must still find the fault latched
+    // Latch and stop under the output gate: a command applies wholly before (and is stopped here) or is refused after.
+    if (!gate.fault([this] { stopOutputs(); }))
+        return; // already latched: the outputs are off and stay off
     ESP_LOGE(LOG_TAG, "Thermal runaway detected! Turning off heater and pump!\n");
-    if (stockBoard)
-        stockBoard->stop();
-    // Turn off the heater and pump immediately
-    this->heater->stop();
-    this->pump->setPower(0);
-    this->valve->set(false);
-    if (_config.capabilites.dualBoiler) {
-        this->heater2->stop();
-        this->refill->set(false);
-        this->aux->set(false);
-        if (baristaLight)
-            baristaLight->stop();
-    } else {
-        this->alt->set(false);
-    }
-    errorState = ERROR_CODE_RUNAWAY;
     _comms.sendError(ERROR_CODE_RUNAWAY);
 }
 
@@ -715,6 +885,12 @@ void GaggiMateController::sendSensorData() {
     p.content.sensor.has_tank_level = tankLevel != nullptr;
     p.content.sensor.has_steam_boiler_low = waterSense != nullptr && steamLevelKnown.load();
     p.content.sensor.steam_boiler_low = steamLevelLow.load();
+    p.content.sensor.has_stock_changeover = changeover != nullptr;
+    if (changeover) {
+        p.content.sensor.stock_changeover.coil = changeover->engaged();
+        p.content.sensor.stock_changeover.request = static_cast<uint32_t>(changeoverRequest.load());
+        p.content.sensor.stock_changeover.wait = static_cast<uint32_t>(changeover->wait());
+    }
     p.content.sensor.tank_level_ok = tankLevelOK;
     // Boiler 1 is the steam boiler; with the NTC tap it is the stock steam block, reported for display only.
     p.content.sensor.boilers_count = _config.capabilites.dualBoiler || stockTap ? 2 : 1; // schema allows more
@@ -811,7 +987,7 @@ void GaggiMateController::handleSerialCommand(char c) {
         ESP_LOGI("Controller", "╠════════════════╝");
         ESP_LOGI("Controller", "║");
         ESP_LOGI("Controller", "╠═ Error codes");
-        ESP_LOGI("Controller", "║  ├─ Controller Error: %d", errorState);
+        ESP_LOGI("Controller", "║  ├─ Controller Error: %d", gate.state().get());
         ESP_LOGI("Controller", "║  └─ Thermocouple Error: %d", brewTemperature->isErrorState());
         ESP_LOGI("Controller", "║");
         ESP_LOGI("Controller", "╠═ Readings");

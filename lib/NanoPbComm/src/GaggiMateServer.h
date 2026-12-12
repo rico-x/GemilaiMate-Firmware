@@ -40,6 +40,10 @@ class GaggiMateServer {
     void init(const String &deviceName, const String &hardware, const String &version, const gm::DeviceCapabilities &capabilities,
               bool pairingWindow = false);
     bool isConnected() const { return _endpoint.isConnected(); }
+    // Id of the current connection; it changes only when the link really drops or comes up (Endpoint::connection()).
+    uint32_t connection() const { return _endpoint.connection(); }
+    // Inside a message or connection callback: the connection the message came in on, or the event belongs to.
+    uint32_t messageConnection() const { return _endpoint.dispatchConnection(); }
     bool isUartUpdating() const { return _uartOta && _uartOta->isUpdating(); }
     bool isUpdating() const { return _ble.isUpdating() || isUartUpdating(); }
     // Fired on the OTA worker task when a firmware update over UART starts; register before init().
@@ -70,8 +74,10 @@ class GaggiMateServer {
     void sendTofMeasurement(uint32_t distance);
     void sendError(int code);
 
-    // Drop the active link; the ping watchdog uses this so the display sees a real disconnect, not an in-band error.
-    void disconnect();
+    // Drop the link of `connection` (connection()), if that is still the current one: checked with link changes held
+    // off, and again by the transport when it drops, so a link that has taken over or reconnected since stays up. The
+    // ping watchdog uses this so the display sees a real disconnect, not an in-band error. Returns whether it was asked.
+    bool disconnect(uint32_t connection);
 
     // Forget the paired display and advertise openly again (re-pairing escape hatch, e.g. after a screen swap).
     void clearBonds() { _ble.clearBonds(); }

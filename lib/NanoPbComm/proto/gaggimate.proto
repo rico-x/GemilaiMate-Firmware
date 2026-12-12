@@ -245,6 +245,13 @@ message BoilerReading {
     float power = 4; // heater power 0..100 %
 }
 
+// GemilaiMate NTC tap: the changeover relays as the controller sees them.
+message StockChangeoverStatus {
+    bool coil = 1;      // coil commanded on (contacts not read back): the controller should hold pump, valve and heater
+    uint32 request = 2; // the setting as the controller last received it: 0 nothing since boot, 1 off, 2 on
+    uint32 wait = 3;    // why the relays are not where the setting wants them (StockChangeover::Wait), 0 = none
+}
+
 message SensorData {
     reserved 6;
 
@@ -258,6 +265,7 @@ message SensorData {
     bool tank_level_ok = 9;
     reserved 10 to 16;
     optional bool steam_boiler_low = 17; // Present once the enabled level sensor has a debounced reading.
+    optional StockChangeoverStatus stock_changeover = 18; // Present on controllers with the changeover relays.
 }
 
 message ButtonState {

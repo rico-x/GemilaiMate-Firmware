@@ -194,6 +194,10 @@ msgstr "На кофемашине начался пролив."
 msgid "A cleaning warning is shown once either interval is reached; set an interval to 0 to turn it off. Running the cleaning profile to the end marks it complete."
 msgstr "Предупреждение о чистке отображается после достижения любого интервала; установите интервал равным 0, чтобы отключить его. Запуск профиля очистки до конца означает его завершение."
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "A fault is latched: the relays keep their owner until the machine is switched off."
+msgstr "Защёлкнута авария: реле остаются как есть до выключения машины."
+
 #: src/pages/SetupWizard/index.jsx
 msgid "A few brew profiles come pre-installed for use after configuring your machine:"
 msgstr "После настройки кофемашины доступны несколько предустановленных профилей пролива:"
@@ -951,6 +955,10 @@ msgstr "Сначала график"
 #: src/pages/SetupWizard/index.jsx
 msgid "Check the connection to your machine and try again."
 msgstr "Проверьте соединение с вашим устройством и повторите попытку."
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Checking the SW wire after the stop."
+msgstr "Проверка провода SW после остановки."
 
 #: src/app/ConnectionGate.jsx
 msgid "Choose another machine"
@@ -2495,6 +2503,10 @@ msgstr "gaggimate.local или 192.168.1.20"
 msgid "Gear pump add-on"
 msgstr "Модуль шестерёнчатого насоса"
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "GemilaiMate drives the pump, brew valve and heater"
+msgstr "Помпой, клапаном пролива и ТЭНом управляет GemilaiMate"
+
 #: src/pages/Settings/index.jsx
 msgid "General"
 msgstr "Общие"
@@ -3577,6 +3589,10 @@ msgstr "Нет изображения"
 msgid "No items found."
 msgstr "Ничего не найдено."
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "No link to the display."
+msgstr "Нет связи с дисплеем."
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "No more types available"
 msgstr "Больше нет доступных типов"
@@ -3742,6 +3758,10 @@ msgstr "Не измерен. Контроллер его не сообщает, 
 msgid "Not rated"
 msgstr "Нет рейтинга"
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "not received since power-on"
+msgstr "не получена после включения"
+
 #: src/pages/ShotAnalyzer/services/analyzer/shotAnalysis.js
 msgid "Not recorded"
 msgstr "Не записано"
@@ -3788,11 +3808,23 @@ msgstr "Уведомления заблокированы. Разрешите и
 msgid "Now Brewing"
 msgstr "Теперь варю эспрессо"
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "off"
+msgstr "выключена"
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
 msgctxt "pump mode"
 msgid "Off"
 msgstr "Выкл."
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "off: leave the loads to the stock board"
+msgstr "выключить: нагрузки у штатной платы"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Off: the stock board runs the machine, steam included. On: the controller takes over once the steam knob is closed and checked and the panel buttons have not been used for a minute. After every power-on the setting has to be switched off and on again. It never switches back by itself, not on steam and not on a lost display link."
+msgstr "Выключено: машиной управляет штатная плата, включая пар. Включено: контроллер забирает нагрузки, когда ручка пара закрыта и проверена, а кнопками панели не пользовались минуту. После каждого включения машины настройку нужно выключить и включить снова. Сам контроллер нагрузки не отдаёт: ни при паре, ни при потере связи с дисплеем."
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
@@ -3807,6 +3839,10 @@ msgstr "Старая прошивка"
 msgid "Oldest First"
 msgstr "Сначала самый старый"
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "on"
+msgstr "включена"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "On startup (s)"
 msgstr "При запуске(ах)"
@@ -3818,6 +3854,10 @@ msgstr "В Steam деактивировать(с)"
 #: src/app/MachineSetup.jsx
 msgid "On this network"
 msgstr "В этой сети"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "on: hand the loads to GemilaiMate"
+msgstr "включить: нагрузки у GemilaiMate"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate builds whose Bluetooth protocol is verified for this display."
@@ -4789,6 +4829,10 @@ msgstr "Эталонный пролив"
 msgid "Relative time: <0>h</0> (now), <1>h-7d</1> (7 days ago)"
 msgstr "Относительное время: <0>h</0> (сейчас) <1>h-7d</1> (7 дней назад)"
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Relay command"
+msgstr "Команда реле"
+
 #: src/pages/Settings/PatchNotes.jsx
 msgid "Release notes"
 msgstr "Примечания к выпуску"
@@ -5383,6 +5427,10 @@ msgstr "Устанавливает высоту предварительного
 msgid "Sets the maximum number of columns. On smaller screens, fewer columns are used to keep metrics readable."
 msgstr "Устанавливает максимальное количество столбцов. На экранах меньшего размера используется меньше столбцов, чтобы метрики были читабельными."
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Setting on the controller"
+msgstr "Настройка на контроллере"
+
 #: src/components/Navigation.jsx
 #: src/pages/Settings/index.jsx
 msgid "Settings"
@@ -5961,6 +6009,10 @@ msgstr "Приклейте последнюю панель внизу"
 msgid "Still in steam mode"
 msgstr "Все еще в режиме пара"
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Stock board changeover"
+msgstr "Переключение со штатной платы"
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Stop"
 msgstr "Остановить"
@@ -5993,6 +6045,10 @@ msgstr "Остановлено: вручную"
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 msgid "Stopped: Safety timeout"
 msgstr "Остановлено: тайм-аут безопасности"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Stopping the controller's pump, valve and heater."
+msgstr "Останавливаются помпа, клапан и ТЭН контроллера."
 
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 msgid "Stops"
@@ -6059,6 +6115,10 @@ msgstr "Выключение (необязательно)"
 #: src/pages/Settings/PluginCard.jsx
 msgid "Switch on"
 msgstr "Включение"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Switch only with the machine stopped: no shot, steam or hot water running on either board. The controller stops its own pump, valve and heater before the relays move, but it cannot see the stock board's. Before steaming with the stock board, turn this off and wait until the relay command is off."
+msgstr "Переключать только на остановленной машине: ни одна плата не наливает кофе, не даёт пар и горячую воду. Контроллер останавливает свои помпу, клапан и ТЭН перед переключением реле, но штатные выходы не видит. Перед паром от штатной платы выключите настройку и дождитесь команды реле «выключить»."
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Switch to compact view"
@@ -6476,6 +6536,10 @@ msgstr "Профиля кофеварки {0} нет в библиотеке э�
 msgid "The machine restarts and connects to your network. Connect this device to {ssid} as well, then open <0>http://{host}</0> or scan the QR code on the machine's display."
 msgstr "Кофеварка перезапустится и подключится к вашей сети. Подключите это устройство к сети {ssid}, затем откройте <0>http://{host}</0> или отсканируйте QR-код на дисплее кофеварки."
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "The panel was used within the last minute: a stock cycle may be running."
+msgstr "Панелью пользовались меньше минуты назад: может идти штатный цикл."
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "The physical reservoir sensor takes priority."
 msgstr "Физический датчик резервуара имеет приоритет."
@@ -6500,6 +6564,10 @@ msgstr "Пока задано давление или расход выше ну
 msgid "The pump runs with the 3-way valve closed until pressure stops rising. Then the pump stops and the valve opens, which should release the pressure to about 0 bar."
 msgstr "Насос работает с закрытым трехходовым клапаном до тех пор, пока давление не перестанет расти. Затем насос останавливается и открывается клапан, который должен сбросить давление примерно до 0 бар."
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "The relay contacts are not read back. With the JP1 jumper off or a failed relay the stock board keeps the loads even when the command is on: listen for the relay click."
+msgstr "Положение контактов реле не контролируется. При снятой перемычке JP1 или неисправном реле нагрузки остаются у штатной платы, даже если команда «включить»: прислушайтесь к щелчку реле."
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "The scale was found, but the Bluetooth connection failed. Try again or restart the scale."
 msgstr "Весы были найдены, но соединение Bluetooth не удалось. Попробуйте еще раз или перезапустите весы."
@@ -6511,6 +6579,18 @@ msgstr "Весы не найдены. Убедитесь, что они вклю
 #: src/pages/ProfileList/index.jsx
 msgid "The selected profile can't be deleted"
 msgstr "Выбранный профиль невозможно удалить"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "The setting was already on at power-on. Switch it off and on again to confirm."
+msgstr "Настройка была включена до включения машины. Выключите и включите её, чтобы подтвердить."
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "The steam knob is open, or its SW wire is not confirmed."
+msgstr "Ручка пара открыта или провод SW не подтверждён."
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "The stock board fills the steam block after power-on (30 s)."
+msgstr "Штатная плата наливает воду в термоблок после включения (30 с)."
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The temperature did not rise. Check the heater wiring, the SSR and the thermal fuses."
@@ -6786,6 +6866,11 @@ msgstr "Неизвестное поле «{fieldRaw}». Поддерживает
 msgid "Unknown Profile"
 msgstr "Неизвестный профиль"
 
+#. placeholder {0}: state.wait
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Unknown reason ({0})."
+msgstr "Неизвестная причина ({0})."
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Unknown Scale"
 msgstr "Неизвестные весы"
@@ -6793,6 +6878,10 @@ msgstr "Неизвестные весы"
 #: src/pages/Statistics/components/statisticsView/helpers.js
 msgid "Unknown Shot"
 msgstr "Неизвестный пролив"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "unknown, no data from the controller"
+msgstr "неизвестно, нет данных от контроллера"
 
 #: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
 msgid "Unpin {displayName}"
@@ -7109,6 +7198,10 @@ msgstr "С"
 msgid "Wait for the controller to confirm the applied configuration before exporting."
 msgstr "Перед экспортом подождите, пока контроллер подтвердит примененную конфигурацию."
 
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Waiting"
+msgstr "Ожидание"
+
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Waiting for controller"
 msgstr "Ожидание контроллера"
@@ -7116,6 +7209,10 @@ msgstr "Ожидание контроллера"
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Waiting for controller configuration…"
 msgstr "Ожидание конфигурации контроллера…"
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "Waiting for the stop to settle."
+msgstr "Ожидание после остановки."
 
 #: src/utils/machineProfiles.js
 msgid "Waiting for your controller to identify its board. Please keep the machine connected."

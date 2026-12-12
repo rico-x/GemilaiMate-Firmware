@@ -41,7 +41,16 @@ void UartTransport::disconnect() {
     ESP_LOGW(LOG_TAG, "Muting link for %lu ms", DISCONNECT_HOLD_MS);
 }
 
+void UartTransport::drop(uint32_t linkId) {
+    _dropLinkId = linkId;
+    _dropRequested = true;
+}
+
 void UartTransport::loop() {
+    // A drop request for a connection that has gone down (and maybe come up again) since leaves the link as it is; the
+    // link changes only here, so the check and the mute are one step.
+    if (_dropRequested.exchange(false) && _connected && _dropLinkId.load() == _linkId.load())
+        disconnect();
     // Only drain what's already buffered, so a chatty peer can't pin us here.
     int pending = _stream.available();
     for (int i = 0; i < pending; i++) {
@@ -172,6 +181,8 @@ void UartTransport::handleFrame(const uint8_t *block, size_t blockLen) {
 void UartTransport::setConnected(bool connected) {
     if (_connected == connected)
         return;
+    if (connected)
+        _linkId.fetch_add(1); // before the session hears of it, see Transport::linkId()
     _connected = connected;
     ESP_LOGI(LOG_TAG, "%s", connected ? "Link up" : "Link down");
     emitConnection(connected);

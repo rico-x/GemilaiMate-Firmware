@@ -7,6 +7,7 @@
 #include <Wire.h>
 #include <array>
 #include <freertos/semphr.h>
+#include <mutex>
 
 // Drives the addon's MCP4725 through bit-banged I2C on XL9555 pins; the XL9555 bus is shared with the ADC on Max boards.
 class GearpumpAddon {
@@ -16,6 +17,9 @@ class GearpumpAddon {
     SemaphoreHandle_t sharedBusMutex() const { return _busMutex; }
     void loop();
     void setMaxPower(float maxPower);
+    // After the pump power was set to 0: waits for a DAC write in progress, so the task's next write is the stopped
+    // power, never a value it read before.
+    void stop();
 
   private:
     TwoWire &_bus;
@@ -38,6 +42,7 @@ class GearpumpAddon {
 
     float *_power = nullptr;
     float _maxPower = 1.0f;
+    std::mutex _outputMutex; // held while the task reads the pump power and writes it to the DAC
     std::array<char, 128> swTxBuffer{};
     std::array<char, 128> swRxBuffer{};
     SoftWire *i2c = nullptr;

@@ -6,6 +6,7 @@
 // steam knob switch, which shares its input with the 5 V. Contract and wiring: docs/stock-ntc-tap.md. STL only, covered
 // by the host tests.
 
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 
@@ -198,6 +199,72 @@ struct SupplyKnob {
         return result;
     }
 };
+
+// A closed knob and a broken SW tap both leave AIN3 at the rail, so the closed state is checked with a test current:
+// R12, 1 MOhm from the ADS1115 ALERT/RDY pin to AIN3, is switched to GND by turning the comparator on with thresholds
+// it always exceeds (ALERT asserts low after the first conversion and stays low) and off again (COMP_QUE = 11 puts
+// the pin in high impedance). Against 100 kOhm to the 5 V and 100 kOhm plus the stock pull-up (at most 43 kOhm) to
+// SW, a closed knob keeps AIN3 at 0.944..0.952 of its unloaded level; with SW cut off it drops to 0.909. A ratio near 1
+// means the test current did not flow (or SW is shorted to the 5 V), which proves nothing either.
+enum class KnobProbe : uint8_t { Closed, OpenCircuit, Inconclusive };
+
+inline constexpr float knobProbeClosedMin = 0.930f;
+inline constexpr float knobProbeClosedMax = 0.965f;
+inline constexpr float knobProbeOpenCircuitMax = 0.925f;
+
+inline KnobProbe classifyKnobProbe(float unloadedVolts, float probedVolts) {
+    if (!(unloadedVolts >= knobSplitVolts) || !(probedVolts > 0.0f))
+        return KnobProbe::Inconclusive;
+    const float ratio = probedVolts / unloadedVolts;
+    if (ratio >= knobProbeClosedMin && ratio <= knobProbeClosedMax)
+        return KnobProbe::Closed;
+    if (ratio <= knobProbeOpenCircuitMax)
+        return KnobProbe::OpenCircuit;
+    return KnobProbe::Inconclusive;
+}
+
+// The steam knob as confirmed by the SW tap test. A pass holds for maxAgeMs; a failed, inconclusive or unread test
+// and every knob turn clear it at once, so an earlier pass never covers a tap found broken since. Written by the
+// sensor task, read by the controller loop.
+class KnobConfirmation {
+  public:
+    explicit KnobConfirmation(uint32_t maxAgeMs) : maxAgeMs(maxAgeMs) {}
+    void record(KnobProbe result, uint32_t now) {
+        if (result != KnobProbe::Closed) {
+            passed = false;
+            return;
+        }
+        passMs = now; // before the flag: a reader that sees the flag also sees this time
+        passed = true;
+    }
+    void clear() { passed = false; }
+    bool confirmed(uint32_t now) const { return passed.load() && now - passMs.load() <= maxAgeMs; }
+    uint32_t lastPassMs() const { return passMs.load(); }
+
+  private:
+    const uint32_t maxAgeMs;
+    std::atomic<bool> passed{false};
+    std::atomic<uint32_t> passMs{0};
+};
+
+namespace ads1115 {
+inline constexpr uint8_t regLoThresh = 0x02;
+inline constexpr uint8_t regHiThresh = 0x03;
+inline constexpr uint16_t probeLoThresh = 0x8000; // no reading falls below: ALERT never deasserts by itself
+inline constexpr uint16_t probeHiThresh = 0x8001; // every reading exceeds it; Lo MSB = 1 keeps conversion-ready off
+inline constexpr uint32_t probeSettleMs = 8;      // several 860 SPS conversions after ALERT pulled AIN3 down
+
+// Continuous AIN3 at 860 SPS, traditional comparator, active low, not latching, assert after one conversion.
+inline constexpr uint16_t knobProbeConfig() {
+    return static_cast<uint16_t>((1u << 15) | ((0b100u | supplyKnobChannel) << 12) | (0b000u << 9) | (0u << 8) |
+                                 (0b111u << 5) | 0b00u);
+}
+} // namespace ads1115
+
+// The emergency limit acts on every valid sample; the smoothed value is only for the PID and the display.
+inline bool overTemperature(const TapReading &reading, float limitCelsius) {
+    return reading.fault == TapFault::None && std::isfinite(reading.temperature) && reading.temperature > limitCelsius;
+}
 
 inline const char *tapFaultName(TapFault fault) {
     switch (fault) {

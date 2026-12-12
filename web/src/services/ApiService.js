@@ -221,6 +221,9 @@ export default class ApiService {
     map('tlo', 'tankLevelOK', v => v ?? null);
     map('hsl', 'hasSteamLevel');
     map('sbl', 'steamBoilerLow', v => v ?? null);
+    map('scs', 'stockChangeover', v =>
+      v ? { coil: !!v.c, request: Number(v.r) || 0, wait: Number(v.w) || 0 } : null,
+    );
     map('tf', 'targetFlow', v => v || 0);
     map('m', 'mode');
     map('p', 'selectedProfile');
@@ -263,6 +266,7 @@ export default class ApiService {
     if (has('gpm')) capabilities.gearpumpMinPower = !!message.gpm;
     if (has('db')) capabilities.dualBoiler = message.db;
     if (has('hs')) capabilities.hardwareScale = !!message.hs;
+    if (has('sco')) capabilities.stockChangeover = !!message.sco;
     if (has('sd')) capabilities.sdCard = !!message.sd;
     if (has('hl')) capabilities.headless = !!message.hl;
 
@@ -347,6 +351,7 @@ export const createMachineState = () =>
       dualBoiler: false,
       hardwareScale: false,
       gearpumpMinPower: false,
+      stockChangeover: false,
       sdCard: false,
       headless: false,
     },

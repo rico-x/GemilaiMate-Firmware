@@ -8,6 +8,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <memory>
+#include <mutex>
 
 constexpr float MAX_AUTOTUNE_TEMP = 125.0f;
 constexpr float TUNER_OUTPUT_SPAN = 1000.0f;
@@ -37,7 +38,10 @@ class Heater {
     void setTunings(float Kp, float Ki, float Kd);
     void autotune(int testTimeSec, int windowSize, int heaterWattage);
     bool isAutotuning() const { return autotuning; }
-    // Safety off: clears the setpoint and aborts a running autotune.
+    // Last state written to the heater output (pin or sink).
+    bool isOutputOn() const { return outputOn.load(); }
+    // Safety off: clears the setpoint, aborts a running autotune and switches the output off. Serialised with the
+    // heater task's output write: a decision the task took before the stop is re-checked and written as off.
     void stop();
     // Must be attached before setup() starts the heater task.
     void setCoordinator(HeaterCoordinator *coordinator) { this->coordinator = coordinator; }
@@ -53,6 +57,7 @@ class Heater {
     void loopAutotune();
     float softPwm(uint32_t windowSize);
     void requestOutput(bool on);
+    void forwardOutput(bool on);
     void writeOutput(bool on);
     void plot(float optimumOutput, float outputScale, uint8_t everyNth);
     float calculateDisturbanceFeedforwardGain();
@@ -75,6 +80,10 @@ class Heater {
     int plotCount = 0;
 
     unsigned long windowStartTime = 0;
+    std::atomic<bool> outputOn{false};
+    // Held while an output state is decided and written, and by stop() and setSetpoint(): once stop() has run, the
+    // heater task cannot write on from a duty cycle computed before it.
+    std::mutex outputMutex;
 
     // Autotune variables
     std::atomic<bool> autotuning{false};

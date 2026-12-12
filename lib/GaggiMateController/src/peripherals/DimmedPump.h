@@ -1,12 +1,13 @@
 #ifndef DIMMEDPUMP_H
 #define DIMMEDPUMP_H
-#include "PSM.h"
+#include "PsmDimmer.h"
 #include "PressureController/PressureController.h"
 #include "PressureSensor.h"
 #include "Pump.h"
 #include <Arduino.h>
 #include <functional>
 #include <memory>
+#include <mutex>
 
 class DimmedPump : public Pump {
   public:
@@ -51,13 +52,16 @@ class DimmedPump : public Pump {
   private:
     uint8_t _ssr_pin;
     uint8_t _sense_pin;
-    std::unique_ptr<PSM> _psm; // null when _output drives the pump
+    std::unique_ptr<PsmDimmer> _psm; // null when _output drives the pump
     output_t _output;
     PressureSensor *_pressureSensor;
     const PressureControlRate _controlRate;
     PressureController _pressureController;
 
     xTaskHandle taskHandle;
+    // Held while the control task computes and writes the power, and by every setter: a setPower(0) waits for a write
+    // in progress and is the last write, and the next control step computes from the stopped state.
+    std::mutex _mutex;
 
     ControlMode _mode = ControlMode::POWER;
     float _power = 0.0f;

@@ -26,6 +26,8 @@ class StockBoard {
     using fault_callback_t = std::function<void(const char *reason)>;
 
     static constexpr uint32_t pollIntervalMs = 20;
+    // stop() waits this long for a transfer in progress: three operations at the 20 ms clock-stretch timeout and more.
+    static constexpr uint32_t stopBusWaitMs = 250;
 
     StockBoard(uint8_t sdaPin, uint8_t sclPin);
     ~StockBoard();
@@ -42,7 +44,8 @@ class StockBoard {
     void setHotWater(bool open);
     // Steam heater setpoint after the controller's gating, 0 when off or unsafe; enables the thermoblock water feed.
     void setSteamTarget(float setpoint);
-    // Everything off, written to the board at once.
+    // Everything off, written to the board at once. Serialised with the poll task, which builds its command with the bus
+    // held: a command built before the stop reaches the board before the safe state, the next one is built from it.
     void stop();
 
     float temperature(Channel channel) const; // NaN without a fresh, valid reading
@@ -58,7 +61,7 @@ class StockBoard {
     float maxTemperature[2] = {static_cast<float>(MAX_SAFE_TEMP), static_cast<float>(MAX_SAFE_TEMP)};
 
   private:
-    bool transfer(const gm_stockboard::Command &command, gm_stockboard::Status &status, uint8_t *raw = nullptr);
+    bool transfer(gm_stockboard::Status &status);
     gm_stockboard::Command buildCommand();
     void poll();
     void publish(const gm_stockboard::Status &status);

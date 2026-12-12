@@ -645,6 +645,8 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
                 settings->setHomeAssistantTopic(request->arg("haTopic"));
             if (request->hasArg("momentaryButtons"))
                 settings->setMomentaryButtons(parseBoolArg(request->arg("momentaryButtons")));
+            if (request->hasArg("stockChangeover"))
+                settings->setStockChangeover(parseBoolArg(request->arg("stockChangeover")));
             if (request->hasArg("flushDuration"))
                 settings->setFlushDuration(request->arg("flushDuration").toInt());
             if (request->hasArg("warnWaterLevel"))
@@ -841,6 +843,7 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
     doc["apMode"] = apMode; // read-only, the setup wizard offers Wi-Fi setup in AP mode
     doc["deviceIp"] = apMode ? WIFI_AP_IP.toString() : WiFi.localIP().toString(); // read-only, for plugin setup hints
     doc["momentaryButtons"] = settings.isMomentaryButtons();
+    doc["stockChangeover"] = settings.isStockChangeover();
     doc["flushDuration"] = settings.getFlushDuration();
     doc["warnWaterLevel"] = settings.getWarnWaterLevel();
     doc["warnFlush"] = settings.getWarnFlush();

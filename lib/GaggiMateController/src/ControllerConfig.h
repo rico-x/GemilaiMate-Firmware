@@ -68,6 +68,9 @@ struct ControllerConfig {
     // Gemilai stock control board (GemilaiMate): I2C pins probed at boot, 0 = never probed.
     uint8_t stockSdaPin = 0;
     uint8_t stockSclPin = 0;
+    // Changeover relays of the NTC tap build: high hands pump, brew valve and heater to the controller, 0 = none.
+    // Driven only when the NTC tap was found, so the pin stays free in every other build.
+    uint8_t stockRelayPin = 0;
 
     Capabilities capabilites;
     // ADC channels 0..3 in SPS; zero disables the channel. Total <= 570.
@@ -231,6 +234,7 @@ const ControllerConfig GM_PRO_REV_11 = {.name = "GaggiMate Pro Rev 1.1",
                                         .ext5Pin = 13,
                                         .stockSdaPin = 15, // Compact J18
                                         .stockSclPin = 16,
+                                        .stockRelayPin = 5, // Compact J18.3
                                         .capabilites =
                                             {
                                                 .dimming = true,

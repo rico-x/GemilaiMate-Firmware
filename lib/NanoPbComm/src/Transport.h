@@ -32,6 +32,12 @@ class Transport {
     // Largest datagram send() delivers intact; the Endpoint never encodes a frame above it.
     virtual size_t maxDatagram() const = 0;
 
+    // The transport's own id of its current connection: a new one each time the link comes up.
+    virtual uint32_t linkId() const { return 0; }
+    // Drop the connection `linkId` names. The transport checks that id on its own task, where its link comes and goes,
+    // and drops only if that connection is still up; a newer one is left alone. Returns at once, never blocks.
+    virtual void drop(uint32_t linkId) { (void)linkId; }
+
     void onData(DataCallback cb) { _dataCb = std::move(cb); }
     void onConnectionChange(ConnectionCallback cb) { _connCb = std::move(cb); }
 

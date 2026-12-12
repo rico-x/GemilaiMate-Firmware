@@ -2,6 +2,7 @@
 #define NANOPBCOMM_ENDPOINT_H
 
 #include "CoalescingPriorityQueue.h"
+#include "LinkConnection.h"
 #include "Messages.h"
 #include "Protocol.h"
 #include "Transport.h"
@@ -93,6 +94,12 @@ class Endpoint {
     // Inside a payload handler: the link session the payload was received on. Compare it with session() to tell a
     // payload of a link that has gone since, which a fast flap can still hand to the dispatch task.
     uint32_t payloadSession() const { return _dispatchSession; }
+    // Connection id: changes only when the link really goes down or comes up. A link reported up again while it is up
+    // (a BLE subscribe on the same connection) keeps it, unlike session().
+    uint32_t connection() const { return _connection; }
+    // Inside a payload or connection handler: the connection the payload was received on, or the event belongs to.
+    // A payload is dispatched only while its connection is still the current one.
+    uint32_t dispatchConnection() const { return _dispatchConnection; }
 
     // Reliable-delivery round-trip latency (ms): time from transmitting a frame
     // to receiving its ACK. Derived for free from the stop-and-wait reliability
@@ -147,6 +154,8 @@ class Endpoint {
 
     uint32_t _nextId = 1; // next outbound frame id (0 is reserved for ACKs)
     std::atomic<uint32_t> _session{0}; // written under _mutex in handleConnection(), read lock-free
+    LinkConnection _link;                 // under _mutex
+    std::atomic<uint32_t> _connection{0}; // _link's id, read lock-free
     uint32_t _lastRxId = 0;
 
     ConnectionHandler _connHandler = nullptr;
@@ -154,11 +163,13 @@ class Endpoint {
 
     struct DispatchEvent {
         gm::Payload payload{};
-        uint32_t session = 0; // link session the payload was received on
+        uint32_t session = 0;    // link session the payload was received on
+        uint32_t connection = 0; // connection the payload was received on, or of the connection event
         bool isConnection = false;
         bool connected = false;
     };
-    uint32_t _dispatchSession = 0; // session of the payload being dispatched (dispatch task only)
+    uint32_t _dispatchSession = 0;    // session of the payload being dispatched (dispatch task only)
+    uint32_t _dispatchConnection = 0; // connection of the payload or event being dispatched (dispatch task only)
 
     // Inbound payloads and connection changes originate on the transport
     // thread, then drain through one dispatch task. A connection change resets
@@ -168,7 +179,7 @@ class Endpoint {
     TaskHandle_t _dispatchTask = nullptr;
     TaskHandle_t _pumpTask = nullptr; // when set, the only thread that runs pump()
 
-    gm::Frame _rxFrame{}; // decode scratch (onData is single-threaded per link)
+    gm::Frame _rxFrame{}; // decode scratch: the transport hands frames on one at a time (LinkSelector serialises links)
     gm::Frame _txFrame{}; // encode scratch (guarded by _mutex in pump())
 
     void handleData(const uint8_t *data, size_t length);

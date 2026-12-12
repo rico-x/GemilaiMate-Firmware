@@ -57,6 +57,7 @@ void Heater::loop() {
 }
 
 void Heater::setSetpoint(float setpoint) {
+    std::lock_guard<std::mutex> lock(outputMutex);
     if (this->setpoint != setpoint) {
         this->setpoint = setpoint;
         ESP_LOGV(LOG_TAG, "Set setpoint %f°C", setpoint);
@@ -72,9 +73,10 @@ void Heater::setTunings(float Kp, float Ki, float Kd) {
 }
 
 void Heater::stop() {
+    std::lock_guard<std::mutex> lock(outputMutex);
     autotuning = false;
-    setSetpoint(0.0f);
-    requestOutput(false); // cut the relay now instead of on the heater task's next tick
+    setpoint = 0.0f;
+    forwardOutput(false); // cut the relay now instead of on the heater task's next tick
 }
 
 void Heater::setThermalFeedforward(float *pumpFlowPtr, float incomingWaterTemp, int *valveStatusPtr) {
@@ -235,7 +237,16 @@ float Heater::softPwm(uint32_t windowSize) {
     return optimumOutput;
 }
 
+// The heater task decides from a duty cycle computed earlier; a stop() since then wins. Checked with the output lock
+// held, which stop() takes too, so no on is written after a stop until a new setpoint or autotune enables the heater.
 void Heater::requestOutput(bool on) {
+    std::lock_guard<std::mutex> lock(outputMutex);
+    if (on && !autotuning && setpoint <= 0.0f)
+        on = false;
+    forwardOutput(on);
+}
+
+void Heater::forwardOutput(bool on) {
     if (coordinator != nullptr)
         coordinator->request(this, on);
     else
@@ -243,6 +254,7 @@ void Heater::requestOutput(bool on) {
 }
 
 void Heater::writeOutput(bool on) {
+    outputOn = on;
     if (outputSink)
         outputSink(on);
     else

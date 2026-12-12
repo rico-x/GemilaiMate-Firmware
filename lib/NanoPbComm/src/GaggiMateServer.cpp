@@ -69,11 +69,8 @@ void GaggiMateServer::onLinkSelected(LinkType active) {
         _ble.disconnect();
 }
 
-void GaggiMateServer::disconnect() {
-    if (_link.activeType() == LinkType::Uart)
-        _uart->disconnect();
-    else
-        _ble.disconnect();
+bool GaggiMateServer::disconnect(uint32_t connection) {
+    return _link.dropActive([this, connection] { return _endpoint.connection() == connection; });
 }
 
 void GaggiMateServer::pumpTask(void *arg) {

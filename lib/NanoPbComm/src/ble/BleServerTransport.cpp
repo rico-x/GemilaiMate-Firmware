@@ -1,5 +1,10 @@
 #include "BleServerTransport.h"
 #include <Preferences.h>
+#if defined(CONFIG_NIMBLE_CPP_IDF)
+#include "nimble/nimble_port.h"
+#else
+#include "nimble/porting/nimble/include/nimble/nimble_port.h"
+#endif
 
 // Paired display address in our own NVS; the pairing is strictly one PCB <-> one screen, unlike the bond store.
 static constexpr const char *NVS_NAMESPACE = "gmble";
@@ -8,6 +13,7 @@ static constexpr const char *NVS_PEER_KEY = "peer";
 void BleServerTransport::init(const String &deviceName, bool pairingWindow) {
     _pairingWindow = pairingWindow;
     NimBLEDevice::init(deviceName.c_str());
+    ble_npl_event_init(&_dropEvent, onDropEvent, this);
     NimBLEDevice::setPower(ESP_PWR_LVL_P9);
     NimBLEDevice::setMTU(BLE_MTU); // headroom for batched frames
     if (int rc = ble_gap_write_sugg_def_data_len(BLE_DLE_OCTETS, BLE_DLE_TIME_US); rc != 0)
@@ -250,6 +256,7 @@ void BleServerTransport::onConnect(NimBLEServer *server, ble_gap_conn_desc *desc
     // Deliberately no startSecurity() here: the display is the sole initiator (dual initiation raced via EALREADY).
     if (desc)
         _connHandle = desc->conn_handle;
+    _linkId.fetch_add(1); // before the session hears of it, see Transport::linkId()
     // Announced here, once the handle is known, so a rejected link can be dropped right away.
     emitConnection(true);
 }
@@ -284,6 +291,18 @@ void BleServerTransport::disconnect() {
         ESP_LOGW(LOG_TAG, "Forcing client disconnect (conn=%u)", _connHandle);
         _server->disconnect(_connHandle);
     }
+}
+
+void BleServerTransport::drop(uint32_t linkId) {
+    _dropLinkId = linkId;
+    ble_npl_eventq_put(nimble_port_get_dflt_eventq(), &_dropEvent); // queued once, the latest id counts
+}
+
+void BleServerTransport::onDropEvent(ble_npl_event *event) {
+    // Host task: the GAP connect/disconnect callbacks run here too, so the connection checked is the one dropped.
+    auto *self = static_cast<BleServerTransport *>(ble_npl_event_get_arg(event));
+    if (self->_dropLinkId.load() == self->_linkId.load())
+        self->disconnect(); // no-op once that connection is gone
 }
 
 void BleServerTransport::onWrite(NimBLECharacteristic *characteristic) {
