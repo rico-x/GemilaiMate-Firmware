@@ -512,6 +512,12 @@ void GaggiMateController::setup() {
         });
     if (gate.state().latched())
         gate.exclusive([this] { stopOutputs(); }); // a fault restored at boot: every power output starts and stays off
+    // A hung loop leaves the pump, the valves, the heaters and the changeover relays where they were, and the display
+    // link check runs in this loop too. The task watchdog (5 s, panic on in the Arduino SDK) then resets the chip: the
+    // reset drops every output, the relays come back with all outputs off (restoreEngaged).
+    if (esp_reset_reason() == ESP_RST_TASK_WDT)
+        ESP_LOGE(LOG_TAG, "Restarted by the task watchdog: the main loop or another watched task hung");
+    enableLoopWDT();
     ESP_LOGI(LOG_TAG, "Initialization done");
 }
 
@@ -728,6 +734,7 @@ void GaggiMateController::updateChangeover(unsigned long now) {
     // Without the ADC (lost across a reset, see detectStockNtcTap) a fault is latched and nothing here is used.
     in.knobClosedConfirmed = stockTap && stockTap->knobClosedConfirmed();
     in.knobConfirmedMs = stockTap ? stockTap->knobConfirmedMs() : 0;
+    in.knobOpen = stockTap && stockTap->knobOpenFresh();
     in.panelQuiet = stockTap && stockTap->panelQuietFor(StockChangeover::STOCK_QUIET_MS);
     in.outputsIdle = *pump->getPumpPowerPtr() < 0.01f && !valve->getState() && heater->getSetpoint() <= 0.0f &&
                      !heater->isAutotuning() && !heater->isOutputOn();
@@ -763,8 +770,7 @@ void GaggiMateController::updateChangeover(unsigned long now) {
 
     const auto wait = changeover->wait();
     if (static_cast<uint8_t>(wait) != changeoverWait && wait != StockChangeover::Wait::None)
-        ESP_LOGI(LOG_TAG, "Stock changeover: %s, waiting (%s)",
-                 in.request == StockChangeover::Request::On ? "takeover requested" : "release requested",
+        ESP_LOGI(LOG_TAG, "Stock changeover: %s, waiting (%s)", changeover->engaged() ? "release pending" : "takeover requested",
                  StockChangeover::waitText(wait));
     changeoverWait = static_cast<uint8_t>(wait);
     if (coil == was)
@@ -772,7 +778,8 @@ void GaggiMateController::updateChangeover(unsigned long now) {
     if (coil)
         ESP_LOGI(LOG_TAG, "Stock changeover: coil on, controller drives pump, brew valve and heater");
     else
-        ESP_LOGI(LOG_TAG, "Stock changeover: coil off, stock board drives pump, brew valve and heater (setting off)");
+        ESP_LOGI(LOG_TAG, "Stock changeover: coil off, stock board drives pump, brew valve and heater (%s)",
+                 changeover->wait() == StockChangeover::Wait::SteamReturn ? "steam knob opened" : "setting off");
 }
 
 void GaggiMateController::detectAddon() {
@@ -980,6 +987,11 @@ void GaggiMateController::storeMachineHardware(const gm::MachineHardwareSettings
 }
 
 void GaggiMateController::handleSerialCommand(char c) {
+    if (c == 'W') { // bench check of the loop watchdog: the loop hangs, the chip resets within 5 s, the outputs drop
+        ESP_LOGW(LOG_TAG, "Hanging the main loop on request: the task watchdog should reset the chip within 5 s");
+        for (volatile bool hang = true; hang;) { // volatile: the compiler may not drop the loop
+        }
+    }
     if (c == 'S') {
         ESP_LOGI("Controller", "");
         ESP_LOGI("Controller", "╔════════════════╗");

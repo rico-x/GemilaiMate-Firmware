@@ -16,6 +16,7 @@ const useWaitText = () => {
     7: t`Stopping the controller's pump, valve and heater.`,
     8: t`Waiting for the stop to settle.`,
     9: t`Checking the SW wire after the stop.`,
+    10: t`The steam knob was opened and the loads went back to the stock board. Switch the setting off and on to take over again.`,
   };
 };
 
@@ -76,16 +77,17 @@ export function StockChangeoverSection({ formData, onChange }) {
         <Trans>
           Off: the stock board runs the machine, steam included. On: the controller takes over once
           the steam knob is closed and checked and the panel buttons have not been used for a
-          minute. After every power-on the setting has to be switched off and on again. It never
-          switches back by itself, not on steam and not on a lost display link.
+          minute. After every power-on and after steam the setting has to be switched off and on
+          again. Opening the steam knob hands the loads back to the stock board; a lost display link
+          does not.
         </Trans>
       </p>
       <div className='alert alert-warning text-sm' role='note'>
         <Trans>
           Switch only with the machine stopped: no shot, steam or hot water running on either board.
           The controller stops its own pump, valve and heater before the relays move, but it cannot
-          see the stock board's. Before steaming with the stock board, turn this off and wait until
-          the relay command is off.
+          see the stock board's. Opening the steam knob ends a shot run by the controller: the loads
+          go back to the stock board for steam.
         </Trans>
       </div>
     </Section>

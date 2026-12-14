@@ -3822,8 +3822,8 @@ msgid "off: leave the loads to the stock board"
 msgstr "off: leave the loads to the stock board"
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
-msgid "Off: the stock board runs the machine, steam included. On: the controller takes over once the steam knob is closed and checked and the panel buttons have not been used for a minute. After every power-on the setting has to be switched off and on again. It never switches back by itself, not on steam and not on a lost display link."
-msgstr "Off: the stock board runs the machine, steam included. On: the controller takes over once the steam knob is closed and checked and the panel buttons have not been used for a minute. After every power-on the setting has to be switched off and on again. It never switches back by itself, not on steam and not on a lost display link."
+msgid "Off: the stock board runs the machine, steam included. On: the controller takes over once the steam knob is closed and checked and the panel buttons have not been used for a minute. After every power-on and after steam the setting has to be switched off and on again. Opening the steam knob hands the loads back to the stock board; a lost display link does not."
+msgstr "Off: the stock board runs the machine, steam included. On: the controller takes over once the steam knob is closed and checked and the panel buttons have not been used for a minute. After every power-on and after steam the setting has to be switched off and on again. Opening the steam knob hands the loads back to the stock board; a lost display link does not."
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
@@ -6116,8 +6116,8 @@ msgid "Switch on"
 msgstr "Switch on"
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
-msgid "Switch only with the machine stopped: no shot, steam or hot water running on either board. The controller stops its own pump, valve and heater before the relays move, but it cannot see the stock board's. Before steaming with the stock board, turn this off and wait until the relay command is off."
-msgstr "Switch only with the machine stopped: no shot, steam or hot water running on either board. The controller stops its own pump, valve and heater before the relays move, but it cannot see the stock board's. Before steaming with the stock board, turn this off and wait until the relay command is off."
+msgid "Switch only with the machine stopped: no shot, steam or hot water running on either board. The controller stops its own pump, valve and heater before the relays move, but it cannot see the stock board's. Opening the steam knob ends a shot run by the controller: the loads go back to the stock board for steam."
+msgstr "Switch only with the machine stopped: no shot, steam or hot water running on either board. The controller stops its own pump, valve and heater before the relays move, but it cannot see the stock board's. Opening the steam knob ends a shot run by the controller: the loads go back to the stock board for steam."
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Switch to compact view"
@@ -6586,6 +6586,10 @@ msgstr "The setting was already on at power-on. Switch it off and on again to co
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The steam knob is open, or its SW wire is not confirmed."
 msgstr "The steam knob is open, or its SW wire is not confirmed."
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "The steam knob was opened and the loads went back to the stock board. Switch the setting off and on to take over again."
+msgstr "The steam knob was opened and the loads went back to the stock board. Switch the setting off and on to take over again."
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The stock board fills the steam block after power-on (30 s)."
