@@ -39,6 +39,8 @@ class StockNtcSensor : public TemperatureSensor {
     // Before setup().
     void setButtonCallback(button_callback_t callback) { buttonCallback = std::move(callback); }
     bool steamKnob() const { return knobOpen.load(); }
+    // Open knob from a fresh AIN3 sample: the changeover hands the loads back to the stock board for steam.
+    bool knobOpenFresh() const;
     // Closed knob that the changeover may rely on: a fresh AIN3 sample reads closed and the last test current, within
     // knobProbeMaxAgeMs, confirmed that SW is really there (a broken tap also reads as closed). A failed, inconclusive
     // or unread test and every knob turn clear the confirmation at once.

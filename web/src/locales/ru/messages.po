@@ -3823,8 +3823,8 @@ msgid "off: leave the loads to the stock board"
 msgstr "выключить: нагрузки у штатной платы"
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
-msgid "Off: the stock board runs the machine, steam included. On: the controller takes over once the steam knob is closed and checked and the panel buttons have not been used for a minute. After every power-on the setting has to be switched off and on again. It never switches back by itself, not on steam and not on a lost display link."
-msgstr "Выключено: машиной управляет штатная плата, включая пар. Включено: контроллер забирает нагрузки, когда ручка пара закрыта и проверена, а кнопками панели не пользовались минуту. После каждого включения машины настройку нужно выключить и включить снова. Сам контроллер нагрузки не отдаёт: ни при паре, ни при потере связи с дисплеем."
+msgid "Off: the stock board runs the machine, steam included. On: the controller takes over once the steam knob is closed and checked and the panel buttons have not been used for a minute. After every power-on and after steam the setting has to be switched off and on again. Opening the steam knob hands the loads back to the stock board; a lost display link does not."
+msgstr "Выключено: машиной управляет штатная плата, включая пар. Включено: контроллер забирает нагрузки, когда ручка пара закрыта и проверена, а кнопками панели не пользовались минуту. После каждого включения машины и после пара настройку нужно выключить и включить снова. Открытая ручка пара возвращает нагрузки штатной плате, потеря связи с дисплеем — нет."
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/utils/metricDefinitions.js
@@ -6117,8 +6117,8 @@ msgid "Switch on"
 msgstr "Включение"
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
-msgid "Switch only with the machine stopped: no shot, steam or hot water running on either board. The controller stops its own pump, valve and heater before the relays move, but it cannot see the stock board's. Before steaming with the stock board, turn this off and wait until the relay command is off."
-msgstr "Переключать только на остановленной машине: ни одна плата не наливает кофе, не даёт пар и горячую воду. Контроллер останавливает свои помпу, клапан и ТЭН перед переключением реле, но штатные выходы не видит. Перед паром от штатной платы выключите настройку и дождитесь команды реле «выключить»."
+msgid "Switch only with the machine stopped: no shot, steam or hot water running on either board. The controller stops its own pump, valve and heater before the relays move, but it cannot see the stock board's. Opening the steam knob ends a shot run by the controller: the loads go back to the stock board for steam."
+msgstr "Переключать только на остановленной машине: ни одна плата не наливает кофе, не даёт пар и горячую воду. Контроллер останавливает свои помпу, клапан и ТЭН перед переключением реле, но штатные выходы не видит. Открытая ручка пара прерывает пролив контроллера: нагрузки уходят штатной плате для пара."
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Switch to compact view"
@@ -6587,6 +6587,10 @@ msgstr "Настройка была включена до включения м�
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The steam knob is open, or its SW wire is not confirmed."
 msgstr "Ручка пара открыта или провод SW не подтверждён."
+
+#: src/pages/Settings/tabs/StockChangeoverSection.jsx
+msgid "The steam knob was opened and the loads went back to the stock board. Switch the setting off and on to take over again."
+msgstr "Открыли ручку пара, нагрузки вернулись штатной плате. Чтобы контроллер забрал их снова, выключите и включите настройку."
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The stock board fills the steam block after power-on (30 s)."

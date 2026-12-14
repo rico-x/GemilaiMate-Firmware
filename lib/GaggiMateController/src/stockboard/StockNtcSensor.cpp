@@ -108,6 +108,10 @@ bool StockNtcSensor::knobClosedConfirmed() const {
     return !knobOpen.load() && now - supplyMs.load() <= supplyMaxAgeMs && knobConfirmation.confirmed(now);
 }
 
+bool StockNtcSensor::knobOpenFresh() const {
+    return knobOpen.load() && millis() - supplyMs.load() <= supplyMaxAgeMs;
+}
+
 bool StockNtcSensor::panelQuietFor(uint32_t ms) const {
     return !panelActivitySeen.load() || millis() - panelActivityMs.load() >= ms;
 }

@@ -8,11 +8,15 @@
 // heater (its SSR is bypassed) to the stock board; energised, the controller drives them. A pull-down on the gate drops
 // the coil whenever the pin floats: through reset and boot, and while the controller is off.
 //
-// Manual changeover. The stock firmware cannot report that its pump and valve have stopped, so the relays never move
-// on their own while the machine runs: not on a display link loss, not on the steam knob, not after power-on. They
-// move only when the user switches the setting on the display (RelayControl index 4), with the machine stopped. After
-// a cold start a setting that is still on does not count: the user confirms by switching it off and on again, and
-// only an off actually received since this boot counts as that confirmation.
+// Manual takeover. The stock firmware cannot report that its pump and valve have stopped, so the relays never take the
+// loads on their own: not after power-on, not after a display link loss, not after steam. They take them only when the
+// user switches the setting on the display (RelayControl index 4), with the machine stopped. After a cold start a
+// setting that is still on does not count: the user confirms by switching it off and on again, and only an off
+// actually received since this boot counts as that confirmation.
+// One automatic move, back to the stock board: an open steam knob. Steam needs the stock board's pump to feed the
+// steam block, which it cannot do while the controller holds the pump. A fresh open reading commits the release, even
+// if the knob closes again before it completes: the stock board may already run its steam cycle. The release stops
+// the controller's outputs as any move does; taking over again needs the setting switched off and on.
 // Taking over also needs a healthy link, the stock fill after power-on over, the panel left alone and the steam knob
 // confirmed closed. Every move first blocks the controller's pump, brew valve and heater (the controller forces them
 // off and holds new commands back), waits until all three read off for a while, and for a takeover also waits for an
@@ -38,6 +42,7 @@ class StockChangeover {
         bool linkHealthy = false;         // display connected, no ping timeout and no fault
         bool latchedFault = false;        // thermal runaway or sensor fault: the controller keeps all outputs off
         bool knobClosedConfirmed = false; // steam knob closed, the reading fresh and the last SW tap check passed
+        bool knobOpen = false;            // steam knob open, debounced, the reading fresh: hand the loads back
         uint32_t knobConfirmedMs = 0;     // tick of that last passed SW tap check
         bool panelQuiet = false;          // no panel button or knob action for STOCK_QUIET_MS: no stock cycle running
         bool outputsIdle = false;         // controller pump off, brew valve closed and heater off, as read back
@@ -60,6 +65,7 @@ class StockChangeover {
         Stopping = 7,  // the controller's pump, valve or heater still on
         Settling = 8,  // outputs off for STOP_CONFIRM_MS, MIN_DWELL_MS since the last move
         KnobCheck = 9, // takeover only: an SW tap check that completed after the outputs went off and stayed off
+        SteamReturn = 10, // the steam knob gave the loads back to the stock board: switch the setting off and on
     };
 
     static constexpr uint32_t BOOT_HOLD_MS = 30000;   // the stock board fills the steam block after power-on
@@ -91,18 +97,25 @@ class StockChangeover {
         bootHold = bootHold && now - startMs < BOOT_HOLD_MS;
         const bool on = in.request == Request::On;
         const bool off = in.request == Request::Off;
-        if (off)
+        if (off) {
             confirmed = true; // an explicit off from the display since this boot
+            steamReturned = false;
+        }
 
         Wait reason = Wait::None;
         bool want = engagedState;
+        // An open knob releases: the stock board must be able to feed its steam block. A latched fault still holds.
+        if (engagedState && !in.latchedFault && in.knobOpen)
+            steamPending = true;
         if (in.latchedFault) {
             if (engagedState ? off : on)
                 reason = Wait::FaultHolds;
         } else if (engagedState) {
-            want = !off; // nothing received yet: relays restored after a reset stay engaged
+            want = !off && !steamPending; // nothing received yet: relays restored after a reset stay engaged
         } else if (on) {
-            if (!confirmed)
+            if (steamReturned)
+                reason = Wait::SteamReturn;
+            else if (!confirmed)
                 reason = Wait::Confirm;
             else if (!in.linkHealthy)
                 reason = Wait::LinkDown;
@@ -141,6 +154,12 @@ class StockChangeover {
             changedMs = now;
             idleSinceValid = false;
             lastWait = Wait::None;
+            if (steamPending && !want && !off) {
+                steamReturned = true; // the setting is still on: it must not take the loads back by itself
+                confirmed = false;
+                lastWait = Wait::SteamReturn;
+            }
+            steamPending = false;
         } else {
             lastWait = !in.outputsIdle ? Wait::Stopping : !stopped ? Wait::Settling : Wait::KnobCheck;
         }
@@ -181,6 +200,8 @@ class StockChangeover {
             return "waiting for the stop to settle";
         case Wait::KnobCheck:
             return "checking the SW tap after the stop";
+        case Wait::SteamReturn:
+            return "steam knob opened, loads back at the stock board: switch the setting off and on to take over";
         }
         return "unknown";
     }
@@ -189,6 +210,8 @@ class StockChangeover {
     bool started = false;
     bool restored = false;
     bool confirmed = false;
+    bool steamPending = false;  // the steam knob opened while engaged: release until the coil is off
+    bool steamReturned = false; // released by the steam knob while the setting stayed on
     bool bootHold = true;
     bool engagedState = false;
     bool idleSinceValid = false;

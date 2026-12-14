@@ -461,19 +461,76 @@ static void test_changeover_stops_the_controller_outputs_first() {
     TEST_ASSERT_TRUE(relay.update(done, ready(done)).coil);
 }
 
-static void test_changeover_holds_on_link_loss_and_steam() {
+static void test_changeover_holds_on_link_loss_and_an_unconfirmed_knob() {
     StockChangeover relay;
     const uint32_t t = engage(relay, 0);
     for (uint32_t dt = 1000; dt <= 120000; dt += 1000) {
         auto in = ready(t + dt);
         in.linkHealthy = false;
-        in.knobClosedConfirmed = false;
+        in.knobClosedConfirmed = false; // a stale reading or a failed SW check, not an open knob
         in.panelQuiet = false;
         in.outputsIdle = false;
         const auto out = relay.update(t + dt, in);
         TEST_ASSERT_TRUE(out.coil);
         TEST_ASSERT_FALSE(out.blockOutputs); // the controller keeps its outputs
         TEST_ASSERT_EQUAL(Wait::None, relay.wait());
+    }
+}
+
+// Steam needs the stock board's pump: an open knob hands the loads back, and the setting has to be switched off and on
+// before the controller takes them again.
+static void test_changeover_releases_on_the_steam_knob() {
+    StockChangeover relay;
+    const uint32_t t = engage(relay, 0) + 10000;
+    auto in = ready(t);
+    in.knobOpen = true;
+    in.knobClosedConfirmed = false;
+    in.outputsIdle = false; // a shot still running
+    auto out = relay.update(t, in);
+    TEST_ASSERT_TRUE(out.coil);
+    TEST_ASSERT_TRUE(out.blockOutputs);
+    TEST_ASSERT_EQUAL(Wait::Stopping, relay.wait());
+    in = ready(t + 50); // the knob closed again at once: the release still goes on
+    in.knobClosedConfirmed = false;
+    relay.update(t + 50, in);
+    const uint32_t done = t + 50 + StockChangeover::STOP_CONFIRM_MS;
+    out = relay.update(done, ready(done));
+    TEST_ASSERT_FALSE(out.coil);
+    TEST_ASSERT_TRUE(out.blockOutputs); // contacts settling
+    TEST_ASSERT_EQUAL(Wait::SteamReturn, relay.wait());
+    TEST_ASSERT_FALSE(relay.update(done + StockChangeover::SETTLE_MS, ready(done + StockChangeover::SETTLE_MS)).blockOutputs);
+    for (uint32_t dt = 1000; dt <= 120000; dt += 1000) { // the setting still on takes nothing back
+        out = relay.update(done + dt, ready(done + dt));
+        TEST_ASSERT_FALSE(out.coil);
+        TEST_ASSERT_FALSE(out.blockOutputs);
+        TEST_ASSERT_EQUAL(Wait::SteamReturn, relay.wait());
+    }
+    const uint32_t v = done + 121000;
+    relay.update(v, off(v));
+    TEST_ASSERT_EQUAL(Wait::None, relay.wait());
+    relay.update(v + 1000, ready(v + 1000)); // on again: an ordinary takeover
+    const uint32_t back = v + 1000 + StockChangeover::STOP_CONFIRM_MS;
+    TEST_ASSERT_TRUE(relay.update(back, ready(back)).coil);
+}
+
+static void test_changeover_steam_release_with_the_setting_off_or_a_fault() {
+    StockChangeover relay;
+    uint32_t t = engage(relay, 0) + 5000;
+    auto in = off(t); // switched off while steaming: nothing to confirm afterwards
+    in.knobOpen = true;
+    relay.update(t, in);
+    TEST_ASSERT_FALSE(relay.update(t + StockChangeover::STOP_CONFIRM_MS, in).coil);
+    TEST_ASSERT_EQUAL(Wait::None, relay.wait());
+
+    StockChangeover faulted;
+    t = engage(faulted, 0) + 5000;
+    in = ready(t);
+    in.knobOpen = true;
+    in.latchedFault = true; // the fault keeps the owner, its outputs all off
+    for (uint32_t dt = 0; dt <= 10000; dt += 500) {
+        const auto out = faulted.update(t + dt, in);
+        TEST_ASSERT_TRUE(out.coil);
+        TEST_ASSERT_FALSE(out.blockOutputs);
     }
 }
 
@@ -651,7 +708,9 @@ int main(int, char **) {
     RUN_TEST(test_changeover_confirmation_needs_a_received_off);
     RUN_TEST(test_changeover_ignores_a_pass_before_a_cut_tap);
     RUN_TEST(test_changeover_stops_the_controller_outputs_first);
-    RUN_TEST(test_changeover_holds_on_link_loss_and_steam);
+    RUN_TEST(test_changeover_holds_on_link_loss_and_an_unconfirmed_knob);
+    RUN_TEST(test_changeover_releases_on_the_steam_knob);
+    RUN_TEST(test_changeover_steam_release_with_the_setting_off_or_a_fault);
     RUN_TEST(test_changeover_releases_on_the_setting);
     RUN_TEST(test_changeover_keeps_moves_apart);
     RUN_TEST(test_changeover_keeps_the_owner_on_a_fault);
