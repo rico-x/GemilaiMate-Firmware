@@ -23,6 +23,12 @@ class SdlDriver : public Driver {
     void pumpAndRender(); // poll SDL events + present the LVGL framebuffer
     bool shouldQuit() const;
     void screenshot(const char *path); // writes a BMP of the current frame
+    // Panel pixels per side: 480 (LilyGo, the UI's own size) or 360 with GM_SIM_PANEL=360, where the UI is scaled
+    // 4:3 by the same gm_display::ScaledLvglDisplay as the GUITION JC3636W518C firmware.
+    int panelSize() const;
+    // The 360 panel goes through gm_display::ScaledLvglDisplay, which can turn the picture; the 480 one cannot.
+    bool supportsFlip() override;
+    void setFlipped(bool flipped) override;
 
   private:
     static SdlDriver *instance;

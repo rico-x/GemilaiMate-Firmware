@@ -8,7 +8,7 @@
 #include <display/core/process/BrewProcess.h>
 #include <display/core/process/Process.h>
 #include <display/core/zones.h>
-#ifndef GAGGIMATE_SIM // hardware panel drivers are device-only
+#if !defined(GAGGIMATE_SIM) && !defined(GUITION_JC3636W518C) // the detected panels; GUITION builds only its own
 #include <display/drivers/AmoledDisplayDriver.h>
 #include <display/drivers/LilyGoDriver.h>
 #include <display/drivers/WaveshareDriver.h>
@@ -582,6 +582,60 @@ void DefaultUI::onVolumetricDelete() {
 // EEZ may delete a screen it no longer needs; drop the pointer with it.
 static void forgetForkNote(lv_event_t *e) { *static_cast<lv_obj_t **>(lv_event_get_user_data(e)) = nullptr; }
 
+// The flip button: an 84 px circle with a clockwise arrow round "180". Same colours as the language button.
+static constexpr lv_coord_t FLIP_BUTTON_SIZE = 84;
+static constexpr lv_coord_t FLIP_ARC_SIZE = 69;
+static constexpr lv_coord_t FLIP_STROKE = 4;
+
+void DefaultUI::addFlipButton(lv_obj_t *screen, lv_coord_t x, lv_coord_t y) {
+    lv_obj_t *button = lv_btn_create(screen);
+    lv_obj_set_size(button, FLIP_BUTTON_SIZE, FLIP_BUTTON_SIZE);
+    lv_obj_align(button, LV_ALIGN_CENTER, x, y);
+    lv_obj_set_style_bg_color(button, lv_color_hex(0x303638), LV_PART_MAIN);
+    lv_obj_set_style_radius(button, LV_RADIUS_CIRCLE, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(button, 0, LV_PART_MAIN);
+    lv_obj_set_ext_click_area(button, 8);
+    lv_obj_add_event_cb(button, onFlipButton, LV_EVENT_CLICKED, this);
+
+    // Arrow shaft: 300 degrees clockwise from the right-hand side, ending at the top where the head points on.
+    lv_obj_t *arc = lv_arc_create(button);
+    lv_obj_set_size(arc, FLIP_ARC_SIZE, FLIP_ARC_SIZE);
+    lv_obj_center(arc);
+    lv_obj_remove_style(arc, nullptr, LV_PART_KNOB);
+    lv_obj_clear_flag(arc, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_arc_opa(arc, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(arc, 0, LV_PART_MAIN);
+    lv_obj_set_style_arc_width(arc, FLIP_STROKE, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_color(arc, lv_color_white(), LV_PART_INDICATOR);
+    lv_obj_set_style_arc_rounded(arc, true, LV_PART_INDICATOR);
+    lv_arc_set_bg_angles(arc, 0, 360);
+    lv_arc_set_angles(arc, 330, 270);
+
+    // Arrow head at the top of the circle, pointing clockwise (to the right).
+    static const lv_point_t head[] = {{0, 0}, {11, 9}, {0, 18}};
+    lv_obj_t *line = lv_line_create(button);
+    lv_line_set_points(line, head, 3);
+    lv_obj_set_style_line_width(line, FLIP_STROKE, LV_PART_MAIN);
+    lv_obj_set_style_line_color(line, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_line_rounded(line, true, LV_PART_MAIN);
+    lv_obj_align(line, LV_ALIGN_TOP_MID, 3, (FLIP_BUTTON_SIZE - FLIP_ARC_SIZE) / 2 - 8);
+
+    lv_obj_t *label = lv_label_create(button);
+    lv_label_set_text(label, "180");
+    lv_obj_set_style_text_color(label, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_text_font(label, &lv_font_montserrat_20, LV_PART_MAIN);
+    lv_obj_center(label);
+}
+
+void DefaultUI::onFlipButton(lv_event_t *e) {
+    auto *ui = static_cast<DefaultUI *>(lv_event_get_user_data(e));
+    ::Settings &settings = ui->controller->getSettings();
+    const bool flipped = !settings.isDisplayFlipped();
+    settings.setDisplayFlipped(flipped);
+    ui->panelDriver->setFlipped(flipped);
+    ESP_LOGI("DefaultUI", "display %s", flipped ? "flipped 180 degrees" : "upright");
+}
+
 void DefaultUI::setupPanel() {
     gm_display_init_locale(controller->getSettings());
     ui_init();
@@ -592,6 +646,11 @@ void DefaultUI::setupPanel() {
     forkNotes[1] = gm_display_add_fork_note(objects.obj67);
     for (auto &note : forkNotes)
         lv_obj_add_event_cb(note, forgetForkNote, LV_EVENT_DELETE, &note);
+    if (panelDriver != nullptr && panelDriver->supportsFlip()) {
+        panelDriver->setFlipped(controller->getSettings().isDisplayFlipped());
+        addFlipButton(objects.standby_screen, 0, -80);   // under the clock
+        addFlipButton(objects.welcome_screen, -140, 84); // left of the QR code, clear of the setup hint
+    }
     gaugeSetpointsInside = controller->areGaugeSetpointsInside();
     applyGaugeSetpointStyle(gaugeSetpointsInside);
     setupState();
@@ -1457,7 +1516,7 @@ String DefaultUI::getErrorMessage() { return controller->getSystemStateMessage()
 void DefaultUI::applyTheme() {
     const ::Settings &settings = controller->getSettings();
     int newThemeMode = settings.getThemeMode();
-#ifndef GAGGIMATE_SIM // Amoled-specific black theme override is device-only
+#if !defined(GAGGIMATE_SIM) && !defined(GUITION_JC3636W518C) // AMOLED black theme override, AMOLED builds only
     if (newThemeMode == 0 && panelDriver == AmoledDisplayDriver::getInstance()) {
         newThemeMode = THEME_ID_AMOLED_DARK;
     }

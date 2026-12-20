@@ -21,6 +21,9 @@ class Driver {
     // Boards wired straight to the controller PCB report their UART pins here.
     virtual bool supportsUART() { return false; }
     virtual UartConf getUARTConf() { return {}; }
+    // Panels that can show the UI turned 180 degrees, for a screen mounted upside down.
+    virtual bool supportsFlip() { return false; }
+    virtual void setFlipped(bool /*flipped*/) {}
 };
 
 #endif // DRIVER_H

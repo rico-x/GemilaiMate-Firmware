@@ -58,6 +58,9 @@ int main(int argc, char **argv) {
         }
     }
 
+    // GM_SIM_FLIP=1/0 starts the 360 panel turned 180 degrees or upright, as the "180" button leaves it.
+    if (const char *flip = std::getenv("GM_SIM_FLIP"))
+        controller.getSettings().setDisplayFlipped(strcmp(flip, "1") == 0);
     if (qaDir && !verifyQaRestart) {
         controller.getSettings().setSetupDone(true);
         controller.getSettings().setRussianDisplay(strcmp(qaLocale, "ru") == 0);

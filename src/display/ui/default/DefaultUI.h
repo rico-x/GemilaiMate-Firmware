@@ -90,6 +90,9 @@ class DefaultUI {
 
     void handleScreenChange();
     void updateAccessQrCode(lv_obj_t *qrcode);
+    // Screen mounted upside down: a round "180" button on the standby and welcome screens turns the UI.
+    void addFlipButton(lv_obj_t *screen, lv_coord_t x, lv_coord_t y);
+    static void onFlipButton(lv_event_t *e);
     static ScreensEnum screenForMode(int mode);
 
     // Animate the dial meters' tick length (short on profile/menu/info and chart-mode status, long elsewhere).
