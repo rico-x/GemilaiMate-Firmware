@@ -22,7 +22,7 @@ const CONNECT_ERROR_MESSAGES = {
   not_found: msg`The scale wasn't found. Make sure it's switched on and nearby, then scan again.`,
   connect_failed: msg`The scale was found, but the Bluetooth connection failed. Try again or restart the scale.`,
   unsupported: msg`This scale model couldn't be set up.`,
-  request_failed: msg`GaggiMate didn't accept the request. Check the connection and try again.`,
+  request_failed: msg`GemilaiMate didn't accept the request. Check the connection and try again.`,
 };
 
 async function fetchJson(url, options) {
@@ -206,7 +206,7 @@ export function BluetoothTab() {
         <div className='flex flex-col gap-4'>
           <div className='border-base-content/5 flex flex-row items-center justify-between gap-4 border-b pb-4'>
             <span className='text-base-content/75 text-sm'>
-              <Trans>Scan for nearby Bluetooth scales to connect them to GaggiMate.</Trans>
+              <Trans>Scan for nearby Bluetooth scales to connect them to GemilaiMate.</Trans>
             </span>
             <button
               type='button'
@@ -231,7 +231,7 @@ export function BluetoothTab() {
             <ScaleNotice
               kind='warning'
               title={t`${scaleName} disconnected`}
-              message={t`GaggiMate reconnects automatically once the scale is switched on and in range.`}
+              message={t`GemilaiMate reconnects automatically once the scale is switched on and in range.`}
               onDismiss={() => updateScaleState({ disconnected: null })}
             />
           )}
@@ -245,7 +245,9 @@ export function BluetoothTab() {
                       <Trans>System in Standby</Trans>
                     </h3>
                     <p className='text-base-content/70 text-sm'>
-                      <Trans>Please wake up GaggiMate from Standby to use Bluetooth scales.</Trans>
+                      <Trans>
+                        Please wake up GemilaiMate from Standby to use Bluetooth scales.
+                      </Trans>
                     </p>
                   </div>
                 </div>

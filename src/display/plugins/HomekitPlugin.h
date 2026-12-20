@@ -4,7 +4,7 @@
 #include "HomeSpan.h"
 
 constexpr int HOMESPAN_PORT = 8080;
-constexpr char DEVICE_NAME[] = "GaggiMate";
+constexpr char DEVICE_NAME[] = "GemilaiMate";
 
 typedef std::function<void()> change_callback_t;
 class HomekitAccessory : public Service::Thermostat {

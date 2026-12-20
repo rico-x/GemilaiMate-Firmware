@@ -13,6 +13,18 @@ version="$(sed -n 's/^#define BUILD_GIT_VERSION "\(.*\)"$/\1/p' src/version.h)"
 if command -v sha256sum > /dev/null; then sha() { sha256sum "$1"; }; else sha() { shasum -a 256 "$1"; }; fi
 images=("$dir"/*.bin)
 [[ -e "${images[0]}" ]] || { echo "No images in $dir" >&2; exit 1; }
+# A GUITION image under another board's name (or the reverse) would be refused on the device after the download
+# (lib/OTA/src/DisplayImageTarget.h); stop it here instead. The target descriptor sits at 0x120 of the image.
+guition_asset="gemilaimate-guition-jc3636w518c-firmware.bin"
+guition_marker="GM-TARGET:guition-jc3636w518c:1"
+for image in "${images[@]}"; do
+  marker="$(dd if="$image" bs=1 skip=$((0x120)) count=${#guition_marker} 2> /dev/null | tr -d '\000')"
+  if [[ "$(basename "$image")" == "$guition_asset" ]]; then
+    [[ "$marker" == "$guition_marker" ]] || { echo "$image: no GUITION target descriptor" >&2; exit 1; }
+  else
+    [[ "$marker" != "$guition_marker" ]] || { echo "$image: GUITION image under another name" >&2; exit 1; }
+  fi
+done
 {
   echo "version $version"
   for image in "${images[@]}"; do

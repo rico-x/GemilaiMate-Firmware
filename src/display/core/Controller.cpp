@@ -38,6 +38,8 @@
 #include <display/util/PsramAllocator.h>
 #if defined(GAGGIMATE_HEADLESS)
 #include <display/drivers/HeadlessDriver.h>
+#elif defined(GUITION_JC3636W518C)
+#include <display/drivers/GuitionDriver.h> // board fixed at build time, no detection
 #elif defined(GAGGIMATE_SIM)
 #include <SdlDriver.h> // desktop SDL panel stands in for the hardware drivers
 #else
@@ -168,7 +170,7 @@ void Controller::connect() {
     initialized = true;
 }
 
-#if !defined(GAGGIMATE_HEADLESS) && !defined(GAGGIMATE_SIM)
+#if !defined(GAGGIMATE_HEADLESS) && !defined(GAGGIMATE_SIM) && !defined(GUITION_JC3636W518C)
 // NVS values for the cached panel detection result (GM-140) — only append, never renumber
 enum PanelModel : uint8_t { PANEL_UNKNOWN = 0, PANEL_LILYGO = 1, PANEL_AMOLED = 2, PANEL_WAVESHARE = 3 };
 #endif
@@ -199,6 +201,11 @@ void Controller::seedSDCard() {
 void Controller::setupPanel() {
 #if defined(GAGGIMATE_HEADLESS)
     driver = HeadlessDriver::getInstance(); // no panel, only the board's SD slot and controller UART
+    driver->init();
+#elif defined(GUITION_JC3636W518C)
+    // One board per image: no NVS panel cache and no probing of the other panels' GPIOs.
+    driver = GuitionDriver::getInstance();
+    gaugeSetpointsInside = false; // LCD: setpoint marks outside the gauge, as on LilyGo
     driver->init();
 #elif defined(GAGGIMATE_SIM)
     driver = SdlDriver::getInstance(); // desktop SDL panel

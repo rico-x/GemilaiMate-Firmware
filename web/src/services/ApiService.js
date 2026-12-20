@@ -246,6 +246,15 @@ export default class ApiService {
     map('lat', 'lat', v => v || 0);
     map('rtx', 'rtx', v => v || 0);
     map('tof', 'tofDistance', v => v || 0);
+    map('wl', 'waterLevelPercent');
+    // Anchor only on the telemetry frame, never on a partial settings/state update.
+    if (has('tof')) {
+      status.tofMeasuredAt = !has('tofa')
+        ? undefined
+        : Number.isFinite(message.tofa) && message.tofa >= 0
+          ? Date.now() - message.tofa
+          : null;
+    }
     map('pw', 'currentPumpPower', v => v ?? 0);
     map('hp', 'currentBoilerPower', v => v ?? 0);
     map('pkr', 'currentPuckResistance', v => v ?? 0);

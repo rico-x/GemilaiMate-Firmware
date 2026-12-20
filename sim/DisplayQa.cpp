@@ -52,12 +52,23 @@ void checkCyrillicGlyphs(lv_obj_t *object) {
         checkCyrillicGlyphs(lv_obj_get_child(object, i));
 }
 
+// UI pixels to the simulated panel's: identity at 480, 3/4 on the GUITION 360 panel (GM_SIM_PANEL=360), mirrored
+// through the centre while that panel shows the UI turned 180 degrees.
+int qaPanelSize = 480;
+SdlDriver *qaDriver = nullptr;
+const Settings *qaSettings = nullptr;
+
 void mouseEdge(uint32_t type, lv_coord_t x, lv_coord_t y) {
     SDL_Event event{};
     event.type = type;
     event.button.button = SDL_BUTTON_LEFT;
-    event.button.x = x;
-    event.button.y = y;
+    int px = x * qaPanelSize / 480, py = y * qaPanelSize / 480;
+    if (qaDriver != nullptr && qaDriver->supportsFlip() && qaSettings->isDisplayFlipped()) {
+        px = qaPanelSize - 1 - px;
+        py = qaPanelSize - 1 - py;
+    }
+    event.button.x = px;
+    event.button.y = py;
     require(SDL_PushEvent(&event) == 1, "Cannot inject the simulated touch");
 }
 
@@ -427,6 +438,9 @@ void runBleShotReset(Controller &controller, const Wait &wait, const Await &awai
 
 int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<void()> &pump, const char *output,
                  bool russian, bool verifyRestart) {
+    qaPanelSize = driver.panelSize();
+    qaDriver = &driver;
+    qaSettings = &controller.getSettings();
     const auto wait = [&](unsigned long duration) {
         const auto start = millis();
         do {
@@ -443,7 +457,9 @@ int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<
         checkCyrillicGlyphs(lv_scr_act());
         const auto file = std::filesystem::path(output) / (std::string(name) + ".bmp");
         driver.screenshot(file.string().c_str());
-        require(std::filesystem::file_size(file) > 400'000, "Screenshot is incomplete");
+        // RGB565 BMP: 2 bytes per panel pixel plus the header.
+        require(std::filesystem::file_size(file) > static_cast<uintmax_t>(qaPanelSize) * qaPanelSize * 2,
+                "Screenshot is incomplete");
         std::printf("Captured %s\n", file.filename().string().c_str());
     };
 
@@ -534,6 +550,28 @@ int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<
             await([&] { return controller.getSettings().isRussianDisplay() == expected; },
                   "Language touch did not update settings");
             wait(150);
+        }
+
+        if (driver.supportsFlip()) {
+            // The "180" button turns the panel and back; touches follow the turn (see mouseEdge).
+            show(SCREEN_ID_STANDBY_SCREEN);
+            auto *flipLabel = findLabel(lv_scr_act(), "180");
+            require(flipLabel, "Cannot find the 180 degree flip button");
+            const bool startFlipped = controller.getSettings().isDisplayFlipped();
+            for (int click = 0; click < 2; ++click) {
+                lv_area_t flipCoords;
+                lv_obj_get_coords(flipLabel, &flipCoords);
+                const lv_coord_t cx = (flipCoords.x1 + flipCoords.x2) / 2, cy = (flipCoords.y1 + flipCoords.y2) / 2;
+                mouseEdge(SDL_MOUSEBUTTONDOWN, cx, cy);
+                wait(100);
+                mouseEdge(SDL_MOUSEBUTTONUP, cx, cy);
+                const bool expected = click == 0 ? !startFlipped : startFlipped;
+                await([&] { return controller.getSettings().isDisplayFlipped() == expected; },
+                      "Flip button touch did not update settings");
+                wait(150);
+                if (click == 0)
+                    capture(expected ? "standby-flipped" : "standby-upright");
+            }
         }
 
         show(SCREEN_ID_BREW_SCREEN);

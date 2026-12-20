@@ -7,6 +7,7 @@
 - [Как прошить экран с ванильного GaggiMate с сохранением настроек](docs/vanilla-to-gemilaimate.md) · [релизы дисплея](https://github.com/rico-x/GemilaiMate-Firmware/releases)
 - [Разработка и сборка](docs/development.md) · [Прошивка и проверенные конфигурации](docs/flashing.md)
 - [Экран и веб-интерфейс](docs/screens.md)
+- [Круглый экран GUITION JC3636W518C 1,8″: прошивка и настройка](docs/displays/guition-jc3636w518c.md)
 - [Штатная плата Gemilai 3007](https://github.com/rico-x/GemilaiMate/blob/main/docs/gemilai-3007-stock-board.md) и [схема подключения Compact](https://rico-x.github.io/GemilaiMate/compact-wiring.html)
 
 <p>
@@ -20,7 +21,7 @@
 
 ## Прошивка
 
-Дисплей LilyGo T-RGB и обе версии Headless собираются из этого форка. Контроллер остаётся на официальной GaggiMate той же серии: сейчас v1.10.0, BLE-протокол 16.
+Дисплей LilyGo T-RGB, круглый GUITION JC3636W518C и обе версии Headless собираются из этого форка. Контроллер остаётся на официальной GaggiMate той же серии: сейчас v1.10.0, BLE-протокол 16.
 
 - **Русский язык** на экране и в веб-интерфейсе, кириллические шрифты дисплея.
 - **GemilaiMate вместо GaggiMate.** На экранах ожидания и приветствия логотип с подписью «форк GaggiMate». В веб-интерфейсе логотип-самовар и ссылки на репозиторий и Telegram-канал [@SPROmod](https://t.me/SPROmod).

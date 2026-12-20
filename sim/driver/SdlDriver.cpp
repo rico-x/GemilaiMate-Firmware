@@ -3,6 +3,8 @@
 #include <SDL.h>
 #include <SD_MMC.h>
 #include <cstdlib>
+#include <cstring>
+#include <display/drivers/common/ScaledLvglDisplay.h>
 #include <display/main.h>
 #include <lvgl.h>
 #include <vector>
@@ -12,9 +14,11 @@ float g_simScaleTarget = -1.0f;
 float g_simScaleOffset = 0.0f;
 static constexpr float SIM_CUP_WEIGHT = 62.4f; // g, empty dosing cup
 
-// The LilyGo T-RGB panel the default UI targets is 480x480.
-static constexpr int DISP_W = 480;
-static constexpr int DISP_H = 480;
+// The LilyGo T-RGB panel the default UI targets is 480x480; GM_SIM_PANEL=360 shows the GUITION JC3636W518C
+// 360x360 panel instead, with the UI scaled by the firmware's own ScaledLvglDisplay.
+static constexpr int UI_SIZE = 480;
+static int DISP_W = UI_SIZE;
+static int DISP_H = UI_SIZE;
 
 static SDL_Window *s_window = nullptr;
 static SDL_Renderer *s_renderer = nullptr;
@@ -38,6 +42,55 @@ static void disp_flush(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *co
     lv_disp_flush_ready(drv);
 }
 
+// GM_SIM_PANEL=360: strips from the scaler land in a 360x360 frame, each window goes to the texture when it closes.
+class SdlStripSink final : public gm_display::StripSink {
+  public:
+    static constexpr int ROWS = 12; // as the firmware's DMA strips
+    void init(int size) {
+        panel = size;
+        frame.assign(static_cast<size_t>(size) * size, 0);
+        strip.assign(static_cast<size_t>(size) * ROWS, 0);
+    }
+    size_t stripCapacityPixels() const override { return strip.size(); }
+    bool beginWindow(int x, int y, int w, int h) override {
+        if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > panel || y + h > panel)
+            return false; // the scaler never asks for this; fail loudly in the QA if it does
+        wx = x;
+        wy = y;
+        ww = w;
+        wh = h;
+        row = 0;
+        return true;
+    }
+    uint16_t *acquireStrip() override { return strip.data(); }
+    bool submitStrip(uint16_t *data, int rows, bool last) override {
+        if (row + rows > wh || static_cast<size_t>(rows) * ww > strip.size())
+            return false;
+        for (int r = 0; r < rows; ++r)
+            std::memcpy(&frame[static_cast<size_t>(wy + row + r) * panel + wx], data + static_cast<size_t>(r) * ww,
+                        ww * sizeof(uint16_t));
+        row += rows;
+        if (last) {
+            SDL_Rect rect{wx, wy, ww, wh};
+            SDL_UpdateTexture(s_texture, &rect, &frame[static_cast<size_t>(wy) * panel + wx], panel * 2);
+        }
+        return true;
+    }
+
+  private:
+    std::vector<uint16_t> frame, strip;
+    int panel = 0, wx = 0, wy = 0, ww = 0, wh = 0, row = 0;
+};
+static SdlStripSink s_stripSink;
+static gm_display::ScaledLvglDisplay s_scaled;
+
+static gm_display::TouchSample scaled_touch_read(void *, int16_t &x, int16_t &y, uint32_t &contactMs) {
+    x = static_cast<int16_t>(s_mouseX);
+    y = static_cast<int16_t>(s_mouseY);
+    contactMs = 0;
+    return s_mousePressed ? gm_display::TouchSample::Pressed : gm_display::TouchSample::Released;
+}
+
 static void mouse_read(lv_indev_drv_t *drv, lv_indev_data_t *data) {
     (void)drv;
     data->point.x = s_mouseX;
@@ -46,12 +99,14 @@ static void mouse_read(lv_indev_drv_t *drv, lv_indev_data_t *data) {
 }
 
 void SdlDriver::init() {
+    if (const char *panel = std::getenv("GM_SIM_PANEL"); panel && std::strcmp(panel, "360") == 0)
+        DISP_W = DISP_H = gm_scale43::physicalExtent(UI_SIZE);
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
         exit(1);
     }
-    s_window =
-        SDL_CreateWindow("GaggiMate Simulator", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, DISP_W, DISP_H, SDL_WINDOW_SHOWN);
+    s_window = SDL_CreateWindow("GemilaiMate Simulator", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, DISP_W, DISP_H,
+                                SDL_WINDOW_SHOWN);
     s_renderer = SDL_CreateRenderer(s_window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!s_renderer)
         s_renderer = SDL_CreateRenderer(s_window, -1, SDL_RENDERER_SOFTWARE);
@@ -77,6 +132,16 @@ void SdlDriver::init() {
             }
         }
         SDL_UpdateTexture(s_mask, nullptr, px.data(), DISP_W * (int)sizeof(uint32_t));
+    }
+
+    if (DISP_W != UI_SIZE) {
+        s_stripSink.init(DISP_W);
+        if (!s_scaled.begin(UI_SIZE, UI_SIZE, s_stripSink, &gm_scale43::scaleBlocks<gm_scale43::Filter::Box, false>)) {
+            fprintf(stderr, "ScaledLvglDisplay init failed\n");
+            exit(1);
+        }
+        s_scaled.attachTouch(scaled_touch_read, nullptr, gm_display::TouchTransform{});
+        return;
     }
 
     lv_init();
@@ -169,6 +234,15 @@ void SdlDriver::pumpAndRender() {
 bool SdlDriver::installSDCard() { return SD_MMC.begin("/sdcard", true, false); }
 
 bool SdlDriver::shouldQuit() const { return s_quit; }
+
+int SdlDriver::panelSize() const { return DISP_W; }
+
+bool SdlDriver::supportsFlip() { return DISP_W != UI_SIZE; }
+
+void SdlDriver::setFlipped(bool flipped) {
+    if (supportsFlip())
+        s_scaled.setFlipped(flipped);
+}
 
 void SdlDriver::screenshot(const char *path) {
     SDL_SetRenderDrawColor(s_renderer, BEZEL_R, BEZEL_G, BEZEL_B, 0xFF);

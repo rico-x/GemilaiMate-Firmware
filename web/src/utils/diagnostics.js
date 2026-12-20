@@ -40,6 +40,29 @@ export function staleReason({ connected, status }, now) {
   return null;
 }
 
+// Only for tank diagnostics. The controller sends a filtered range every 5 s.
+// Match the display's 15 s timeout. Reject implausible tank distances (including
+// the ~8 m no-target values) without changing the machine's control logic.
+export function tankReading(state, now) {
+  const { tofDistance, tofMeasuredAt, waterLevelPercent, albaWaterLevelAvailable } = state.status;
+  const ageMs = Number.isFinite(tofMeasuredAt) ? Math.max(0, now - tofMeasuredAt) : null;
+  const distanceMm = Number.isFinite(tofDistance) && tofMeasuredAt !== null ? tofDistance : null;
+  let quality = 'ok';
+  if (!distanceMm) quality = 'missing';
+  else if (staleReason(state, now) || ageMs >= 15000) quality = 'stale';
+  else if (distanceMm < 0 || distanceMm > 2000) quality = 'range';
+  else if (ageMs === null) quality = 'unknown'; // older display firmware
+  const percent =
+    quality === 'ok' &&
+    albaWaterLevelAvailable &&
+    Number.isFinite(waterLevelPercent) &&
+    waterLevelPercent >= 0 &&
+    waterLevelPercent <= 100
+      ? waterLevelPercent
+      : null;
+  return { distanceMm, percent, ageMs, quality };
+}
+
 const round = (value, digits) =>
   Number.isFinite(value) ? Number(value.toFixed(digits)) : (value ?? null);
 
@@ -194,6 +217,7 @@ export class DiagnosticsRecorder {
             temperature: round(status.currentTemperature, 2),
             targetTemperature: round(status.targetTemperature, 2),
             pressure: round(status.currentPressure, 3),
+            ...(status.albaWaterLevelAvailable ? { tank: tankReading(state, this.clock()) } : {}),
             stale: !!reason,
             ...(reason ? { staleReason: reason } : {}),
           }),

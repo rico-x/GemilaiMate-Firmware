@@ -1,5 +1,7 @@
+#include "DisplayImageTarget.h"
 #include "GitHubReleaseList.h"
 #include "ReleaseChannel.h"
+#include <cstring>
 #include <unity.h>
 
 void setUp() {}
@@ -244,8 +246,44 @@ void vanilla_rollback_reads_every_page() {
     TEST_ASSERT_EQUAL(5, calls);
 }
 
+// Image target descriptor (DisplayImageTarget.h): GUITION and the other display boards never take each other's images.
+void display_image_target_blocks_cross_installs() {
+    uint8_t unmarked[gm_ota::IMAGE_TARGET_SIZE] = {}; // LilyGo/AMOLED/Waveshare, headless, official GaggiMate
+    uint8_t guition[gm_ota::IMAGE_TARGET_SIZE] = {};
+    std::memcpy(guition, gm_ota::GUITION_JC3636W518C_TARGET, sizeof(gm_ota::GUITION_JC3636W518C_TARGET));
+    TEST_ASSERT_TRUE(gm_ota::imageFitsDevice(unmarked, sizeof(unmarked), false));
+    TEST_ASSERT_FALSE(gm_ota::imageFitsDevice(unmarked, sizeof(unmarked), true));
+    TEST_ASSERT_TRUE(gm_ota::imageFitsDevice(guition, sizeof(guition), true));
+    TEST_ASSERT_FALSE(gm_ota::imageFitsDevice(guition, sizeof(guition), false));
+    // Whatever an unmarked image has at that offset (its own rodata) is no GUITION marker, and a near miss is none.
+    uint8_t other[gm_ota::IMAGE_TARGET_SIZE];
+    std::memset(other, 0xA5, sizeof(other));
+    TEST_ASSERT_FALSE(gm_ota::imageFitsDevice(other, sizeof(other), true));
+    guition[sizeof(gm_ota::GUITION_JC3636W518C_TARGET) - 2] = '2'; // another descriptor version
+    TEST_ASSERT_FALSE(gm_ota::imageFitsDevice(guition, sizeof(guition), true));
+    TEST_ASSERT_FALSE(gm_ota::isGuitionImage(guition, 4)); // short read
+}
+
+// Each board finds only its own asset in a manifest that lists all of them.
+void display_manifest_offers_each_board_its_asset() {
+    const std::string manifest = std::string("version v1.11.0\n") + "file gemilaimate-display-firmware.bin 3982800 " + SHA_A +
+                                 "\n" + "file gemilaimate-guition-jc3636w518c-firmware.bin 3891200 " + SHA_B + "\n";
+    const auto guition = gm_ota::manifestEntry(manifest, "gemilaimate-guition-jc3636w518c-firmware.bin");
+    TEST_ASSERT_TRUE(guition.has_value());
+    TEST_ASSERT_EQUAL_STRING(SHA_B, guition->sha256.c_str());
+    TEST_ASSERT_EQUAL(3891200, guition->size);
+    const auto lilygo = gm_ota::manifestEntry(manifest, "gemilaimate-display-firmware.bin");
+    TEST_ASSERT_TRUE(lilygo.has_value());
+    TEST_ASSERT_EQUAL_STRING(SHA_A, lilygo->sha256.c_str());
+    // Older manifests without the GUITION image offer it nothing instead of another board's image.
+    const std::string old = std::string("version v1.10.2\nfile gemilaimate-display-firmware.bin 3982800 ") + SHA_A + "\n";
+    TEST_ASSERT_FALSE(gm_ota::manifestEntry(old, "gemilaimate-guition-jc3636w518c-firmware.bin").has_value());
+}
+
 int main() {
     UNITY_BEGIN();
+    RUN_TEST(display_image_target_blocks_cross_installs);
+    RUN_TEST(display_manifest_offers_each_board_its_asset);
     RUN_TEST(builds_asset_directory_for_each_channel);
     RUN_TEST(rejects_wrong_repository_or_display_namespace);
     RUN_TEST(rejects_missing_or_malformed_versions);
