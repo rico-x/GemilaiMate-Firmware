@@ -13,6 +13,7 @@ const unitMessages = {
   s: msg({ message: 's', context: 'unit symbol' }),
   min: msg({ message: 'min', context: 'unit symbol' }),
   h: msg({ message: 'h', context: 'unit symbol' }),
+  d: msg({ message: 'd', context: 'unit symbol' }),
   kg: msg({ message: 'kg', context: 'unit symbol' }),
   l: msg({ message: 'l', context: 'unit symbol' }),
   KB: msg({ message: 'KB', context: 'unit symbol' }),
