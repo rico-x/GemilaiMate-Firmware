@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import io
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -27,6 +28,8 @@ def releases(files: dict[str, bytes]):
         name = url.removeprefix(cp.DOWNLOAD)
         if name not in files:
             raise AssertionError(f"unexpected download {url}")
+        if files[name] is None:
+            raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
         return files[name]
 
     return fetch
@@ -89,6 +92,17 @@ class CheckList(unittest.TestCase):
         code, out, _ = self.check([(A, 16, hashlib.sha256(image(A)).hexdigest())], {"nightly/board-firmware.bin": image(B)})
         self.assertEqual(code, 0)
         self.assertIn("nightly moved on", out)
+
+    def test_unpublished_nightly_is_skipped(self):
+        code, out, _ = self.check([(A, 16, hashlib.sha256(image(A)).hexdigest())], {"nightly/board-firmware.bin": None})
+        self.assertEqual(code, 0)
+        self.assertIn("not published", out)
+
+    def test_unpublished_stable_release_fails(self):
+        files = {"v1.10.0/board-firmware.bin": None}
+        code, out, _ = self.check([("1.10.0", 16, hashlib.sha256(image("1.10.0")).hexdigest())], files)
+        self.assertEqual(code, 1)
+        self.assertIn("IMAGE MISMATCH", out)
 
     def test_replaced_stable_image_fails(self):
         files = {"v1.10.0/board-firmware.bin": image("1.10.0") + b"changed"}

@@ -22,6 +22,7 @@ import hashlib
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -84,7 +85,13 @@ def published_image(version: str) -> str:
     Raises ImageMismatch when the image is another build: a nightly that moved on or is being replaced.
     """
     tag = "nightly" if "-g" in version else f"v{version}"
-    image = fetch(f"{DOWNLOAD}{tag}/board-firmware.bin")
+    try:
+        image = fetch(f"{DOWNLOAD}{tag}/board-firmware.bin")
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+        # GaggiMate deletes and recreates its nightly release on every build, and may leave none behind.
+        raise ImageMismatch(f"{tag}/board-firmware.bin is not published") from error
     found = image_versions(image)
     if found != {version}:
         built = ", ".join(sorted(found)) or "no version"
