@@ -14,7 +14,7 @@ export const WPA_MIN_PASSWORD = 8;
 
 const SCAN_ERRORS = {
   busy: msg`The machine is busy, try again in a moment.`,
-  notAp: msg`Scanning only works while GaggiMate runs its own Wi-Fi network.`,
+  notAp: msg`Scanning only works while GemilaiMate runs its own Wi-Fi network.`,
 };
 
 function signalLabel(rssi) {
@@ -87,8 +87,8 @@ export function WifiStep({ wifi, onChange }) {
     <div className='space-y-4'>
       <p>
         <Trans>
-          GaggiMate is running its own Wi-Fi network. Pick your home network so you can reach
-          GaggiMate from any device. It connects when it restarts at the end of the setup.
+          GemilaiMate is running its own Wi-Fi network. Pick your home network so you can reach
+          GemilaiMate from any device. It connects when it restarts at the end of the setup.
         </Trans>
       </p>
 
@@ -197,7 +197,7 @@ export function WifiStep({ wifi, onChange }) {
 
       <p className='text-sm opacity-70'>
         <Trans>
-          Skip this to keep using the GaggiMate network. You can add your Wi-Fi later in the
+          Skip this to keep using the GemilaiMate network. You can add your Wi-Fi later in the
           settings.
         </Trans>
       </p>

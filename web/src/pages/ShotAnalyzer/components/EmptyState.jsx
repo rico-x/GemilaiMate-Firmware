@@ -61,11 +61,11 @@ export function EmptyState({ loading }) {
             <div className='flex-1'>
               {/* REMOVED HOVER EFFECT */}
               <h3 className='text-base-content mb-1 text-sm font-bold'>
-                <Trans>GaggiMate (GM)</Trans>
+                <Trans>GemilaiMate (GM)</Trans>
               </h3>
               <p className='text-base-content text-xs leading-relaxed'>
                 <Trans>
-                  Your saved shots and profiles directly from the GaggiMate internal storage.
+                  Your saved shots and profiles directly from the GemilaiMate internal storage.
                 </Trans>
               </p>
             </div>

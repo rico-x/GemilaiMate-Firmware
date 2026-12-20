@@ -98,7 +98,7 @@ export function MachineSetup({ mandatory = false }) {
         <div className='flex flex-col items-center gap-3 text-center'>
           <SamovarIcon width={72} height={72} />
           <h1 className='text-2xl font-semibold'>
-            <Trans>Connect to your GaggiMate</Trans>
+            <Trans>Connect to your GemilaiMate</Trans>
           </h1>
           <p className='text-base-content/70 text-sm'>
             <Trans>Your phone needs to be on the same Wi-Fi network as the machine.</Trans>
@@ -383,7 +383,7 @@ function AddByAddress({ collapsible, connectingHost, onConnect, onInvalid }) {
               <input
                 type='text'
                 className='input w-full'
-                placeholder={t`gaggimate.local or 192.168.1.20`}
+                placeholder={t`gemilaimate.local or 192.168.1.20`}
                 autoCapitalize='none'
                 autoCorrect='off'
                 spellcheck={false}

@@ -35,8 +35,8 @@ function FinishStep({ joinSsid, pluginsPending, configureLater }) {
       {joinSsid && (
         <InfoNote title={t`Restart`}>
           <Trans>
-            GaggiMate restarts when you finish so it can connect to {joinSsid}. Plugins you enabled
-            start with it.
+            GemilaiMate restarts when you finish so it can connect to {joinSsid}. Plugins you
+            enabled start with it.
           </Trans>
         </InfoNote>
       )}
@@ -47,10 +47,10 @@ function FinishStep({ joinSsid, pluginsPending, configureLater }) {
       )}
       <p className='text-lg'>
         {configureLater ? (
-          <Trans>Thank you for installing GaggiMate!</Trans>
+          <Trans>Thank you for installing GemilaiMate!</Trans>
         ) : (
           <Trans>
-            Thank you for installing GaggiMate! Your machine is ready for its first shot.
+            Thank you for installing GemilaiMate! Your machine is ready for its first shot.
           </Trans>
         )}
       </p>
@@ -104,7 +104,7 @@ function FinishStep({ joinSsid, pluginsPending, configureLater }) {
       </p>
       <p>
         <Trans>
-          For further information on how to use and configure GaggiMate please consult our
+          For further information on how to use and configure GemilaiMate please consult our
           documentation and guides!
         </Trans>
       </p>
@@ -155,7 +155,7 @@ function JoiningWifi({ ssid, configureLater }) {
   return (
     <div className='mx-auto flex w-full max-w-xl flex-col gap-4 py-8'>
       <h1 className='text-2xl font-bold'>
-        <Trans>GaggiMate is joining {ssid}</Trans>
+        <Trans>GemilaiMate is joining {ssid}</Trans>
       </h1>
       <p>
         <Trans>
@@ -166,8 +166,8 @@ function JoiningWifi({ ssid, configureLater }) {
       </p>
       <p className='text-sm opacity-70'>
         <Trans>
-          If it can't connect, GaggiMate opens its own network again so you can correct the password
-          in the settings.
+          If it can't connect, GemilaiMate opens its own network again so you can correct the
+          password in the settings.
         </Trans>
       </p>
       {configureLater && <MachineSetupReminder reconnect />}
@@ -324,7 +324,7 @@ export function SetupWizard() {
     <div className='mx-auto flex w-full max-w-3xl flex-col gap-4 py-4'>
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <h1 className='text-2xl font-bold'>
-          <Trans>Welcome to GaggiMate</Trans>
+          <Trans>Welcome to GemilaiMate</Trans>
         </h1>
         {current !== 'done' && (
           <button

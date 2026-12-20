@@ -2,6 +2,7 @@
 #include "i18n/DisplayLocale.h"
 
 #include <WiFi.h>
+#include <display/config.h>
 #include <display/core/Controller.h>
 #include <display/core/ProfileImage.h>
 #include <display/core/process/BrewProcess.h>
@@ -678,9 +679,9 @@ void DefaultUI::updateAccessQrCode(lv_obj_t *qrcode) {
             escaped += c;
         }
         if (escaped.isEmpty()) {
-            content = "WIFI:S:GaggiMate;;;;";
+            content = String("WIFI:S:") + WIFI_AP_SSID + ";;;;";
         } else {
-            content = "WIFI:S:GaggiMate;T:WPA;P:" + escaped + ";;";
+            content = String("WIFI:S:") + WIFI_AP_SSID + ";T:WPA;P:" + escaped + ";;";
         }
     } else if (wifiConnected) {
         content = "http://" + WiFi.localIP().toString() + "/";
@@ -855,7 +856,7 @@ void DefaultUI::updateSystemStatus() {
     const String ip = apActive ? String("4.4.4.1") : WiFi.localIP().toString();
     if (stringChanged(systemStatus.ip(), ip.c_str()))
         systemStatus.ip(ip.c_str());
-    const String network = apActive              ? String("GaggiMate")
+    const String network = apActive              ? String(WIFI_AP_SSID)
                            : systemStatus.wifi() ? settings.getWifiSsid()
                                                  : String(gm_display_tr("Disconnected"));
     if (stringChanged(systemStatus.network(), network.c_str()))
