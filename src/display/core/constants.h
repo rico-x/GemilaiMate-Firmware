@@ -27,7 +27,9 @@ constexpr int MIN_HEATER_HANDOVER_MS = 20;
 constexpr int MAX_HEATER_HANDOVER_MS = 5000;
 constexpr char DEFAULT_PUMP_MODEL_COEFFS[] = "10.205,5.521";
 constexpr char DEFAULT_PUMP_SLIP_COEFFS[] = "0,0,0,0";
-constexpr char DEFAULT_MDNS_NAME[] = "gaggimate";
+constexpr char DEFAULT_MDNS_NAME[] = "gemilaimate";
+// Upstream default; a device that kept it follows the rename (see Settings::Settings).
+constexpr char LEGACY_MDNS_NAME[] = "gaggimate";
 constexpr char DEFAULT_OTA_CHANNEL[] = "latest";
 constexpr char DEFAULT_TIMEZONE[] = "Europe/Rome";
 constexpr char DEFAULT_HOME_ASSISTANT_TOPIC[] = "homeassistant";

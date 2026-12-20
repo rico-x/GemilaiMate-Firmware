@@ -167,6 +167,9 @@ Settings::Settings() {
         defaultSteamMode.set(independent ? (remember ? 2 : 0) : 1);
         defaultSteamMode.persist();
     }
+    // The upstream default host name moves to the GemilaiMate one; a name the user chose stays.
+    if (mdnsName.get() == LEGACY_MDNS_NAME)
+        mdnsName.set(DEFAULT_MDNS_NAME);
     // Legacy migrations: derive defaults for keys that were never persisted
     if (!preferences.isKey("sg_m")) {
         smartGrindMode.initDefault(smartGrindToggle.get() ? 1 : 0);

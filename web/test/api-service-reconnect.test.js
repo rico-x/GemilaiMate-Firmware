@@ -118,3 +118,21 @@ test('close() marks the machine disconnected and schedules nothing', () => {
   mock.timers.tick(60_000);
   assert.equal(sockets().length, 1);
 });
+
+test('only ToF telemetry refreshes the tank timestamp, even at a constant distance', () => {
+  mock.timers.reset();
+  mock.timers.enable({ apis: ['Date'], now: 30000 });
+  const status = () => api.state.value.status;
+  api._onStatus({ tof: 127, tofa: 1000, wl: 46 });
+  assert.equal(status().tofMeasuredAt, 29000);
+  assert.equal(status().waterLevelPercent, 46);
+  mock.timers.tick(1000);
+  api._onStatus({ tofc: true });
+  assert.equal(status().tofMeasuredAt, 29000);
+  api._onStatus({ tof: 127, tofa: 0 });
+  assert.equal(status().tofMeasuredAt, 31000);
+  api._onStatus({ tof: 127, tofa: -1 });
+  assert.equal(status().tofMeasuredAt, null);
+  api._onStatus({ tof: 127 });
+  assert.equal(status().tofMeasuredAt, undefined);
+});

@@ -512,13 +512,16 @@ void WebSocketHandler::publishTelemetry() {
     statusDoc["ct"] = round_to(controller->getCurrentTemp(), 3);
     statusDoc["cst"] = round_to(controller->getCurrentSteamTemp(), 3);
     statusDoc["tst"] = controller->getTargetSteamTemp();
-    statusDoc["db"] = controller->getSystemInfo().capabilities.dualBoiler;
+    const auto &caps = controller->getSystemInfo().capabilities;
+    statusDoc["db"] = caps.dualBoiler;
     statusDoc["tt"] = controller->getTargetTemp();
     statusDoc["pr"] = round_to(controller->getCurrentPressure(), 3);
     statusDoc["fl"] = round_to(controller->getCurrentPumpFlow(), 3);
     statusDoc["pt"] = controller->getTargetPressure();
     statusDoc["wl"] = controller->getWaterLevel();
     statusDoc["tof"] = controller->getTofDistance();
+    if (caps.tof && caps.ledControl)
+        statusDoc["tofa"] = controller->getTofAgeMs();
     statusDoc["lat"] = -1; // BLE round-trip latency (ms); -1 = not yet measured
     statusDoc["pw"] = controller->getCurrentPumpPower();
     statusDoc["hp"] = round_to(controller->getCurrentHeaterPower(), 3);

@@ -20,7 +20,11 @@ constexpr size_t DNS_PERIOD = 50;
 const String LOCAL_URL = "http://4.4.4.1/";
 // Each display variant uses its own OTA asset from the GemilaiMate release.
 // The vanilla asset is the official GaggiMate image for a rollback; GaggiMate publishes none for the 8 MB headless.
-#if defined(GAGGIMATE_HEADLESS_8M)
+#if defined(GUITION_JC3636W518C)
+// No official GaggiMate image runs on this board, so no rollback to it.
+constexpr char OTA_DISPLAY_FIRMWARE[] = "gemilaimate-guition-jc3636w518c-firmware.bin";
+constexpr char OTA_VANILLA_DISPLAY_FIRMWARE[] = "";
+#elif defined(GAGGIMATE_HEADLESS_8M)
 constexpr char OTA_DISPLAY_FIRMWARE[] = "gemilaimate-headless-8m-firmware.bin";
 constexpr char OTA_VANILLA_DISPLAY_FIRMWARE[] = "";
 #elif defined(GAGGIMATE_HEADLESS)

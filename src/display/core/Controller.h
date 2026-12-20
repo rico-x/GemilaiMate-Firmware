@@ -162,6 +162,13 @@ class Controller {
         return static_cast<int>(std::min(reversedLevel / range * 100.0f, 100.0f));
     };
     int getTofDistance() const { return tofDistance; }
+    // Telemetry repeats faster than the controller reports. Equal distances can be new measurements.
+    int64_t getTofAgeMs() const {
+        if (!tofLevelKnown.load())
+            return -1;
+        const uint32_t last = lastTofReading.load();
+        return uint32_t(millis() - last);
+    }
 
     void onVolumetricDelete();
     bool isLowWaterLevel() const { return getWaterLevel() < 20; };
