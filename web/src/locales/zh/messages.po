@@ -226,6 +226,10 @@ msgstr ""
 msgid "Access Point Password"
 msgstr "热点密码"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Access point: {apAddress}"
+msgstr "Access point: {apAddress}"
+
 #: src/pages/ProfileList/index.jsx
 msgid "Actions for {label} profile"
 msgstr "{label} 曲线的操作"
@@ -807,6 +811,10 @@ msgstr "冲煮滤波 Alpha"
 msgid "Brewing…"
 msgstr "冲煮中…"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Brownout (power dip)"
+msgstr "Brownout (power dip)"
+
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Browser ↔ display"
 msgstr "Browser ↔ display"
@@ -1040,6 +1048,10 @@ msgstr "已关闭，代码 {code}"
 #: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
 msgid "Cmd/Ctrl = Add"
 msgstr "Cmd/Ctrl = 添加"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "code {resetReason}"
+msgstr "code {resetReason}"
 
 #: src/components/PumpFlowCalibration/ResultsPanel.jsx
 msgid "Coefficients"
@@ -1411,6 +1423,11 @@ msgstr "自定义"
 msgid "Cycle time (seconds)"
 msgstr "周期时间（秒）"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "d"
+msgstr "d"
+
 #: src/pages/Statistics/components/ActivityHeatmap.jsx
 msgid "Daily average: <0>{dailyAvg} shots</0>"
 msgstr "日均：<0>{dailyAvg} 次萃取</0>"
@@ -1512,6 +1529,10 @@ msgstr ""
 #: src/pages/ShotAnalyzer/shotAnalyzer/ShotAnalyzer.jsx
 msgid "Deep Dive Shot Analyzer"
 msgstr "Deep Dive 萃取分析器"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Deep-sleep wake"
+msgstr "Deep-sleep wake"
 
 #: src/pages/Home/cards/ProfileCard.jsx
 msgctxt "profile"
@@ -1730,6 +1751,10 @@ msgstr "Display ↔ controller: connection lost"
 msgid "Display ↔ controller: connection restored"
 msgstr "Display ↔ controller: connection restored"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Display IP Address"
+msgstr "Display IP Address"
+
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Display Settings"
 msgstr "显示设置"
@@ -1737,6 +1762,10 @@ msgstr "显示设置"
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Display Theme"
 msgstr "显示主题"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Display Uptime"
+msgstr "Display Uptime"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Display Version"
@@ -2238,6 +2267,10 @@ msgstr "含延长记录："
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "External LED ({extLedPct}%)"
 msgstr "外部 LED（{extLedPct}%）"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "External pin"
+msgstr "External pin"
 
 #: src/pages/ProfileList/index.jsx
 msgctxt "profile tab"
@@ -2867,6 +2900,10 @@ msgstr "积分增益"
 msgid "Internal error: ApiService unavailable."
 msgstr "内部错误：ApiService 不可用。"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Interrupt watchdog"
+msgstr "Interrupt watchdog"
+
 #: src/pages/Statistics/utils/statisticsSearchDsl.js
 msgid "Invalid calendar date."
 msgstr "无效的日历日期。"
@@ -2953,6 +2990,10 @@ msgstr "alpha 越大响应越快、平滑越少；alpha 越小越平滑但响应
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Last reading"
 msgstr "Last reading"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Last reset: {resetReasonLabel}"
+msgstr "Last reset: {resetReasonLabel}"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Last Row Fill"
@@ -3964,6 +4005,10 @@ msgstr "或每"
 msgid "Other network…"
 msgstr "其他网络…"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Other watchdog"
+msgstr "Other watchdog"
+
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Out of range"
 msgstr "Out of range"
@@ -3979,6 +4024,10 @@ msgstr "页面未找到"
 #: src/pages/DashboardSettings/index.jsx
 msgid "Panel Selection"
 msgstr "面板选择"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Panic / exception"
+msgstr "Panic / exception"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Parsed {sampleCount} samples (v{version})."
@@ -4206,6 +4255,10 @@ msgstr "功率"
 #: src/pages/Settings/tabs/HeaterCoordinationSection.jsx
 msgid "Power the heaters one at a time instead of in parallel, brew boiler first."
 msgstr "依次为加热器供电而不是同时供电，冲煮锅炉优先。"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Power-on"
+msgstr "Power-on"
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
@@ -5304,6 +5357,10 @@ msgstr "拖动对比时间"
 msgid "Scrub shot time"
 msgstr "拖动萃取时间"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "SDIO"
+msgstr "SDIO"
+
 #: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
 msgid "Search {labelLower}..."
 msgstr "搜索{labelLower}..."
@@ -5787,6 +5844,10 @@ msgstr "智能研磨插件"
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Snapshotting shot history..."
 msgstr "正在生成萃取历史快照..."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Software restart"
+msgstr "Software restart"
 
 #: src/pages/Statistics/components/statisticsView/helpers.js
 msgid "Some shots have no shot timestamp. Choose how date handling should treat them (Shot = exclude missing, Auto = fallback to upload time, Upload = upload time only)."
@@ -6343,6 +6404,10 @@ msgstr ""
 msgid "Taring…"
 msgstr ""
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Task watchdog"
+msgstr "Task watchdog"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Tasmota IP"
 msgstr "Tasmota IP"
@@ -6856,6 +6921,7 @@ msgid "unknown"
 msgstr "未知"
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
+#: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 #: src/pages/ShotAnalyzer/utils/formatting.js
@@ -7443,6 +7509,10 @@ msgstr "GaggiMate 在后台运行时会持续监控你的咖啡机，并显示�
 #: src/pages/SetupWizard/index.jsx
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Wi-Fi disconnected"
+msgstr "Wi-Fi disconnected"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Wi-Fi Password"

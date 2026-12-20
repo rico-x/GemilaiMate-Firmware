@@ -226,6 +226,10 @@ msgstr "Принять дозу"
 msgid "Access Point Password"
 msgstr "Пароль точки доступа"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Access point: {apAddress}"
+msgstr "Точка доступа: {apAddress}"
+
 #: src/pages/ProfileList/index.jsx
 msgid "Actions for {label} profile"
 msgstr "Действия для профиля {label}"
@@ -807,6 +811,10 @@ msgstr "Коэффициент фильтра при проливе"
 msgid "Brewing…"
 msgstr "Идёт пролив…"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Brownout (power dip)"
+msgstr "Просадка питания"
+
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Browser ↔ display"
 msgstr "Браузер ↔ дисплей"
@@ -1040,6 +1048,10 @@ msgstr "закрыто, код {code}"
 #: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
 msgid "Cmd/Ctrl = Add"
 msgstr "Cmd/Ctrl = Добавить"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "code {resetReason}"
+msgstr "код {resetReason}"
 
 #: src/components/PumpFlowCalibration/ResultsPanel.jsx
 msgid "Coefficients"
@@ -1411,6 +1423,11 @@ msgstr "Настроить"
 msgid "Cycle time (seconds)"
 msgstr "Период цикла (с)"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "d"
+msgstr "д"
+
 #: src/pages/Statistics/components/ActivityHeatmap.jsx
 msgid "Daily average: <0>{dailyAvg} shots</0>"
 msgstr "Проливов в среднем за день: <0>{dailyAvg}</0>"
@@ -1512,6 +1529,10 @@ msgstr "Уменьшить дозу на полграмма"
 #: src/pages/ShotAnalyzer/shotAnalyzer/ShotAnalyzer.jsx
 msgid "Deep Dive Shot Analyzer"
 msgstr "Подробный анализ проливов"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Deep-sleep wake"
+msgstr "Выход из глубокого сна"
 
 #: src/pages/Home/cards/ProfileCard.jsx
 msgctxt "profile"
@@ -1730,6 +1751,10 @@ msgstr "Дисплей ↔ контроллер: связь потеряна"
 msgid "Display ↔ controller: connection restored"
 msgstr "Дисплей ↔ контроллер: связь восстановлена"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Display IP Address"
+msgstr "IP-адрес дисплея"
+
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Display Settings"
 msgstr "Настройки дисплея"
@@ -1737,6 +1762,10 @@ msgstr "Настройки дисплея"
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Display Theme"
 msgstr "Тема дисплея"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Display Uptime"
+msgstr "Время работы дисплея"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Display Version"
@@ -2238,6 +2267,10 @@ msgstr "Расширено:"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "External LED ({extLedPct}%)"
 msgstr "Внешний светодиод ({extLedPct}%)"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "External pin"
+msgstr "Внешний вывод сброса"
 
 #: src/pages/ProfileList/index.jsx
 msgctxt "profile tab"
@@ -2867,6 +2900,10 @@ msgstr "Интегральный коэффициент"
 msgid "Internal error: ApiService unavailable."
 msgstr "Внутренняя ошибка: ApiService недоступен."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Interrupt watchdog"
+msgstr "Сторожевой таймер прерываний"
+
 #: src/pages/Statistics/utils/statisticsSearchDsl.js
 msgid "Invalid calendar date."
 msgstr "Неверная календарная дата."
@@ -2953,6 +2990,10 @@ msgstr "Большая альфа-версия реагирует быстрее
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Last reading"
 msgstr "Последнее показание"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Last reset: {resetReasonLabel}"
+msgstr "Последний перезапуск: {resetReasonLabel}"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Last Row Fill"
@@ -3964,6 +4005,10 @@ msgstr "Или каждые"
 msgid "Other network…"
 msgstr "Другая сеть…"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Other watchdog"
+msgstr "Другой сторожевой таймер"
+
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Out of range"
 msgstr "Вне диапазона"
@@ -3979,6 +4024,10 @@ msgstr "Страница не найдена"
 #: src/pages/DashboardSettings/index.jsx
 msgid "Panel Selection"
 msgstr "Выбор панели"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Panic / exception"
+msgstr "Аварийный сбой"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Parsed {sampleCount} samples (v{version})."
@@ -4206,6 +4255,10 @@ msgstr "Мощность"
 #: src/pages/Settings/tabs/HeaterCoordinationSection.jsx
 msgid "Power the heaters one at a time instead of in parallel, brew boiler first."
 msgstr "Подавать питание на нагреватели по очереди, начиная с бойлера пролива."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Power-on"
+msgstr "Включение питания"
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
@@ -5304,6 +5357,10 @@ msgstr "Перемотать время сравнения"
 msgid "Scrub shot time"
 msgstr "Перемотать время пролива"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "SDIO"
+msgstr "SDIO"
+
 #: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
 msgid "Search {labelLower}..."
 msgstr "Искать {labelLower}…"
@@ -5787,6 +5844,10 @@ msgstr "Плагин Smart Grind"
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Snapshotting shot history..."
 msgstr "Создание снимка истории проливов…"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Software restart"
+msgstr "Программный перезапуск"
 
 #: src/pages/Statistics/components/statisticsView/helpers.js
 msgid "Some shots have no shot timestamp. Choose how date handling should treat them (Shot = exclude missing, Auto = fallback to upload time, Upload = upload time only)."
@@ -6343,6 +6404,10 @@ msgstr "Тарирование стакана…"
 msgid "Taring…"
 msgstr "Тарирование…"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Task watchdog"
+msgstr "Сторожевой таймер задач"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Tasmota IP"
 msgstr "Тасмота ИП"
@@ -6856,6 +6921,7 @@ msgid "unknown"
 msgstr "неизвестно"
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
+#: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 #: src/pages/ShotAnalyzer/utils/formatting.js
@@ -7443,6 +7509,10 @@ msgstr "Пока GaggiMate находится в фоновом режиме, о
 #: src/pages/SetupWizard/index.jsx
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Wi-Fi disconnected"
+msgstr "Wi-Fi не подключён"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Wi-Fi Password"

@@ -226,6 +226,10 @@ msgstr ""
 msgid "Access Point Password"
 msgstr "Contraseña del punto de acceso"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Access point: {apAddress}"
+msgstr "Access point: {apAddress}"
+
 #: src/pages/ProfileList/index.jsx
 msgid "Actions for {label} profile"
 msgstr "Acciones del perfil {label}"
@@ -807,6 +811,10 @@ msgstr "Alpha del filtro de extracción"
 msgid "Brewing…"
 msgstr "Extrayendo…"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Brownout (power dip)"
+msgstr "Brownout (power dip)"
+
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Browser ↔ display"
 msgstr "Browser ↔ display"
@@ -1040,6 +1048,10 @@ msgstr "cerrada, código {code}"
 #: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
 msgid "Cmd/Ctrl = Add"
 msgstr "Cmd/Ctrl = Añadir"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "code {resetReason}"
+msgstr "code {resetReason}"
 
 #: src/components/PumpFlowCalibration/ResultsPanel.jsx
 msgid "Coefficients"
@@ -1411,6 +1423,11 @@ msgstr "Personalizar"
 msgid "Cycle time (seconds)"
 msgstr "Tiempo de ciclo (segundos)"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "d"
+msgstr "d"
+
 #: src/pages/Statistics/components/ActivityHeatmap.jsx
 msgid "Daily average: <0>{dailyAvg} shots</0>"
 msgstr "Media diaria: <0>{dailyAvg} extracciones</0>"
@@ -1512,6 +1529,10 @@ msgstr ""
 #: src/pages/ShotAnalyzer/shotAnalyzer/ShotAnalyzer.jsx
 msgid "Deep Dive Shot Analyzer"
 msgstr "Analizador de extracciones Deep Dive"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Deep-sleep wake"
+msgstr "Deep-sleep wake"
 
 #: src/pages/Home/cards/ProfileCard.jsx
 msgctxt "profile"
@@ -1730,6 +1751,10 @@ msgstr "Display ↔ controller: connection lost"
 msgid "Display ↔ controller: connection restored"
 msgstr "Display ↔ controller: connection restored"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Display IP Address"
+msgstr "Display IP Address"
+
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Display Settings"
 msgstr "Ajustes de pantalla"
@@ -1737,6 +1762,10 @@ msgstr "Ajustes de pantalla"
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Display Theme"
 msgstr "Tema de la pantalla"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Display Uptime"
+msgstr "Display Uptime"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Display Version"
@@ -2238,6 +2267,10 @@ msgstr "Ampliado:"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "External LED ({extLedPct}%)"
 msgstr "LED externo ({extLedPct}%)"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "External pin"
+msgstr "External pin"
 
 #: src/pages/ProfileList/index.jsx
 msgctxt "profile tab"
@@ -2867,6 +2900,10 @@ msgstr "Ganancia integral"
 msgid "Internal error: ApiService unavailable."
 msgstr "Error interno: ApiService no disponible."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Interrupt watchdog"
+msgstr "Interrupt watchdog"
+
 #: src/pages/Statistics/utils/statisticsSearchDsl.js
 msgid "Invalid calendar date."
 msgstr "Fecha de calendario no válida."
@@ -2953,6 +2990,10 @@ msgstr "Un alpha mayor responde más rápido con menos suavizado; un alpha menor
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Last reading"
 msgstr "Last reading"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Last reset: {resetReasonLabel}"
+msgstr "Last reset: {resetReasonLabel}"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Last Row Fill"
@@ -3964,6 +4005,10 @@ msgstr "O cada"
 msgid "Other network…"
 msgstr "Otra red…"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Other watchdog"
+msgstr "Other watchdog"
+
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Out of range"
 msgstr "Out of range"
@@ -3979,6 +4024,10 @@ msgstr "Página no encontrada"
 #: src/pages/DashboardSettings/index.jsx
 msgid "Panel Selection"
 msgstr "Selección de paneles"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Panic / exception"
+msgstr "Panic / exception"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Parsed {sampleCount} samples (v{version})."
@@ -4206,6 +4255,10 @@ msgstr "Potencia"
 #: src/pages/Settings/tabs/HeaterCoordinationSection.jsx
 msgid "Power the heaters one at a time instead of in parallel, brew boiler first."
 msgstr "Alimenta las resistencias de una en una en lugar de a la vez, primero la caldera de extracción."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Power-on"
+msgstr "Power-on"
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
@@ -5304,6 +5357,10 @@ msgstr "Desplazar tiempo de comparación"
 msgid "Scrub shot time"
 msgstr "Desplazar tiempo de la extracción"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "SDIO"
+msgstr "SDIO"
+
 #: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
 msgid "Search {labelLower}..."
 msgstr "Buscar {labelLower}..."
@@ -5787,6 +5844,10 @@ msgstr "Plugin Smart Grind"
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Snapshotting shot history..."
 msgstr "Creando instantánea del historial de extracciones..."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Software restart"
+msgstr "Software restart"
 
 #: src/pages/Statistics/components/statisticsView/helpers.js
 msgid "Some shots have no shot timestamp. Choose how date handling should treat them (Shot = exclude missing, Auto = fallback to upload time, Upload = upload time only)."
@@ -6343,6 +6404,10 @@ msgstr ""
 msgid "Taring…"
 msgstr ""
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Task watchdog"
+msgstr "Task watchdog"
+
 #: src/pages/Settings/PluginCard.jsx
 msgid "Tasmota IP"
 msgstr "IP de Tasmota"
@@ -6856,6 +6921,7 @@ msgid "unknown"
 msgstr "desconocido"
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
+#: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 #: src/pages/ShotAnalyzer/utils/formatting.js
@@ -7443,6 +7509,10 @@ msgstr "Mientras GaggiMate está en segundo plano, sigue vigilando tus máquinas
 #: src/pages/SetupWizard/index.jsx
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Wi-Fi disconnected"
+msgstr "Wi-Fi disconnected"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Wi-Fi Password"
