@@ -1,8 +1,10 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { ApiServiceContext, machine } from '../../../services/ApiService.js';
 import { downloadJson } from '../../../utils/download.js';
 import { formatUnit } from '../../../utils/units.js';
+import { uptimeParts } from '../../../utils/systemInfo.js';
 import { SystemTabSkeleton } from '../../../components/skeletons/SettingsSkeletons.jsx';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck';
@@ -26,6 +28,26 @@ const imageUrlToBase64 = async blob => {
       onError(e instanceof Error ? e : new Error(String(e)));
     }
   });
+};
+
+// esp_reset_reason_t of ESP-IDF 4.4, which the display firmware builds against.
+const RESET_REASONS = {
+  0: msg`Unknown`,
+  1: msg`Power-on`,
+  2: msg`External pin`,
+  3: msg`Software restart`,
+  4: msg`Panic / exception`,
+  5: msg`Interrupt watchdog`,
+  6: msg`Task watchdog`,
+  7: msg`Other watchdog`,
+  8: msg`Deep-sleep wake`,
+  9: msg`Brownout (power dip)`,
+  10: msg`SDIO`,
+};
+
+const formatUptime = seconds => {
+  const parts = uptimeParts(seconds);
+  return parts ? parts.map(({ value, unit }) => formatUnit(value, unit)).join(' ') : '—';
 };
 
 const getRssiStatusClass = rssi => {
@@ -307,7 +329,7 @@ function VanillaRollback({ version, disabled, onInstall }) {
 }
 
 export function SystemTab() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const apiService = useContext(ApiServiceContext);
   const [isLoading, setIsLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -316,11 +338,19 @@ export function SystemTab() {
   const [progress, setProgress] = useState(0);
   // The display refused an install because the offer changed after it was shown (PHASE_STALE).
   const [offerChanged, setOfferChanged] = useState(false);
-  const rssi = machine.value.status.rssi;
+  const status = machine.value.status;
+  const uptime = status.displayUptime ?? formData.displayUptime;
+  const ipAddress = status.displayIPAddress ?? formData.displayIPAddress;
+  const apAddress = status.displayAPAddress ?? formData.displayAPAddress;
+  const resetReason = formData.displayResetReason;
+  const resetReasonLabel = RESET_REASONS[resetReason]
+    ? i18n._(RESET_REASONS[resetReason])
+    : t`code ${resetReason}`;
+  const rssi = status.rssi;
   // Firmware without the link field only ever talks BLE.
-  const controllerLink = machine.value.status.controllerLink ?? 'ble';
-  const lat = machine.value.status.lat;
-  const rtx = machine.value.status.rtx;
+  const controllerLink = status.controllerLink ?? 'ble';
+  const lat = status.lat;
+  const rtx = status.rtx;
   const headless = !!machine.value.capabilities.headless;
 
   const downloadSupportData = useCallback(async () => {
@@ -494,6 +524,31 @@ export function SystemTab() {
               <Trans>Hardware</Trans>
             </span>
             <span className='text-base-content font-semibold'>{formData.hardware}</span>
+          </div>
+
+          <div className='flex flex-col space-y-1'>
+            <span className='text-base-content/70 text-sm font-medium'>
+              <Trans>Display Uptime</Trans>
+            </span>
+            <span className='text-base-content font-semibold'>{formatUptime(uptime)}</span>
+            {resetReason !== undefined && (
+              <span className='text-base-content/60 text-xs'>
+                <Trans>Last reset: {resetReasonLabel}</Trans>
+              </span>
+            )}
+          </div>
+          <div className='flex flex-col space-y-1'>
+            <span className='text-base-content/70 text-sm font-medium'>
+              <Trans>Display IP Address</Trans>
+            </span>
+            <span className='text-base-content font-semibold'>
+              {ipAddress || t`Wi-Fi disconnected`}
+            </span>
+            {apAddress && (
+              <span className='text-base-content/60 text-xs'>
+                <Trans>Access point: {apAddress}</Trans>
+              </span>
+            )}
           </div>
 
           <div className='flex flex-col space-y-1'>
