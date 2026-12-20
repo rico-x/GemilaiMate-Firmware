@@ -146,6 +146,10 @@ msgstr "{recentShotCount, plural, one {# extracción} other {# extracciones}}"
 msgid "{scaleName} disconnected"
 msgstr "{scaleName} desconectada"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{tankAge} s ago"
+msgstr "{tankAge} s ago"
+
 #: src/pages/Settings/PatchNotes.jsx
 msgid "{total, plural, one {# commit} other {# commits}}"
 msgstr "{total, plural, one {# commit} other {# commits}}"
@@ -3373,6 +3377,11 @@ msgctxt "unit symbol"
 msgid "ml/s"
 msgstr "ml/s"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "mm"
+msgstr "mm"
+
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Mode"
 msgstr "Mode"
@@ -3954,6 +3963,10 @@ msgstr "O cada"
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Other network…"
 msgstr "Otra red…"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Out of range"
+msgstr "Out of range"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Pack to top"
@@ -4753,6 +4766,14 @@ msgid "Raw Data Points"
 msgstr "Datos sin procesar"
 
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Reading age unknown"
+msgstr "Reading age unknown"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Reading expired"
+msgstr "Reading expired"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Ready"
 msgstr "Ready"
 
@@ -4818,8 +4839,8 @@ msgid "Recording stopped: time limit reached"
 msgstr "Recording stopped: time limit reached"
 
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
-msgid "Records link changes, button edges, the steam circuit water level, mode changes, and temperature and pressure once a second. It stops after {limitMinutes} minutes or {limitEvents} events. The export contains only these diagnostic fields."
-msgstr "Records link changes, button edges, the steam circuit water level, mode changes, and temperature and pressure once a second. It stops after {limitMinutes} minutes or {limitEvents} events. The export contains only these diagnostic fields."
+msgid "Records link changes, button edges, the steam circuit water level, mode changes, and temperature, pressure and available tank readings once a second. It stops after {limitMinutes} minutes or {limitEvents} events. The export contains only these diagnostic fields."
+msgstr "Records link changes, button edges, the steam circuit water level, mode changes, and temperature, pressure and available tank readings once a second. It stops after {limitMinutes} minutes or {limitEvents} events. The export contains only these diagnostic fields."
 
 #: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
 msgid "Reference shot"
@@ -7282,6 +7303,10 @@ msgstr "Agua bombeada"
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Water pumped in phase"
 msgstr "Agua bombeada en la fase"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Water tank"
+msgstr "Water tank"
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/pages/Home/cards/WaterLevelCard.jsx

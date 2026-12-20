@@ -7,6 +7,7 @@ import {
   controllerLinkUp,
   staleReason,
   steamLevelState,
+  tankReading,
 } from '../src/utils/diagnostics.js';
 
 function fakeClock(start = Date.UTC(2026, 11, 7, 10, 0, 0)) {
@@ -268,4 +269,42 @@ test('stopping or clearing cancels the time limit', () => {
   recorder.clear();
   assert.equal(timer.pending.size, 0);
   assert.equal(recorder.recording, false);
+});
+
+test('tank uses the age of the ToF sample, including when telemetry keeps repeating it', () => {
+  const clock = fakeClock();
+  const measured = clock();
+  const state = (patch = {}) => ({
+    ...frame(clock, {
+      tofDistance: 127,
+      tofMeasuredAt: measured,
+      waterLevelPercent: 46,
+      albaWaterLevelAvailable: true,
+      ...patch,
+    }),
+    capabilities: { tof: true },
+  });
+  const read = patch => tankReading(state(patch), clock());
+  assert.deepEqual(read(), { distanceMm: 127, percent: 46, ageMs: 0, quality: 'ok' });
+  assert.equal(read({ waterLevelPercent: 0 }).percent, 0);
+  assert.equal(read({ albaWaterLevelAvailable: false }).percent, null);
+  assert.equal(read({ tofMeasuredAt: null }).distanceMm, null);
+  assert.equal(read({ tofMeasuredAt: undefined }).quality, 'unknown');
+  assert.equal(read({ tofDistance: 0, waterLevelPercent: 100 }).quality, 'missing');
+  assert.equal(read({ controllerLink: 'none' }).quality, 'stale');
+  const recorder = new DiagnosticsRecorder(clock);
+  recorder.start(state());
+  clock.advance(1000);
+  recorder.observe(state({ tofDistance: 8182, waterLevelPercent: 0 }));
+  assert.deepEqual(recorder.toExport(null).samples[0].tank, {
+    distanceMm: 8182,
+    percent: null,
+    ageMs: 1000,
+    quality: 'range',
+  });
+  clock.advance(14000);
+  assert.equal(read().quality, 'stale');
+  assert.equal(read().percent, null);
+  assert.equal(read({ tofMeasuredAt: clock() }).percent, 46);
+  recorder.stop();
 });

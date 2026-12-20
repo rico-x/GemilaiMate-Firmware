@@ -18,6 +18,7 @@ import {
   controllerLinkUp,
   staleReason,
   steamLevelState,
+  tankReading,
 } from '../../../utils/diagnostics.js';
 
 // One recording per page load, so it survives a tab switch; leaving this tab stops it.
@@ -119,6 +120,15 @@ export function DiagnosticsTab() {
     low: t`Low`,
     ok: t`Normal`,
   };
+  const tank = tankReading(state, now);
+  const tankLabels = {
+    ok: t`Normal`,
+    missing: t`No reading`,
+    stale: t`Reading expired`,
+    range: t`Out of range`,
+    unknown: t`Reading age unknown`,
+  };
+  const tankAge = Math.floor(tank.ageMs / 1000);
   const staleMessages = {
     browser: t`The browser has lost its connection to the display. Readings are out of date.`,
     status: t`The display has stopped sending readings. Readings are out of date.`,
@@ -215,6 +225,20 @@ export function DiagnosticsTab() {
               ? formatUnit(number(status.currentPressure, 2), 'bar')
               : t`No pressure sensor`}
           </Row>
+          {status.albaWaterLevelAvailable && (
+            <>
+              <Row label={t`Water tank`} muted={!!reason}>
+                {tank.percent !== null && <strong>{tank.percent}% · </strong>}
+                {tankLabels[tank.quality]}
+              </Row>
+              <Row label='VL53L0X' muted={!!reason || tank.quality === 'stale'}>
+                {tank.distanceMm === null ? '—' : formatUnit(number(tank.distanceMm, 0), 'mm')}
+                {tank.ageMs !== null && (
+                  <span className='opacity-70'> · {t`${tankAge} s ago`}</span>
+                )}
+              </Row>
+            </>
+          )}
           <Row label={t`Steam circuit water level`} muted={!!reason}>
             {steamLevelLabels[steamLevelState(status)]}
           </Row>
@@ -282,8 +306,9 @@ export function DiagnosticsTab() {
         <p className='text-sm opacity-70'>
           <Trans>
             Records link changes, button edges, the steam circuit water level, mode changes, and
-            temperature and pressure once a second. It stops after {limitMinutes} minutes or{' '}
-            {limitEvents} events. The export contains only these diagnostic fields.
+            temperature, pressure and available tank readings once a second. It stops after{' '}
+            {limitMinutes} minutes or {limitEvents} events. The export contains only these
+            diagnostic fields.
           </Trans>
         </p>
         <div className='flex flex-wrap items-center gap-2'>
