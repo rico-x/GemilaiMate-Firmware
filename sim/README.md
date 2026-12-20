@@ -35,6 +35,11 @@ pio run -e display-sim                 # build
 pio run -e display-sim -t run          # build + launch (also: ./.pio/build/display-sim/program)
 ```
 
+`GM_SIM_PANEL=360 ./.pio/build/display-sim/program` shows the GUITION JC3636W518C 360x360 panel instead: the 480x480
+UI goes through the same 4:3 scaler and touch mapping as that firmware (`src/display/drivers/common/ScaledLvglDisplay`),
+mouse coordinates are panel pixels and screenshots are 360x360. That panel also gets the round "180" button on the
+standby and welcome screens; `GM_SIM_FLIP=1` (or `0`) starts it turned 180 degrees (or upright).
+
 `-t run` is a custom PlatformIO target (see `scripts/sim_run.py`). In a PlatformIO
 IDE (CLion/VSCode) it shows up under the `display-sim` environment as the
 **Run Simulator** task, so you can build and launch the sim with one click.
