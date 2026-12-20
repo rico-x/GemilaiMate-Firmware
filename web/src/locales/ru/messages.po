@@ -146,6 +146,10 @@ msgstr "{recentShotCount, plural, one {# пролив} few {# пролива} ma
 msgid "{scaleName} disconnected"
 msgstr "{scaleName} отключен"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{tankAge} s ago"
+msgstr "{tankAge} с назад"
+
 #: src/pages/Settings/PatchNotes.jsx
 msgid "{total, plural, one {# commit} other {# commits}}"
 msgstr "{total, plural, one {# коммит} few {# коммита} many {# коммитов} other {# коммитов}}"
@@ -3373,6 +3377,11 @@ msgctxt "unit symbol"
 msgid "ml/s"
 msgstr "мл/с"
 
+#: src/utils/units.js
+msgctxt "unit symbol"
+msgid "mm"
+msgstr "мм"
+
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Mode"
 msgstr "Режим"
@@ -3954,6 +3963,10 @@ msgstr "Или каждые"
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Other network…"
 msgstr "Другая сеть…"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Out of range"
+msgstr "Вне диапазона"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Pack to top"
@@ -4753,6 +4766,14 @@ msgid "Raw Data Points"
 msgstr "Точки необработанных данных"
 
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Reading age unknown"
+msgstr "Давность замера неизвестна"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Reading expired"
+msgstr "Показание устарело"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Ready"
 msgstr "Готово"
 
@@ -4818,8 +4839,8 @@ msgid "Recording stopped: time limit reached"
 msgstr "Запись остановлена: достигнут предел времени"
 
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
-msgid "Records link changes, button edges, the steam circuit water level, mode changes, and temperature and pressure once a second. It stops after {limitMinutes} minutes or {limitEvents} events. The export contains only these diagnostic fields."
-msgstr "Записывает изменения связи, нажатия и отпускания кнопок, уровень воды в паровом контуре, смену режима, а также температуру и давление раз в секунду. Запись останавливается через {limitMinutes} мин или после {limitEvents} событий. В экспорт попадают только эти диагностические поля."
+msgid "Records link changes, button edges, the steam circuit water level, mode changes, and temperature, pressure and available tank readings once a second. It stops after {limitMinutes} minutes or {limitEvents} events. The export contains only these diagnostic fields."
+msgstr "Записывает изменения связи, нажатия и отпускания кнопок, уровень воды в паровом контуре, смену режима, а также раз в секунду температуру, давление и показания датчика бака, если они доступны. Запись останавливается через {limitMinutes} мин или после {limitEvents} событий. В экспорт попадают только эти диагностические поля."
 
 #: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
 msgid "Reference shot"
@@ -7282,6 +7303,10 @@ msgstr "Вода перекачивается"
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Water pumped in phase"
 msgstr "Вода закачивается в фазе"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Water tank"
+msgstr "Бак для воды"
 
 #: src/pages/Home/cards/MachineLevelsCard.jsx
 #: src/pages/Home/cards/WaterLevelCard.jsx

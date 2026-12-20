@@ -6,6 +6,7 @@ const unitMessages = {
   bar: msg({ message: 'bar', context: 'unit symbol' }),
   'ml/s': msg({ message: 'ml/s', context: 'unit symbol' }),
   'g/s': msg({ message: 'g/s', context: 'unit symbol' }),
+  mm: msg({ message: 'mm', context: 'unit symbol' }),
   ml: msg({ message: 'ml', context: 'unit symbol' }),
   g: msg({ message: 'g', context: 'unit symbol' }),
   ms: msg({ message: 'ms', context: 'unit symbol' }),
