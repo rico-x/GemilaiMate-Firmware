@@ -179,8 +179,8 @@ msgid "<0>Brewing:</0> recipes with GbS turned on report each grind here; pressi
 msgstr "<0>Extraction :</0> les recettes avec GbS activé signalent chaque mouture ici ; appuyer ensuite sur le bouton rotatif lance le shot."
 
 #: src/pages/Settings/PluginCard.jsx
-msgid "<0>Pairing:</0> GaggiMate shows up to the grinder as a Xenia machine. Under Settings → Connectivity → Machine To Machine, turn on Enable Xenia, then type the address above into Configuration. Automatic discovery does not see GaggiMate."
-msgstr "<0>Appairage :</0> GaggiMate apparaît sur le moulin comme une machine Xenia. Dans Settings → Connectivity → Machine To Machine, activez Enable Xenia, puis saisissez l'adresse ci-dessus dans Configuration. La découverte automatique ne détecte pas GaggiMate."
+msgid "<0>Pairing:</0> GemilaiMate shows up to the grinder as a Xenia machine. Under Settings → Connectivity → Machine To Machine, turn on Enable Xenia, then type the address above into Configuration. Automatic discovery does not see GemilaiMate."
+msgstr "<0>Appairage :</0> GemilaiMate apparaît sur le moulin comme une machine Xenia. Dans Settings → Connectivity → Machine To Machine, activez Enable Xenia, puis saisissez l'adresse ci-dessus dans Configuration. La découverte automatique ne détecte pas GemilaiMate."
 
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "1 year ago"
@@ -1162,8 +1162,8 @@ msgid "Connect"
 msgstr "Connecter"
 
 #: src/app/MachineSetup.jsx
-msgid "Connect to your GaggiMate"
-msgstr "Connectez-vous à votre GaggiMate"
+msgid "Connect to your GemilaiMate"
+msgstr "Connectez-vous à votre GemilaiMate"
 
 #: src/app/MachineSwitcher.jsx
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
@@ -2390,8 +2390,8 @@ msgid "For 120 V machines, heater coordination should generally remain enabled. 
 msgstr "Sur les machines 120 V, la coordination des chauffes doit généralement rester activée. Faire fonctionner simultanément les résistances d'extraction et de vapeur peut surcharger le circuit, faire griller un fusible ou déclencher un disjoncteur, et créer un risque d'incendie. Ne la désactivez que si la machine et le circuit d'alimentation sont dimensionnés pour alimenter les deux résistances en même temps."
 
 #: src/pages/SetupWizard/index.jsx
-msgid "For further information on how to use and configure GaggiMate please consult our documentation and guides!"
-msgstr "Pour en savoir plus sur l'utilisation et la configuration de GaggiMate, consultez notre documentation et nos guides !"
+msgid "For further information on how to use and configure GemilaiMate please consult our documentation and guides!"
+msgstr "Pour en savoir plus sur l'utilisation et la configuration de GemilaiMate, consultez notre documentation et nos guides !"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Forget"
@@ -2447,10 +2447,6 @@ msgctxt "unit symbol"
 msgid "g/s"
 msgstr "g/s"
 
-#: src/pages/ShotAnalyzer/components/EmptyState.jsx
-msgid "GaggiMate (GM)"
-msgstr "GaggiMate (GM)"
-
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "GaggiMate {version} is not offered: it uses Bluetooth protocol {protocol}, this display needs {expected}."
 msgstr "GaggiMate {version} n’est pas proposé : il utilise le protocole Bluetooth {protocol}, cet écran requiert le {expected}."
@@ -2463,49 +2459,53 @@ msgstr "GaggiMate {version} n’est pas proposé : son protocole Bluetooth n’e
 msgid "GaggiMate {version} is not offered: this display supports the {series} series."
 msgstr "GaggiMate {version} n’est pas proposé : cet écran prend en charge la série {series}."
 
-#: src/pages/SetupWizard/PluginsStep.jsx
-msgid "GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
-msgstr "GaggiMate peut se connecter à votre maison connectée, à votre moulin et bien plus. Activez dès maintenant ce dont vous avez besoin ; vous pourrez toujours le modifier plus tard dans les réglages."
-
-#: src/pages/Settings/tabs/BluetoothTab.jsx
-msgid "GaggiMate didn't accept the request. Check the connection and try again."
-msgstr "GaggiMate n'a pas accepté la requête. Vérifiez la connexion et réessayez."
-
-#: src/app/shareFiles.js
-msgid "GaggiMate export"
-msgstr "Export GaggiMate"
-
-#: src/pages/SetupWizard/index.jsx
-msgid "GaggiMate is joining {ssid}"
-msgstr "GaggiMate rejoint {ssid}"
-
-#: src/pages/Settings/PluginCard.jsx
-msgid "GaggiMate is not affiliated with, endorsed by or supported by Mahlkönig or its parent company, the Hemro Group. Mahlkönig, E64 WS, Grind-by-Sync and Xenia are trademarks of their respective owners."
-msgstr "GaggiMate n'est pas affilié à Mahlkönig ni à sa société mère, le groupe Hemro, ni approuvé ou soutenu par eux. Mahlkönig, E64 WS, Grind-by-Sync et Xenia sont des marques de leurs propriétaires respectifs."
-
-#: src/pages/SetupWizard/WifiStep.jsx
-msgid "GaggiMate is running its own Wi-Fi network. Pick your home network so you can reach GaggiMate from any device. It connects when it restarts at the end of the setup."
-msgstr "GaggiMate diffuse actuellement son propre réseau Wi-Fi. Choisissez votre réseau domestique pour accéder à GaggiMate depuis n'importe quel appareil. La connexion s'établit au redémarrage, à la fin de la configuration."
-
-#: src/pages/Settings/tabs/BluetoothTab.jsx
-msgid "GaggiMate reconnects automatically once the scale is switched on and in range."
-msgstr "GaggiMate se reconnecte automatiquement dès que la balance est allumée et à portée."
-
-#: src/pages/SetupWizard/index.jsx
-msgid "GaggiMate restarts when you finish so it can connect to {joinSsid}. Plugins you enabled start with it."
-msgstr "GaggiMate redémarre à la fin pour se connecter à {joinSsid}. Les plugins que vous avez activés démarrent avec lui."
-
-#: src/app/MachineSetup.jsx
-msgid "gaggimate.local or 192.168.1.20"
-msgstr "gaggimate.local ou 192.168.1.20"
-
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Gear pump add-on"
 msgstr "Module pompe à engrenages"
 
+#: src/pages/ShotAnalyzer/components/EmptyState.jsx
+msgid "GemilaiMate (GM)"
+msgstr "GemilaiMate (GM)"
+
+#: src/pages/SetupWizard/PluginsStep.jsx
+msgid "GemilaiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
+msgstr "GemilaiMate peut se connecter à votre maison connectée, à votre moulin et bien plus. Activez dès maintenant ce dont vous avez besoin ; vous pourrez toujours le modifier plus tard dans les réglages."
+
+#: src/pages/Settings/tabs/BluetoothTab.jsx
+msgid "GemilaiMate didn't accept the request. Check the connection and try again."
+msgstr "GemilaiMate n'a pas accepté la requête. Vérifiez la connexion et réessayez."
+
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "GemilaiMate drives the pump, brew valve and heater"
 msgstr "GemilaiMate drives the pump, brew valve and heater"
+
+#: src/app/shareFiles.js
+msgid "GemilaiMate export"
+msgstr "Export GemilaiMate"
+
+#: src/pages/SetupWizard/index.jsx
+msgid "GemilaiMate is joining {ssid}"
+msgstr "GemilaiMate rejoint {ssid}"
+
+#: src/pages/Settings/PluginCard.jsx
+msgid "GemilaiMate is not affiliated with, endorsed by or supported by Mahlkönig or its parent company, the Hemro Group. Mahlkönig, E64 WS, Grind-by-Sync and Xenia are trademarks of their respective owners."
+msgstr "GemilaiMate n'est pas affilié à Mahlkönig ni à sa société mère, le groupe Hemro, ni approuvé ou soutenu par eux. Mahlkönig, E64 WS, Grind-by-Sync et Xenia sont des marques de leurs propriétaires respectifs."
+
+#: src/pages/SetupWizard/WifiStep.jsx
+msgid "GemilaiMate is running its own Wi-Fi network. Pick your home network so you can reach GemilaiMate from any device. It connects when it restarts at the end of the setup."
+msgstr "GemilaiMate diffuse actuellement son propre réseau Wi-Fi. Choisissez votre réseau domestique pour accéder à GemilaiMate depuis n'importe quel appareil. La connexion s'établit au redémarrage, à la fin de la configuration."
+
+#: src/pages/Settings/tabs/BluetoothTab.jsx
+msgid "GemilaiMate reconnects automatically once the scale is switched on and in range."
+msgstr "GemilaiMate se reconnecte automatiquement dès que la balance est allumée et à portée."
+
+#: src/pages/SetupWizard/index.jsx
+msgid "GemilaiMate restarts when you finish so it can connect to {joinSsid}. Plugins you enabled start with it."
+msgstr "GemilaiMate redémarre à la fin pour se connecter à {joinSsid}. Les plugins que vous avez activés démarrent avec lui."
+
+#: src/app/MachineSetup.jsx
+msgid "gemilaimate.local or 192.168.1.20"
+msgstr "gemilaimate.local ou 192.168.1.20"
 
 #: src/pages/Settings/index.jsx
 msgid "General"
@@ -2764,8 +2764,8 @@ msgid "Idle Filter Alpha"
 msgstr "Alpha du filtre au repos"
 
 #: src/pages/SetupWizard/index.jsx
-msgid "If it can't connect, GaggiMate opens its own network again so you can correct the password in the settings."
-msgstr "En cas d'échec de connexion, GaggiMate rouvre son propre réseau pour que vous puissiez corriger le mot de passe dans les réglages."
+msgid "If it can't connect, GemilaiMate opens its own network again so you can correct the password in the settings."
+msgstr "En cas d'échec de connexion, GemilaiMate rouvre son propre réseau pour que vous puissiez corriger le mot de passe dans les réglages."
 
 #: src/utils/warnings.js
 msgctxt "warning level"
@@ -4149,8 +4149,8 @@ msgid "Please enter both username and password"
 msgstr "Veuillez saisir le nom d'utilisateur et le mot de passe"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
-msgid "Please wake up GaggiMate from Standby to use Bluetooth scales."
-msgstr "Veuillez sortir GaggiMate de la veille pour utiliser les balances Bluetooth."
+msgid "Please wake up GemilaiMate from Standby to use Bluetooth scales."
+msgstr "Veuillez sortir GemilaiMate de la veille pour utiliser les balances Bluetooth."
 
 #: src/pages/Settings/index.jsx
 #: src/pages/Settings/tabs/PluginsTab.jsx
@@ -5248,16 +5248,16 @@ msgid "Scan for Devices"
 msgstr "Rechercher des appareils"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
-msgid "Scan for nearby Bluetooth scales to connect them to GaggiMate."
-msgstr "Recherchez les balances Bluetooth à proximité pour les connecter à GaggiMate."
+msgid "Scan for nearby Bluetooth scales to connect them to GemilaiMate."
+msgstr "Recherchez les balances Bluetooth à proximité pour les connecter à GemilaiMate."
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Scanning failed."
 msgstr "Échec de la recherche."
 
 #: src/pages/SetupWizard/WifiStep.jsx
-msgid "Scanning only works while GaggiMate runs its own Wi-Fi network."
-msgstr "La recherche ne fonctionne que lorsque GaggiMate diffuse son propre réseau Wi-Fi."
+msgid "Scanning only works while GemilaiMate runs its own Wi-Fi network."
+msgstr "La recherche ne fonctionne que lorsque GemilaiMate diffuse son propre réseau Wi-Fi."
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Scanning shot history files..."
@@ -5730,8 +5730,8 @@ msgid "Skip setup"
 msgstr "Passer la configuration"
 
 #: src/pages/SetupWizard/WifiStep.jsx
-msgid "Skip this to keep using the GaggiMate network. You can add your Wi-Fi later in the settings."
-msgstr "Passez cette étape pour continuer à utiliser le réseau GaggiMate. Vous pourrez ajouter votre Wi-Fi plus tard dans les réglages."
+msgid "Skip this to keep using the GemilaiMate network. You can add your Wi-Fi later in the settings."
+msgstr "Passez cette étape pour continuer à utiliser le réseau GemilaiMate. Vous pourrez ajouter votre Wi-Fi plus tard dans les réglages."
 
 #: src/components/PumpFlowCalibration/api.js
 msgid "slog not ready, waiting for flush... ({attempt})"
@@ -6424,12 +6424,12 @@ msgid "Testing"
 msgstr "Test"
 
 #: src/pages/SetupWizard/index.jsx
-msgid "Thank you for installing GaggiMate!"
-msgstr "Merci d'avoir installé GaggiMate !"
+msgid "Thank you for installing GemilaiMate!"
+msgstr "Merci d'avoir installé GemilaiMate !"
 
 #: src/pages/SetupWizard/index.jsx
-msgid "Thank you for installing GaggiMate! Your machine is ready for its first shot."
-msgstr "Merci d'avoir installé GaggiMate ! Votre machine est prête pour son premier shot."
+msgid "Thank you for installing GemilaiMate! Your machine is ready for its first shot."
+msgstr "Merci d'avoir installé GemilaiMate ! Votre machine est prête pour son premier shot."
 
 #: src/utils/machineProfiles.js
 msgid "The {profileName} profile is not supported by your current board or firmware."
@@ -6508,8 +6508,8 @@ msgid "The following warnings are currently active:"
 msgstr "Les avertissements suivants sont actuellement actifs :"
 
 #: src/pages/Settings/PluginCard.jsx
-msgid "The grinder reaches GaggiMate at this address, so both need to share a network (the E64 WS is 2.4 GHz only) and the address must not change: reserve it for GaggiMate in your router."
-msgstr "Le moulin joint GaggiMate à cette adresse : les deux doivent donc être sur le même réseau (l'E64 WS ne fonctionne qu'en 2,4 GHz) et l'adresse ne doit pas changer : réservez-la pour GaggiMate dans votre routeur."
+msgid "The grinder reaches GemilaiMate at this address, so both need to share a network (the E64 WS is 2.4 GHz only) and the address must not change: reserve it for GemilaiMate in your router."
+msgstr "Le moulin joint GemilaiMate à cette adresse : les deux doivent donc être sur le même réseau (l'E64 WS ne fonctionne qu'en 2,4 GHz) et l'adresse ne doit pas changer : réservez-la pour GemilaiMate dans votre routeur."
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The heater runs at full power for up to 10 seconds. The test passes as soon as the boiler temperature has risen by a few degrees, which can take up to 30 more seconds on a larger boiler."
@@ -6634,8 +6634,8 @@ msgid "Third button"
 msgstr "Third button"
 
 #: src/app/machines.js
-msgid "this address is not a GaggiMate"
-msgstr "cette adresse n'est pas un GaggiMate"
+msgid "this address is not a GemilaiMate"
+msgstr "cette adresse n'est pas un GemilaiMate"
 
 #: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
 msgid "This browser cannot record MP4 video. Please use WebM export instead."
@@ -7058,8 +7058,8 @@ msgid "Use upload time only"
 msgstr "Utiliser uniquement l'heure d'envoi"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
-msgid "Used for the GaggiMate hotspot when no Wi-Fi is configured (min. 8 characters)."
-msgstr "Utilisé pour le point d'accès GaggiMate lorsqu'aucun Wi-Fi n'est configuré (8 caractères min.)."
+msgid "Used for the GemilaiMate hotspot when no Wi-Fi is configured (min. 8 characters)."
+msgstr "Utilisé pour le point d'accès GemilaiMate lorsqu'aucun Wi-Fi n'est configuré (8 caractères min.)."
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "user"
@@ -7400,8 +7400,8 @@ msgid "Weight Stop"
 msgstr "Arrêt au poids"
 
 #: src/pages/SetupWizard/index.jsx
-msgid "Welcome to GaggiMate"
-msgstr "Bienvenue dans GaggiMate"
+msgid "Welcome to GemilaiMate"
+msgstr "Bienvenue dans GemilaiMate"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "What percentage to run the pump at during steaming"
@@ -7482,5 +7482,5 @@ msgid "Your phone needs to be on the same Wi-Fi network as the machine."
 msgstr "Votre téléphone doit être sur le même réseau Wi-Fi que la machine."
 
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
-msgid "Your saved shots and profiles directly from the GaggiMate internal storage."
-msgstr "Vos shots et profils enregistrés, directement depuis le stockage interne de GaggiMate."
+msgid "Your saved shots and profiles directly from the GemilaiMate internal storage."
+msgstr "Vos shots et profils enregistrés, directement depuis le stockage interne de GemilaiMate."

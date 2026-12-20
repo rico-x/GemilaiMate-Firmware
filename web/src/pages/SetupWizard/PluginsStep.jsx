@@ -143,8 +143,8 @@ export function PluginsStep({ form }) {
     <div className='space-y-4'>
       <p>
         <Trans>
-          GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you
-          can always change this later in the settings.
+          GemilaiMate can connect to your smart home, grinder and more. Enable what you need now;
+          you can always change this later in the settings.
         </Trans>
       </p>
       <PluginCard

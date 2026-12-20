@@ -73,7 +73,7 @@ async function probeHttp(host) {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const settings = await response.json();
     if (typeof settings !== 'object' || settings === null || !('mdnsName' in settings)) {
-      throw new Error(t`this address is not a GaggiMate`);
+      throw new Error(t`this address is not a GemilaiMate`);
     }
     return settings;
   } catch (err) {

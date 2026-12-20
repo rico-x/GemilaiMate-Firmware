@@ -74,7 +74,7 @@ int main(int argc, char **argv) {
         settings.setWifiPassword("");
     } else {
         if (settings.getWifiSsid().isEmpty())
-            settings.setWifiSsid("GaggiMate-Sim");
+            settings.setWifiSsid("GemilaiMate-Sim");
         if (settings.getWifiPassword().isEmpty())
             settings.setWifiPassword("simulator");
     }
