@@ -1,11 +1,14 @@
 #include "DisplayQa.h"
 #include "SdlDriver.h"
+#include "TouchAudit.h"
 #include <ArduinoJson.h>
 #include <SDL.h>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <display/core/Controller.h>
+#include <display/ui/default/DefaultUI.h>
 #include <display/ui/default/i18n/DisplayLocale.h>
 #include <filesystem>
 #include <memory>
@@ -463,6 +466,25 @@ int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<
         std::printf("Captured %s\n", file.filename().string().c_str());
     };
 
+    // Where a press lands (see TouchAudit.h): every widget with a handler gets the whole of what it draws and most of
+    // its extended click area. GM_SIM_TOUCH_AUDIT=<dir> also prints each zone and writes the maps to <dir>.
+    const char *touchAuditDir = std::getenv("GM_SIM_TOUCH_AUDIT");
+    const auto auditTouch = [&](const char *name) {
+        lv_refr_now(lv_disp_get_default());
+        if (touchAuditDir != nullptr)
+            driver.screenshot((std::filesystem::path(touchAuditDir) / (std::string(name) + ".bmp")).string().c_str());
+        const auto targets = auditTouchTargets(name, touchAuditDir);
+        if (touchAuditDir != nullptr) {
+            printTouchTargets(name, targets, qaPanelSize);
+            std::fflush(stdout);
+        }
+        for (const auto &target : targets) {
+            const std::string where = std::string(name) + " " + target.name;
+            require(target.boxGot == target.boxPoints, ("A press on " + where + " lands elsewhere").c_str());
+            require(target.wantGot * 5 >= target.wantPoints * 4, ("Most of the click area of " + where + " is lost").c_str());
+        }
+    };
+
     try {
         std::filesystem::create_directories(output);
         await([&] { return controller.getSystemState() == SYSTEM_READY; }, "Controller did not connect");
@@ -534,6 +556,21 @@ int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<
                 require(findLabel(lv_scr_act(), russian ? " бар" : " bar", true), "Brew dials are missing pressure units");
             }
             capture(screen.file);
+            auditTouch(screen.file);
+            if (screen.id == SCREEN_ID_BREW_SCREEN) {
+                ui.changeBrewScreenMode(BrewScreenState::Settings);
+                wait(350);
+                auditTouch("brew-settings");
+                ui.changeBrewScreenMode(BrewScreenState::Brew);
+                wait(350);
+            }
+            if (screen.id == SCREEN_ID_NEW_PROFILE_SCREEN) {
+                ui.onProfileDetailToggle();
+                wait(350);
+                auditTouch("profiles-details");
+                ui.onProfileDetailToggle();
+                wait(350);
+            }
         }
 
         show(SCREEN_ID_INFO_SCREEN);

@@ -36,6 +36,9 @@ constexpr auto SCALE_FILTER = static_cast<gm_scale43::Filter>(GUITION_SCALE_FILT
 // Contact stamps older than this belong to an earlier touch (a release interrupt after the last read).
 constexpr uint32_t MAX_CONTACT_AGE_MS = 300;
 constexpr uint32_t WAKE_PREVIEW_MS = 5000;
+// Above the UI loop (priority 1 on core 1), so a register read is not held up by a frame being rendered.
+constexpr UBaseType_t TOUCH_TASK_PRIORITY = 5;
+constexpr BaseType_t TOUCH_TASK_CORE = 1;
 } // namespace
 
 #if GUITION_DISPLAY_BENCH
@@ -145,8 +148,10 @@ void GuitionDriver::init() {
         panelOk && touch.begin(Wire, {guition::TP_SDA, guition::TP_SCL, guition::TP_RST, guition::TP_INT, guition::TP_ADDR});
     if (panelOk && !touchOk)
         ESP_LOGE(TAG, "touch controller not found, the UI will not react to touch");
-    else if (touchOk)
+    else if (touchOk) {
         logI2cBus(Wire);
+        touch.start(TOUCH_TASK_PRIORITY, TOUCH_TASK_CORE); // from here only the reader task uses the bus
+    }
 
     if (!lvglDisplay.begin(VIRTUAL_SIZE, VIRTUAL_SIZE, panel, &gm_scale43::scaleBlocks<SCALE_FILTER, true>)) {
         for (int i = 0; i < 20; ++i) {
@@ -187,7 +192,8 @@ gm_display::TouchSample GuitionDriver::readTouch(void *ctx, int16_t &x, int16_t 
     if (!self->panelOk || !self->touchOk)
         return TouchSample::Cancel;
 
-    const auto sample = self->touch.read(x, y);
+    uint32_t stamp = 0;
+    const auto sample = self->touch.read(x, y, stamp);
     const bool newPress = self->wakeArmed && sample == TouchSample::Pressed;
     if (sample != TouchSample::Idle)
         self->wakeArmed = sample == TouchSample::Released;
@@ -201,20 +207,58 @@ gm_display::TouchSample GuitionDriver::readTouch(void *ctx, int16_t &x, int16_t 
         }
         return TouchSample::Cancel;
     }
-    if (sample == TouchSample::Pressed) {
-        const uint32_t stamp = self->touch.takeContactStamp();
+    if (sample == TouchSample::Pressed)
         contactMs = stamp != 0 && millis() - stamp < MAX_CONTACT_AGE_MS ? stamp : 0;
-    }
     return sample;
+}
+
+bool GuitionDriver::touchDiagnostics(gm_display::TouchDiagnostics &out) {
+    if (!touchOk)
+        return false;
+    const auto reader = touch.stats();
+    const auto &flow = lvglDisplay.touchStats();
+    out.chipId = touch.chipId();
+    out.firmware = touch.firmware();
+    out.interrupts = touch.interruptCount();
+    out.reads = reader.reads;
+    out.i2cErrors = reader.i2cErrors;
+    out.recovered = reader.recovered;
+    out.failedReads = reader.failedReads;
+    out.contacts = reader.contacts;
+    out.polledContacts = reader.polledContacts;
+    out.irqLatencyAvgUs = reader.irqLatencyCount ? static_cast<uint32_t>(reader.irqLatencySumUs / reader.irqLatencyCount) : 0;
+    out.irqLatencyMaxUs = reader.irqLatencyMaxUs;
+    out.shortTaps = touch.latch().shortTaps;
+    out.missed = touch.latch().missed;
+    out.uiPolls = flow.polls;
+    out.uiPollAvgMs = flow.polls > 1 ? static_cast<uint32_t>(flow.pollSumMs / (flow.polls - 1)) : 0;
+    out.uiPollMaxMs = flow.pollMaxMs;
+    out.presses = flow.presses;
+    out.releases = flow.releases;
+    out.cancels = flow.cancels;
+    out.blocked = flow.blocked;
+    out.pressToRefreshLastMs = flow.pressToRefreshLastMs;
+    out.pressToRefreshMaxMs = flow.pressToRefreshMaxMs;
+    return true;
 }
 
 void GuitionDriver::diagTimer(lv_timer_t *timer) {
     auto *self = static_cast<GuitionDriver *>(timer->user_data);
     self->lvglDisplay.logStats(TAG);
-    ESP_LOGI(TAG, "touch %s chip 0x%02X fw 0x%02X: %lu contacts, %lu interrupts, %lu I2C errors; panel bus errors %lu",
-             self->touchOk ? "ok" : "missing", self->touch.chipId(), self->touch.firmware(),
-             static_cast<unsigned long>(self->touch.contacts()), static_cast<unsigned long>(self->touch.interruptCount()),
-             static_cast<unsigned long>(self->touch.i2cErrors()), static_cast<unsigned long>(self->panel.busErrors()));
+    gm_display::TouchDiagnostics t;
+    self->touchDiagnostics(t);
+    ESP_LOGI(TAG,
+             "touch %s chip 0x%02X fw 0x%02X: %lu contacts (%lu short, %lu missed, %lu by poll), %lu interrupts, "
+             "%lu I2C errors (%lu recovered, %lu cancelled); LVGL %lu presses, %lu releases, %lu cancels, %lu blocked, "
+             "poll %lu ms avg %lu max; panel bus errors %lu",
+             self->touchOk ? "ok" : "missing", t.chipId, t.firmware, static_cast<unsigned long>(t.contacts),
+             static_cast<unsigned long>(t.shortTaps), static_cast<unsigned long>(t.missed),
+             static_cast<unsigned long>(t.polledContacts), static_cast<unsigned long>(t.interrupts),
+             static_cast<unsigned long>(t.i2cErrors), static_cast<unsigned long>(t.recovered),
+             static_cast<unsigned long>(t.failedReads), static_cast<unsigned long>(t.presses),
+             static_cast<unsigned long>(t.releases), static_cast<unsigned long>(t.cancels), static_cast<unsigned long>(t.blocked),
+             static_cast<unsigned long>(t.uiPollAvgMs), static_cast<unsigned long>(t.uiPollMaxMs),
+             static_cast<unsigned long>(self->panel.busErrors()));
 }
 
 void GuitionDriver::setBacklight(int level) {

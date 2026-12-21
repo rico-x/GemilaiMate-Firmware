@@ -620,6 +620,34 @@ void WebSocketHandler::handleDiagnosticsRequest(uint32_t clientId, JsonDocument 
         response["controllerProtocol"] = nullptr;
     response["protocolMismatch"] = system.protocolMismatch;
     response["uptimeMs"] = millis();
+    gm_display::TouchDiagnostics touch;
+    Driver *driver = controller->getDriver();
+    if (driver != nullptr && driver->touchDiagnostics(touch)) {
+        // Counters since boot; the page shows the change between two requests.
+        JsonObject t = response["touch"].to<JsonObject>();
+        t["chipId"] = touch.chipId;
+        t["firmware"] = touch.firmware;
+        t["interrupts"] = touch.interrupts;
+        t["reads"] = touch.reads;
+        t["i2cErrors"] = touch.i2cErrors;
+        t["recovered"] = touch.recovered;
+        t["failedReads"] = touch.failedReads;
+        t["contacts"] = touch.contacts;
+        t["polledContacts"] = touch.polledContacts;
+        t["irqLatencyAvgUs"] = touch.irqLatencyAvgUs;
+        t["irqLatencyMaxUs"] = touch.irqLatencyMaxUs;
+        t["shortTaps"] = touch.shortTaps;
+        t["missed"] = touch.missed;
+        t["uiPolls"] = touch.uiPolls;
+        t["uiPollAvgMs"] = touch.uiPollAvgMs;
+        t["uiPollMaxMs"] = touch.uiPollMaxMs;
+        t["presses"] = touch.presses;
+        t["releases"] = touch.releases;
+        t["cancels"] = touch.cancels;
+        t["blocked"] = touch.blocked;
+        t["pressToRefreshLastMs"] = touch.pressToRefreshLastMs;
+        t["pressToRefreshMaxMs"] = touch.pressToRefreshMaxMs;
+    }
     ws.text(clientId, toWsBuffer(response));
 }
 

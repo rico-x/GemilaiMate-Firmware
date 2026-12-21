@@ -2,6 +2,7 @@
 #define DRIVER_H
 
 #include <cstdint>
+#include <display/drivers/common/TouchDiagnostics.h>
 
 // Pins of a wired controller link, from the display's point of view.
 struct UartConf {
@@ -24,6 +25,8 @@ class Driver {
     // Panels that can show the UI turned 180 degrees, for a screen mounted upside down.
     virtual bool supportsFlip() { return false; }
     virtual void setFlipped(bool /*flipped*/) {}
+    // Touch counters since boot for Settings -> Diagnostics; false where the panel does not count them.
+    virtual bool touchDiagnostics(gm_display::TouchDiagnostics & /*out*/) { return false; }
 };
 
 #endif // DRIVER_H

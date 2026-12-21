@@ -264,11 +264,49 @@ void action_on_brew_cancel(lv_event_t *e) {
 
 void action_on_standby(lv_event_t *e) { controller.activateStandby(); }
 
+// A plain lv_obj below the screen: an EEZ row, container or disc, not a widget.
+static bool isPlainBox(lv_obj_t *obj) { return obj->class_p == &lv_obj_class && lv_obj_get_parent(obj) != nullptr; }
+
+static bool scrollsContent(lv_obj_t *obj) {
+    return lv_obj_has_flag(obj, LV_OBJ_FLAG_SCROLLABLE) && (lv_obj_get_scroll_top(obj) > 0 || lv_obj_get_scroll_bottom(obj) > 0 ||
+                                                            lv_obj_get_scroll_left(obj) > 0 || lv_obj_get_scroll_right(obj) > 0);
+}
+
+// A transparent plain box without a handler of its own: a layout row or container. It draws nothing, so a press on
+// it belongs to what lies beneath. Dialogs and discs are opaque and keep taking presses.
+static bool isLayoutBox(lv_obj_t *obj) {
+    return isPlainBox(obj) && (obj->spec_attr == nullptr || obj->spec_attr->event_dsc_cnt == 0) &&
+           !lv_obj_has_flag(obj, LV_OBJ_FLAG_EVENT_BUBBLE) && lv_obj_get_style_bg_opa(obj, LV_PART_MAIN) == LV_OPA_TRANSP;
+}
+
+// LVGL looks for the pressed widget only inside the box of each ancestor, so a row as tall as its icon cut the
+// extended click area to the icon (the brew screen gear: 40 of 90 px tall). Plain boxes let it through instead. Their
+// children stay inside them, so nothing draws differently; a box that scrolls content keeps clipping it.
 void applyClickArea(lv_obj_t *obj, lv_coord_t size) {
-    if (obj == nullptr) {
+    if (obj == nullptr || !lv_obj_has_flag(obj, LV_OBJ_FLAG_CLICKABLE)) {
         return;
     }
     lv_obj_set_ext_click_area(obj, size);
+    // A zoomed lv_img hit-tests its picture alone and ignores the extended area.
+    if (lv_obj_check_type(obj, &lv_img_class))
+        lv_obj_clear_flag(obj, LV_OBJ_FLAG_ADV_HITTEST);
+    for (lv_obj_t *box = lv_obj_get_parent(obj); box != nullptr; box = lv_obj_get_parent(box)) {
+        if (isPlainBox(box) && !scrollsContent(box))
+            lv_obj_add_flag(box, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
+    }
+}
+
+// Layout boxes are clickable by default and swallowed presses meant for the buttons around them (the warnings row
+// over the menu's brew and steam buttons, the screen-wide containers over the menu arrows). Hand their empty parts to
+// what lies beneath: a button, else the screen, which wakes on a tap and takes swipes. A box with content to scroll
+// keeps its presses, dragging its empty part scrolls it. Hidden boxes are left as they are.
+static void passPressesThrough(lv_obj_t *obj) {
+    if (lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN))
+        return;
+    for (uint32_t i = 0; i < lv_obj_get_child_cnt(obj); ++i)
+        passPressesThrough(lv_obj_get_child(obj, i));
+    if (isLayoutBox(obj) && !scrollsContent(obj))
+        lv_obj_clear_flag(obj, LV_OBJ_FLAG_CLICKABLE);
 }
 
 // Stop lv_meter drawing its own ticks (action_on_meter_draw takes over): stash the design count in the
@@ -290,7 +328,9 @@ static void suppressMeterTicks(lv_obj_t *obj) {
 }
 
 void action_on_screen_load(lv_event_t *e) {
-    suppressMeterTicks(lv_event_get_target(e));
+    lv_obj_t *screen = lv_event_get_target(e);
+    lv_obj_update_layout(screen);
+    suppressMeterTicks(screen);
     applyClickArea(objects.select_profile_1, 30);
     applyClickArea(objects.previous_profile_1, 30);
     applyClickArea(objects.next_profile_1, 30);
@@ -312,7 +352,7 @@ void action_on_screen_load(lv_event_t *e) {
     applyClickArea(objects.info_menu_icon, 20);
     applyClickArea(objects.start_button, 25);
     applyClickArea(objects.water_start_button, 25);
-    applyClickArea(objects.grind_start_button, 25);
+    applyClickArea(objects.grind_start_button, 20); // 8 px lower than the other start buttons: leave the menu arrow its share
     applyClickArea(objects.profile_select_button, 25);
     applyClickArea(objects.settings_button, 25);
     applyClickArea(objects.up_duration_button, 15);
@@ -338,6 +378,7 @@ void action_on_screen_load(lv_event_t *e) {
     applyClickArea(objects.save_button, 20);
     applyClickArea(objects.steam_toggle, 25);
     applyClickArea(objects.welcome_icon, 25);
+    passPressesThrough(screen);
 }
 
 static bool isProfileScreen() {

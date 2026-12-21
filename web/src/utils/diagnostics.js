@@ -19,6 +19,42 @@ export const EXPECTED_BOARD_IDS = {
   'GaggiMate Standard Rev 3.x': 6,
 };
 
+// Touch counters the display reports since boot (GUITION only). Averages and maxima are not counters.
+export const TOUCH_COUNTERS = [
+  'interrupts',
+  'reads',
+  'i2cErrors',
+  'recovered',
+  'failedReads',
+  'contacts',
+  'polledContacts',
+  'shortTaps',
+  'missed',
+  'uiPolls',
+  'presses',
+  'releases',
+  'cancels',
+  'blocked',
+];
+
+// The counters since a baseline the user took, e.g. before tapping one button 100 times. null without a report;
+// a display that restarted since the baseline counts from zero again.
+export function touchSince(touch, base) {
+  if (!touch) return null;
+  const result = { ...touch };
+  if (!base) return result;
+  const restarted = TOUCH_COUNTERS.some(key => (touch[key] ?? 0) < (base[key] ?? 0));
+  if (restarted) return result;
+  for (const key of TOUCH_COUNTERS) result[key] = (touch[key] ?? 0) - (base[key] ?? 0);
+  return result;
+}
+
+// Contacts the panel saw that never reached the UI as a press: held back by the guard, wake touches on a dark
+// screen, or lost. With the screen lit, a tap test should show 0.
+export function touchUndelivered(touch) {
+  return touch ? Math.max(0, touch.contacts - touch.presses) : 0;
+}
+
 // null until the display has reported its state; the display keeps the last readings while the link is down.
 export function controllerLinkUp(status) {
   if (!status?.system) return null;
