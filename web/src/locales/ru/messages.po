@@ -2490,6 +2490,10 @@ msgstr "Фрагмент:"
 msgid "Free Memory (Heap)"
 msgstr "Свободная память (куча)"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Free PSRAM"
+msgstr "Свободно PSRAM"
+
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Friday"
@@ -3161,6 +3165,10 @@ msgstr "Загрузка профилей"
 msgid "Loading shot data..."
 msgstr "Загрузка данных пролива…"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Local"
+msgstr "Локальное"
+
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Local Browser Storage (WEB)"
 msgstr "Хранилище браузера (WEB)"
@@ -3376,6 +3384,10 @@ msgstr "Максимальный расход"
 msgid "Maximum Flow (0 = Ignore)"
 msgstr "Максимальный расход (0 = игнорировать)"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Maximum ping interval"
+msgstr "Максимальный интервал между пингами"
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Maximum Pressure"
 msgstr "Максимальное давление"
@@ -3447,6 +3459,10 @@ msgstr "Минимальная яркость"
 msgctxt "column type"
 msgid "Min/Max"
 msgstr "Мин/Макс"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Minimum free internal RAM"
+msgstr "Минимум свободной внутренней памяти"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Minimum Pump Power (0 - 1)"
@@ -5232,7 +5248,7 @@ msgstr "SAVE"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "Save & Restart"
-msgstr "Сохранить и перезапуск"
+msgstr "Сохранить и перезапустить"
 
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Save a stable weight while idle in brew mode."
@@ -5593,6 +5609,10 @@ msgstr "Настройки сохранены. Обнаружена ошибка
 #: src/utils/machineProfiles.js
 msgid "Settings saved. Temperature fault detected. Check the temperature sensor and its connection. Restart the controller and retry Apply Preset."
 msgstr "Настройки сохранены. Обнаружена ошибка температуры. Проверьте датчик температуры и его подключение. Перезагрузите контроллер и повторите попытку применить предустановку."
+
+#: src/pages/Settings/index.jsx
+msgid "Settings were not saved. Put Compact in standby before restarting or choose Save."
+msgstr "Настройки не сохранены. Для перезапуска переведите Compact в режим ожидания или нажмите «Сохранить»."
 
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Share"
@@ -7623,6 +7643,10 @@ msgstr "Выход:"
 #: src/pages/SetupWizard/index.jsx
 msgid "You can run this wizard again any time from Settings → System."
 msgstr "Вы можете запустить этот мастер снова в любое время из «Настройки» → «Система»."
+
+#: src/pages/Settings/StickyFormFooter.jsx
+msgid "You can save now. Put Compact in standby to restart."
+msgstr "Настройки можно сохранить сейчас. Для перезапуска переведите Compact в режим ожидания."
 
 #: src/utils/machineProfiles.js
 msgid "Your {currentBoard} board is not compatible with the {profileName} dual boiler machine. You will need a GaggiMate Max board."

@@ -229,6 +229,8 @@ export default class ApiService {
     );
     map('tf', 'targetFlow', v => v || 0);
     map('m', 'mode');
+    map('restartAllowed', 'restartAllowed');
+    map('maxPingGapMs', 'maxPingGapMs');
     map('p', 'selectedProfile');
     map('puid', 'selectedProfileId');
     map('bt', 'brewTarget', v => !!v);

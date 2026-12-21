@@ -94,6 +94,12 @@ void ShotHistoryPlugin::setup(Controller *c, PluginManager *pm) {
         fs = &SD_MMC;
         ESP_LOGI("ShotHistoryPlugin", "Logging shot history to SD card");
     }
+#ifdef GM_COMPACT_STANDALONE
+    shotStorage = static_cast<uint8_t *>(ps_malloc(SHOT_CAPACITY));
+    if (!shotStorage) {
+        ESP_LOGE("ShotHistoryPlugin", "No PSRAM for shot buffer, logging disabled");
+    }
+#endif
     pm->on("controller:brew:start", [this](Event const &) { startRecording(); });
     pm->on("controller:brew:end", [this](Event const &) { endRecording(); });
     pm->on("controller:brew:clear", [this](Event const &) { endExtendedRecording(); });
@@ -134,12 +140,18 @@ void ShotHistoryPlugin::record() {
 
     if (shouldRecord && (controller->getMode() == MODE_BREW || extendedRecording)) {
         if (!isFileOpen) {
+#ifndef GM_COMPACT_STANDALONE
             if (!fs->exists("/h")) {
                 fs->mkdir("/h");
             }
             currentFile = fs->open("/h/" + currentId + ".slog", FILE_WRITE);
-            if (currentFile) {
-                isFileOpen = true;
+            isFileOpen = static_cast<bool>(currentFile);
+#else
+            // Even without storage, finish the measurement and emit the post-shot tare event.
+            currentFile.begin(shotStorage, SHOT_CAPACITY);
+            isFileOpen = true;
+#endif
+            if (isFileOpen) {
                 // Prepare header
                 memset(&header, 0, sizeof(header));
                 header.magic = SHOT_LOG_MAGIC;
@@ -282,14 +294,42 @@ void ShotHistoryPlugin::record() {
         header.finalExitReason = finalExitReason; // why the shot ended (last phase exit or manual abort)
         float finalWeight = maxRecordedWeight;
         header.finalWeight = finalWeight > 0.0f ? encodeUnsigned(finalWeight, WEIGHT_SCALE, WEIGHT_MAX_VALUE) : 0;
+#ifndef GM_COMPACT_STANDALONE
         currentFile.seek(0, SeekSet);
         currentFile.write(reinterpret_cast<const uint8_t *>(&header), sizeof(header));
         currentFile.close();
+#else
+        // The controller and WebUI now share the flash chip. No .slog file I/O while sampling.
+        auto storeLog = [this](const uint8_t *data, size_t length) {
+            if (header.durationMs <= 7500)
+                return true; // short flush, no file to remove
+            if (!fs->exists("/h") && !fs->mkdir("/h"))
+                return false;
+            const String path = "/h/" + currentId + ".slog";
+            File out = fs->open(path, FILE_WRITE);
+            if (!out)
+                return false;
+            const bool ok = out.write(data, length) == length;
+            out.close();
+            if (!ok)
+                fs->remove(path);
+            return ok;
+        };
+        const bool saved = currentFile.finish(reinterpret_cast<const uint8_t *>(&header), sizeof(header), storeLog);
+#endif
         isFileOpen = false;
         pluginManager->trigger("history:shot:recorded"); // final weight and pumped water are written
+#ifdef GM_COMPACT_STANDALONE
+        if (!saved) {
+            ESP_LOGE("ShotHistoryPlugin", "Shot buffer overflow or write failed, skipping index");
+            return;
+        }
+#endif
         unsigned long duration = header.durationMs;
         if (duration <= 7500) { // Exclude failed shots and flushes
+#ifndef GM_COMPACT_STANDALONE
             fs->remove("/h/" + currentId + ".slog");
+#endif
         } else {
             controller->getSettings().setHistoryIndex(controller->getSettings().getHistoryIndex() + 1);
             cleanupHistory();

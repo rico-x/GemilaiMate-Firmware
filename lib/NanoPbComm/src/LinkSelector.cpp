@@ -5,6 +5,8 @@ static constexpr const char *LOG_TAG = "LinkSelector";
 
 static const char *linkName(LinkType type) {
     switch (type) {
+    case LinkType::Local:
+        return "local";
     case LinkType::Ble:
         return "BLE";
     case LinkType::Uart:

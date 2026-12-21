@@ -2490,6 +2490,10 @@ msgstr "断片化:"
 msgid "Free Memory (Heap)"
 msgstr "空きメモリ（ヒープ）"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Free PSRAM"
+msgstr ""
+
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Friday"
@@ -3161,6 +3165,10 @@ msgstr "プロファイルを読み込み中"
 msgid "Loading shot data..."
 msgstr "ショットデータを読み込み中..."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Local"
+msgstr ""
+
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Local Browser Storage (WEB)"
 msgstr "ローカルブラウザーストレージ (WEB)"
@@ -3376,6 +3384,10 @@ msgstr "最大流量"
 msgid "Maximum Flow (0 = Ignore)"
 msgstr "最大流量（0 = 無視）"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Maximum ping interval"
+msgstr ""
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Maximum Pressure"
 msgstr "最大圧力"
@@ -3447,6 +3459,10 @@ msgstr "最小輝度"
 msgctxt "column type"
 msgid "Min/Max"
 msgstr "最小/最大"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Minimum free internal RAM"
+msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Minimum Pump Power (0 - 1)"
@@ -5594,6 +5610,10 @@ msgstr "設定を保存しました。温度異常を検出しました。抽出
 msgid "Settings saved. Temperature fault detected. Check the temperature sensor and its connection. Restart the controller and retry Apply Preset."
 msgstr "設定を保存しました。温度異常を検出しました。温度センサーとその接続を確認してください。コントローラーを再起動し、プリセットの適用をもう一度行ってください。"
 
+#: src/pages/Settings/index.jsx
+msgid "Settings were not saved. Put Compact in standby before restarting or choose Save."
+msgstr ""
+
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Share"
 msgstr "共有"
@@ -7623,6 +7643,10 @@ msgstr "抽出量:"
 #: src/pages/SetupWizard/index.jsx
 msgid "You can run this wizard again any time from Settings → System."
 msgstr "このウィザードは 設定 → システム からいつでも再実行できます。"
+
+#: src/pages/Settings/StickyFormFooter.jsx
+msgid "You can save now. Put Compact in standby to restart."
+msgstr ""
 
 #: src/utils/machineProfiles.js
 msgid "Your {currentBoard} board is not compatible with the {profileName} dual boiler machine. You will need a GaggiMate Max board."

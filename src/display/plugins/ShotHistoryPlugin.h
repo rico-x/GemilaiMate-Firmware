@@ -3,6 +3,9 @@
 
 #include <ArduinoJson.h>
 #include <LittleFS.h>
+#ifdef GM_COMPACT_STANDALONE
+#include <standalone/DeferredShot.h>
+#endif
 #include <atomic>
 #include <display/core/Plugin.h>
 #include <display/core/utils.h>
@@ -75,7 +78,14 @@ class ShotHistoryPlugin : public Plugin {
     FS *fs = &LittleFS;
     String currentId = "";
     bool isFileOpen = false;
+#ifdef GM_COMPACT_STANDALONE
+    // 4096 samples at 4 Hz, including the post-shot weighing window.
+    static constexpr size_t SHOT_CAPACITY = SHOT_LOG_HEADER_SIZE + 4096 * SHOT_LOG_SAMPLE_SIZE;
+    uint8_t *shotStorage = nullptr;
+    DeferredShot currentFile;
+#else
     File currentFile;
+#endif
     ShotLogHeader header{};
     uint32_t sampleCount = 0;
     uint8_t ioBuffer[4096];

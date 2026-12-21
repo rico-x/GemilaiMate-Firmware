@@ -36,7 +36,10 @@
 #include <display/plugins/mDNSPlugin.h>
 #endif
 #include <display/util/PsramAllocator.h>
-#if defined(GAGGIMATE_HEADLESS)
+#if defined(GM_COMPACT_STANDALONE)
+#include <LocalSession.h>
+#include <standalone/StandaloneDriver.h>
+#elif defined(GAGGIMATE_HEADLESS)
 #include <display/drivers/HeadlessDriver.h>
 #elif defined(GUITION_JC3636W518C)
 #include <display/drivers/GuitionDriver.h> // board fixed at build time, no detection
@@ -114,7 +117,9 @@ void Controller::setup() {
 #ifndef GAGGIMATE_SIM // WiFi watchdogs and BLE scales are device-only
     pluginManager->registerPlugin(new NetworkWatchdogPlugin());
     pluginManager->registerPlugin(new WifiStaWatchdogPlugin());
+#ifndef GM_COMPACT_STANDALONE
     pluginManager->registerPlugin(new ImprovPlugin());
+#endif
 #endif
     pluginManager->registerPlugin(&ShotHistory);
 #ifndef GAGGIMATE_SIM
@@ -147,7 +152,13 @@ void Controller::setup() {
     this->onScreenReady();
 
     updateLastAction();
-    xTaskCreatePinnedToCore(loopLogicTask, "Controller::loopLogic", configMINIMAL_STACK_SIZE * 6, this, 3, &logicTaskHandle, 0);
+    if (xTaskCreatePinnedToCore(loopLogicTask, "Controller::loopLogic", configMINIMAL_STACK_SIZE * 6, this, 3, &logicTaskHandle,
+                                0) != pdPASS) {
+        ESP_LOGE(LOG_TAG, "Cannot start process logic");
+#ifdef GM_COMPACT_STANDALONE
+        abort();
+#endif
+    }
 }
 
 void Controller::onScreenReady() { screenReady = true; }
@@ -157,7 +168,9 @@ void Controller::onTargetToggle() { settings.setVolumetricTarget(!settings.isVol
 void Controller::onTargetChange(ProcessTarget target) { settings.setVolumetricTarget(target == ProcessTarget::VOLUMETRIC); }
 
 void Controller::connect() {
+#ifndef GM_COMPACT_STANDALONE
     lastPing = millis();
+#endif
     connectStartTime = millis();
     pluginManager->trigger("controller:startup");
 
@@ -168,6 +181,9 @@ void Controller::connect() {
 
     updateLastAction();
     initialized = true;
+#ifdef GM_COMPACT_STANDALONE
+    local_session::start(comms); // callbacks, including onSystemInfo, are all installed now
+#endif
 }
 
 #if !defined(GAGGIMATE_HEADLESS) && !defined(GAGGIMATE_SIM) && !defined(GUITION_JC3636W518C)
@@ -199,7 +215,10 @@ void Controller::seedSDCard() {
 }
 
 void Controller::setupPanel() {
-#if defined(GAGGIMATE_HEADLESS)
+#if defined(GM_COMPACT_STANDALONE)
+    static StandaloneDriver compact;
+    driver = &compact;
+#elif defined(GAGGIMATE_HEADLESS)
     driver = HeadlessDriver::getInstance(); // no panel, only the board's SD slot and controller UART
     driver->init();
 #elif defined(GUITION_JC3636W518C)
@@ -284,11 +303,13 @@ static void parseFloatCsv(const String &csv, float *out, size_t count, float def
 }
 
 void Controller::setupBluetooth() {
+#ifndef GM_COMPACT_STANDALONE
     // Boards plugged onto the controller PCB also offer a wired link; whichever link connects first is used.
     if (driver->supportsUART()) {
         const UartConf uart = driver->getUARTConf();
         comms.enableUart(uart.rxPin, uart.txPin);
     }
+#endif
     comms.init("GPBLC");
     comms.onSendFailed([this]() { requestStateResend(); });
     comms.onConnectionChanged([this](bool connected) {
@@ -781,6 +802,7 @@ void Controller::loopLogic() {
 
 void Controller::loopControl() {
     if (initialized) {
+#ifndef GM_COMPACT_STANDALONE
         unsigned long now = millis();
 
         // Keepalive: updateControl() only sends control deltas now, so a steady-state
@@ -791,8 +813,12 @@ void Controller::loopControl() {
             comms.sendPing();
             lastPing = now;
         }
-
+#endif
         updateControl();
+#ifdef GM_COMPACT_STANDALONE
+        if (comms.isConnected() && !systemInfo.protocolMismatch)
+            local_session::heartbeat.progress(millis());
+#endif
     }
 }
 

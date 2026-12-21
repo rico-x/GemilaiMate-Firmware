@@ -44,6 +44,7 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
     this->controller = _controller;
     this->profileManager = _controller->getProfileManager();
     this->pluginManager = _pluginManager;
+#ifndef GM_COMPACT_STANDALONE
     this->ota = new GitHubOTA(
         BUILD_GIT_VERSION, controller->getSettings().getOTAChannel() == "nightly", OTA_DISPLAY_FIRMWARE,
         OTA_VANILLA_DISPLAY_FIRMWARE,
@@ -55,6 +56,7 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
             pluginManager->trigger("ota:update:progress", "progress", progress);
             updateOTAProgress(phase, progress);
         });
+#endif
     pluginManager->on("controller:wifi:connect", [this](Event const &event) {
         apMode = event.getInt("AP");
         start();
@@ -66,19 +68,23 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
     pluginManager->on("controller:wifi:disconnect", [this](Event const &) {
         wsHandler.cleanupClients(); // drop dead websocket clients; keep the listener up
     });
+#ifndef GM_COMPACT_STANDALONE
     pluginManager->on("controller:ready", [this](Event const &) {
         ota->setControllerVersion(controller->getSystemInfo().version);
         ota->init();
     });
+#endif
     wsHandler.setup(controller, pluginManager);
     wsHandler.onOtaSettings([this](JsonDocument &request) { handleOTASettings(request); });
     wsHandler.onOtaStart([this](JsonDocument &request) { handleOTAStart(request); });
+#ifndef GM_COMPACT_STANDALONE
     wsHandler.setUpdateAvailableProvider([this] { return ota->isUpdateAvailable() || ota->isUpdateAvailable(true); });
-
+#endif
     setupServer();
 }
 
 void WebUIPlugin::loop() {
+#ifndef GM_COMPACT_STANDALONE
     const auto pendingUpdate = updateComponent.load();
     if (pendingUpdate != UpdateComponent::None) {
         const bool updateController = pendingUpdate == UpdateComponent::Controller;
@@ -103,10 +109,12 @@ void WebUIPlugin::loop() {
         }
         updateComponent.store(UpdateComponent::None);
     }
+#endif
     if (!serverRunning) {
         return;
     }
     const unsigned long now = millis();
+#ifndef GM_COMPACT_STANDALONE
     // Skip the (blocking, TLS) update check while a process is active: a brew/steam/grind
     // must not have the control loop stalled for the duration of the handshake, nor compete
     // with it for memory. isActive() is the reliable "a process is running" signal. Subtraction
@@ -118,6 +126,7 @@ void WebUIPlugin::loop() {
         lastUpdateCheck = now;
         updateOTAStatus();
     }
+#endif
     wsHandler.loop(now);
     if (now > lastDns + DNS_PERIOD && dnsServer != nullptr) {
         lastDns = now;
@@ -310,6 +319,7 @@ void WebUIPlugin::stop() {
     ESP_LOGI("WebUIPlugin", "WebUIPlugin stopped (wifi disconnected)");
 }
 
+#ifndef GM_COMPACT_STANDALONE
 void WebUIPlugin::handleOTASettings(JsonDocument &request) {
     if (request["update"].as<bool>()) {
         const String channel = request["channel"].as<String>();
@@ -361,6 +371,12 @@ void WebUIPlugin::handleOTAStart(JsonDocument &request) {
                                              : UpdateComponent::Display);
 }
 
+#else
+// Only USB installs of a complete standalone build are supported. Reject old clients too.
+void WebUIPlugin::handleOTASettings(JsonDocument &) { updateOTAStatus(); }
+void WebUIPlugin::handleOTAStart(JsonDocument &) { updateOTAProgress(PHASE_FAILED, 0); }
+
+#endif
 // Booleans are only touched when present, so a partial POST keeps the rest (GM-214).
 static void writeMachineHardware(JsonObject object, const gm::MachineHardwareSettings &value) {
     object["ntcBrewNominalResistance"] = value.ntc_brew_nominal_resistance;
@@ -429,6 +445,13 @@ void WebUIPlugin::handleMachineProfiles(AsyncWebServerRequest *request) {
 }
 
 void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
+#ifdef GM_COMPACT_STANDALONE
+    // A settings restart would also reset the board driving the pump and heaters.
+    if (request->method() == HTTP_POST && request->hasArg("restart") && !controller->canRestartStandalone()) {
+        request->send(409, "application/json", R"({"error":"compact_standby_required"})");
+        return;
+    }
+#endif
     const uint32_t previousHardwareHash = machineHardwareHash(controller->getSettings().getMachineHardware());
     // Dual-boiler fields are only exposed when the POST validator will accept them back.
     const bool hardwareSupported =
@@ -788,6 +811,9 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
         doc["steamRefillPostClearSeconds"] = settings.getSteamRefillPostClearSeconds();
         writeMachineHardware(doc.as<JsonObject>(), settings.getMachineHardware());
     }
+#ifdef GM_COMPACT_STANDALONE
+    doc["compactStandalone"] = true;
+#endif
     doc["startupMode"] = settings.getStartupMode() == MODE_BREW ? "brew" : "standby";
     doc["startupProfile"] = settings.getStartupProfile();
     doc["targetSteamTemp"] = settings.getTargetSteamTemp();
@@ -989,6 +1015,7 @@ void WebUIPlugin::updateOTAStatus() {
     Settings const &settings = controller->getSettings();
     JsonDocument doc(&psramAllocator);
     doc["tp"] = "res:ota-settings";
+#ifndef GM_COMPACT_STANDALONE
     const auto displayRelease = ota->getRelease(false);
     const auto controllerRelease = ota->getRelease(true);
     doc["splitChannels"] = true;
@@ -1022,6 +1049,12 @@ void WebUIPlugin::updateOTAStatus() {
         }
         doc["controllerProtocol"] = gm_ota::controllerProtocol;
     }
+#else
+    doc["standalone"] = true;
+    doc["displayUpdateAvailable"] = false;
+    doc["controllerUpdateAvailable"] = false;
+    doc["splitChannels"] = false;
+#endif
     doc["displayVersion"] = BUILD_GIT_VERSION;
     doc["controllerVersion"] = controller->getSystemInfo().version;
     doc["hardware"] = controller->getSystemInfo().hardware;
@@ -1051,6 +1084,11 @@ void WebUIPlugin::updateOTAStatus() {
         doc["heapFree"] = static_cast<uint32_t>(free);
         doc["heapLargest"] = static_cast<uint32_t>(largest);
         doc["heapTotal"] = static_cast<uint32_t>(total);
+#ifdef GM_COMPACT_STANDALONE
+        doc["internalMinFree"] = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+        doc["psramFree"] = ESP.getFreePsram();
+        doc["psramTotal"] = ESP.getPsramSize();
+#endif
     }
     doc["controllerTaskHealth"] = controller->isTaskHealthy();
 #ifndef GAGGIMATE_HEADLESS

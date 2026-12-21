@@ -1,4 +1,7 @@
 #include "WebSocketHandler.h"
+#ifdef GM_COMPACT_STANDALONE
+#include <LocalHeartbeat.h>
+#endif
 #include <algorithm>
 #include <display/core/Controller.h>
 #include <display/core/ProfileManager.h>
@@ -429,6 +432,10 @@ void WebSocketHandler::publishState(unsigned long now) {
     JsonDocument doc(&psramAllocator);
     doc["tp"] = "evt:status";
     doc["m"] = controller->getMode();
+#ifdef GM_COMPACT_STANDALONE
+    doc["restartAllowed"] = controller->canRestartStandalone();
+    doc["maxPingGapMs"] = local_session::heartbeat.maxGap();
+#endif
     doc["dip"] = WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() : "";
     const auto wifiMode = WiFi.getMode();
     doc["dap"] = (wifiMode == WIFI_AP || wifiMode == WIFI_AP_STA) ? WiFi.softAPIP().toString() : "";
@@ -532,7 +539,10 @@ void WebSocketHandler::publishTelemetry() {
     statusDoc["hp"] = round_to(controller->getCurrentHeaterPower(), 3);
     // Link carrying the controller session; rssi only means something on BLE.
     const LinkType link = controller->getClientController()->getLinkType();
-    statusDoc["lnk"] = link == LinkType::Uart ? "uart" : link == LinkType::Ble ? "ble" : "none";
+    statusDoc["lnk"] = link == LinkType::Local  ? "local"
+                       : link == LinkType::Uart ? "uart"
+                       : link == LinkType::Ble  ? "ble"
+                                                : "none";
     statusDoc["rssi"] = controller->getClientController()->getRssi();
     if (controller->getClientController()->hasLatency()) {
         statusDoc["lat"] = controller->getClientController()->getLatencyMs();

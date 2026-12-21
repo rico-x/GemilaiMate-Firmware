@@ -179,6 +179,18 @@ function StorageAndMemorySection({ formData }) {
             </div>
           </div>
         )}
+        {formData.standalone && (
+          <div className='flex flex-col space-y-2'>
+            <span>
+              <Trans>Free PSRAM</Trans> · {formatUnit((formData.psramFree / 1024).toFixed(0), 'KB')}{' '}
+              / {formatUnit((formData.psramTotal / 1024).toFixed(0), 'KB')}
+            </span>
+            <span>
+              <Trans>Minimum free internal RAM</Trans> ·{' '}
+              {formatUnit((formData.internalMinFree / 1024).toFixed(1), 'KB')}
+            </span>
+          </div>
+        )}
       </div>
     </Section>
   );
@@ -477,6 +489,60 @@ export function SystemTab() {
   const controllerVersion = splitChannels ? formData.latestControllerVersion : latestVersion;
   const displayVersion = splitChannels ? formData.latestDisplayVersion : latestVersion;
 
+  const diagnostics = (
+    <>
+      <StorageAndMemorySection formData={formData} />
+
+      <MaintenanceSection
+        downloadSupportData={downloadSupportData}
+        onHistoryRebuild={onHistoryRebuild}
+        rebuilding={rebuilding}
+        rebuilt={rebuilt}
+        rebuildProgress={rebuildProgress}
+      />
+    </>
+  );
+
+  if (formData.standalone) {
+    return (
+      <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
+        <Section title='Compact Standalone' className='h-full'>
+          <div className='space-y-2'>
+            <div>
+              {formData.hardware} · {formData.displayVersion}
+            </div>
+            <div>
+              <Trans>Controller Connection</Trans> ·{' '}
+              {controllerLink === 'local' ? t`Local` : t`Not connected`}
+            </div>
+            <div>
+              <Trans>Maximum ping interval</Trans> ·{' '}
+              {status.maxPingGapMs ? formatUnit(status.maxPingGapMs, 'ms') : '—'}
+            </div>
+            <div>
+              <Trans>Display Uptime</Trans> · {formatUptime(uptime)}
+            </div>
+            {resetReason !== undefined && (
+              <div>
+                <Trans>Last reset: {resetReasonLabel}</Trans>
+              </div>
+            )}
+            <div>IP · {ipAddress || t`Wi-Fi disconnected`}</div>
+            {apAddress && (
+              <div>
+                <Trans>Access point: {apAddress}</Trans>
+              </div>
+            )}
+            <div>
+              <Trans>Update Channel</Trans> · USB
+            </div>
+          </div>
+        </Section>
+        {diagnostics}
+      </div>
+    );
+  }
+
   return (
     <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
       {/* Firmware updates channel */}
@@ -702,15 +768,7 @@ export function SystemTab() {
         </div>
       </Section>
 
-      <StorageAndMemorySection formData={formData} />
-
-      <MaintenanceSection
-        downloadSupportData={downloadSupportData}
-        onHistoryRebuild={onHistoryRebuild}
-        rebuilding={rebuilding}
-        rebuilt={rebuilt}
-        rebuildProgress={rebuildProgress}
-      />
+      {diagnostics}
     </div>
   );
 }
