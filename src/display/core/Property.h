@@ -25,18 +25,25 @@ template <> struct PreferencesCodec<bool> {
     static void write(Preferences &prefs, const char *key, const bool &value) { prefs.putBool(key, value); }
 };
 
+// Arduino Preferences logs missing blobs and strings as errors, even when a default is supplied.
 template <> struct PreferencesCodec<float> {
-    static float read(Preferences &prefs, const char *key, const float &def) { return prefs.getFloat(key, def); }
+    static float read(Preferences &prefs, const char *key, const float &def) {
+        return prefs.isKey(key) ? prefs.getFloat(key, def) : def;
+    }
     static void write(Preferences &prefs, const char *key, const float &value) { prefs.putFloat(key, value); }
 };
 
 template <> struct PreferencesCodec<double> {
-    static double read(Preferences &prefs, const char *key, const double &def) { return prefs.getDouble(key, def); }
+    static double read(Preferences &prefs, const char *key, const double &def) {
+        return prefs.isKey(key) ? prefs.getDouble(key, def) : def;
+    }
     static void write(Preferences &prefs, const char *key, const double &value) { prefs.putDouble(key, value); }
 };
 
 template <> struct PreferencesCodec<String> {
-    static String read(Preferences &prefs, const char *key, const String &def) { return prefs.getString(key, def); }
+    static String read(Preferences &prefs, const char *key, const String &def) {
+        return prefs.isKey(key) ? prefs.getString(key, def) : def;
+    }
     static void write(Preferences &prefs, const char *key, const String &value) { prefs.putString(key, value); }
 };
 
