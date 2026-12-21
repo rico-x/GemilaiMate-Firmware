@@ -194,6 +194,7 @@ const lv_font_t *gm_display_localized_font(const lv_font_t *font) {
     static const lv_font_t medium24 = withFallback(lv_font_montserrat_24, &gm_ru_font_24);
     static const lv_font_t medium34 = withFallback(lv_font_montserrat_34, &gm_ru_font_34);
     static const lv_font_t symbols = withFallback(ui_font_montserrat_symbol, &gm_ru_font_16);
+    static const lv_font_t cardTitle = withFallback(ui_font_montserrat_24_accented, &gm_ru_font_24);
     const struct {
         const lv_font_t *original;
         const lv_font_t *localized;
@@ -205,6 +206,7 @@ const lv_font_t *gm_display_localized_font(const lv_font_t *font) {
         {&lv_font_montserrat_24, &medium24},
         {&lv_font_montserrat_34, &medium34},
         {&ui_font_montserrat_symbol, &symbols},
+        {&ui_font_montserrat_24_accented, &cardTitle},
     };
     for (const auto &entry : fonts) {
         if (font == entry.original)
