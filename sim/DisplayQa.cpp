@@ -8,12 +8,14 @@
 #include <cstdlib>
 #include <cstring>
 #include <display/core/Controller.h>
+#include <display/core/process/PumpProcess.h>
 #include <display/ui/default/DefaultUI.h>
 #include <display/ui/default/i18n/DisplayLocale.h>
 #include <filesystem>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace {
@@ -437,6 +439,58 @@ void runBleShotReset(Controller &controller, const Wait &wait, const Await &awai
     if (!failures.empty())
         throw std::runtime_error(std::to_string(failures.size()) + " BLE shot reset failures, first: " + failures.front());
 }
+
+// GM-5: water, steam and timed grinds run out on the clock, and the logic tick releases them up to PROGRESS_INTERVAL
+// later. A start, flush or clear in that window must end the expired process as the tick would: its end event, then
+// the new process. The sim runs the logic tick on this thread, so sleeping without pump() holds the window open.
+void runProcessHandover(Controller &controller, const Await &await) {
+    constexpr int WATER_MS = 300;
+    auto &plugins = *controller.getPluginManager();
+    const auto ends = std::make_shared<int>(0);
+    const auto starts = std::make_shared<int>(0);
+    plugins.on("controller:process:end", [ends](Event &) { (*ends)++; });
+    plugins.on("controller:process:start", [starts](Event &) { (*starts)++; });
+    const auto expiredWater = [&](const char *what) {
+        controller.startProcess(new PumpProcess(WATER_MS));
+        require(controller.isActive(), what);
+        std::this_thread::sleep_for(std::chrono::milliseconds(WATER_MS + 100));
+        require(controller.getProcess() != nullptr && !controller.isActive(), "Water did not wait for its logic tick");
+        return controller.getProcess();
+    };
+    const auto stop = [&] {
+        controller.deactivate();
+        controller.clear();
+        await([&] { return controller.getProcess() == nullptr && controller.getLastProcess() == nullptr; },
+              "Cannot stop the handover process");
+    };
+    stop();
+
+    // Water started again right after it ran out: the old water ends first and stays the last process.
+    *ends = 0;
+    *starts = 0;
+    auto *expired = expiredWater("Water did not start");
+    controller.startProcess(new PumpProcess(WATER_MS));
+    require(*ends == 1, "A start replaced expired water without its end event");
+    require(controller.getLastProcess() == expired, "A start dropped expired water instead of keeping it as the last process");
+    require(controller.isActive() && *starts == 2, "Water did not start again after the expired one");
+    stop();
+
+    // A brew start clears the finished process first: clear() ends expired water before it drops it.
+    *ends = 0;
+    expiredWater("Water did not start before the clear");
+    controller.clear();
+    require(*ends == 1, "A clear dropped expired water without its end event");
+    require(controller.getProcess() == nullptr && controller.getLastProcess() == nullptr, "A clear left expired water");
+
+    // A flush right after water ran out ends the water and starts the flush.
+    *ends = 0;
+    expiredWater("Water did not start before the flush");
+    controller.onFlush();
+    require(*ends == 1, "A flush replaced expired water without its end event");
+    require(controller.isActive() && controller.getProcess()->getType() == MODE_BREW, "Flush did not start after expired water");
+    stop();
+    std::printf("Process handover: expired water ends before a start, clear or flush\n");
+}
 } // namespace
 
 int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<void()> &pump, const char *output,
@@ -653,8 +707,10 @@ int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<
         require(!findLabel(lv_scr_act(), gm_display_tr("Waiting for controller...")), "BLE wait message did not clear");
         capture("ble-reconnected");
         // The reset scenario does not depend on the language: the English pass runs it.
-        if (!russian)
+        if (!russian) {
             runBleShotReset(controller, wait, await);
+            runProcessHandover(controller, await);
+        }
         return 0;
     } catch (const std::exception &error) {
         driver.screenshot((std::filesystem::path(output) / "failure.bmp").string().c_str());
