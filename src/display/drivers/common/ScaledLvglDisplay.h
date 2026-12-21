@@ -51,6 +51,18 @@ struct ScaledDisplayStats {
     uint32_t maxPressToRefreshMs = 0;
 };
 
+// What reached LVGL since boot; logStats() leaves these alone.
+struct TouchFlowStats {
+    uint32_t polls = 0;
+    uint64_t pollSumMs = 0; // gaps between polls, for the average
+    uint32_t pollMaxMs = 0; // longest gap: LVGL busy rendering
+    uint32_t presses = 0;   // presses LVGL received
+    uint32_t releases = 0;  // presses that ended with a release
+    uint32_t cancels = 0;   // presses cut off (I2C error, screen going dark)
+    uint32_t blocked = 0;   // contacts held back by the guard until the finger lifted
+    uint32_t pressToRefreshLastMs = 0, pressToRefreshMaxMs = 0;
+};
+
 class ScaledLvglDisplay {
   public:
     // virtualWidth/Height must be multiples of 4; the panel is 3/4 of that.
@@ -69,6 +81,7 @@ class ScaledLvglDisplay {
 
     lv_disp_t *display() const { return disp; }
     const ScaledDisplayStats &stats() const { return counters; }
+    const TouchFlowStats &touchStats() const { return touchFlow; }
     // Logs and resets the window counters: fps, per-flush times, heap and PSRAM.
     void logStats(const char *tag);
 
@@ -103,6 +116,9 @@ class ScaledLvglDisplay {
     int16_t lastX = 0, lastY = 0;
     uint32_t pressStampMs = 0; // contact of a press LVGL has seen, waiting for the next refresh; 0: none
     bool wasPressed = false;
+    bool rawPressed = false; // the reader's last sample, before the guard
+    uint32_t lastPollMs = 0;
+    TouchFlowStats touchFlow;
 
     ScaledDisplayStats counters;
     uint32_t windowStartMs = 0;

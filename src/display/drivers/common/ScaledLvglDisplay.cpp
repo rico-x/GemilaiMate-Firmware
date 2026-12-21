@@ -26,6 +26,8 @@ namespace gm_display {
 using gm_scale43::BLOCK_IN;
 using gm_scale43::BLOCK_OUT;
 
+constexpr uint32_t TOUCH_READ_PERIOD_MS = 10;
+
 bool ScaledLvglDisplay::begin(int virtualWidth, int virtualHeight, StripSink &stripSink, ScaleFn scaleFn) {
     if (virtualWidth % BLOCK_IN || virtualHeight % BLOCK_IN || scaleFn == nullptr)
         return false;
@@ -71,6 +73,9 @@ void ScaledLvglDisplay::attachTouch(TouchReader reader, void *ctx, const TouchTr
     indevDrv.user_data = this;
     indevDrv.disp = disp;
     pointer = lv_indev_drv_register(&indevDrv);
+    // LVGL's default 30 ms only fires on every second 25 ms UI loop, about 50 ms between polls.
+    if (pointer != nullptr && pointer->driver->read_timer != nullptr)
+        lv_timer_set_period(pointer->driver->read_timer, TOUCH_READ_PERIOD_MS);
 }
 
 void ScaledLvglDisplay::setOutputEnabled(bool enabled) {
@@ -88,6 +93,7 @@ void ScaledLvglDisplay::blockInput() {
         lv_indev_wait_release(pointer);
         wasPressed = false;
         pressStampMs = 0;
+        ++touchFlow.cancels;
     }
 }
 
@@ -224,6 +230,8 @@ void ScaledLvglDisplay::monitorCb(lv_disp_drv_t *drv, uint32_t timeMs, uint32_t)
         if (latency < 1000) {
             self->counters.lastPressToRefreshMs = latency;
             self->counters.maxPressToRefreshMs = std::max(self->counters.maxPressToRefreshMs, latency);
+            self->touchFlow.pressToRefreshLastMs = latency;
+            self->touchFlow.pressToRefreshMaxMs = std::max(self->touchFlow.pressToRefreshMaxMs, latency);
         }
     }
 }
@@ -233,14 +241,31 @@ void ScaledLvglDisplay::touchCb(lv_indev_drv_t *drv, lv_indev_data_t *data) {
     int16_t x = 0, y = 0;
     uint32_t contactMs = 0;
     ++self->counters.touchReads;
+    TouchFlowStats &flow = self->touchFlow;
+    const uint32_t now = nowMs();
+    if (flow.polls++ > 0) {
+        const uint32_t gap = now - self->lastPollMs;
+        flow.pollSumMs += gap;
+        flow.pollMaxMs = std::max(flow.pollMaxMs, gap);
+    }
+    self->lastPollMs = now;
     const auto sample = self->touchReader ? self->touchReader(self->touchCtx, x, y, contactMs) : TouchSample::Cancel;
     const auto result = self->guard.filter(sample, self->frameReady);
+    if (sample == TouchSample::Pressed && !self->rawPressed && result == TouchSample::Cancel)
+        ++flow.blocked;
+    if (sample != TouchSample::Idle)
+        self->rawPressed = sample == TouchSample::Pressed;
     if (result == TouchSample::Cancel && self->wasPressed) {
         // LVGL 8 turns the following REL into PRESS_LOST rather than RELEASED + CLICKED.
         lv_indev_wait_release(self->pointer);
         self->pressStampMs = 0;
+        ++flow.cancels;
     }
     const bool pressed = result == TouchSample::Pressed;
+    if (pressed && !self->wasPressed)
+        ++flow.presses;
+    else if (!pressed && self->wasPressed && result != TouchSample::Cancel)
+        ++flow.releases;
     if (pressed) {
         mapTouch(x, y, self->pw, self->ph, self->vw, self->vh, self->touchTransform);
         self->lastX = x;

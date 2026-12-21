@@ -24,6 +24,11 @@
 #include "esp_sntp.h"
 
 #include <display/ui/default/eez/images.h>
+
+// Pause between UI loop passes. LVGL polls touch only from this loop, so it also bounds the touch latency.
+#ifndef GM_UI_LOOP_MS
+#define GM_UI_LOOP_MS 25
+#endif
 #include <display/ui/default/eez/ui.h>
 
 static EffectManager effect_mgr;
@@ -1544,7 +1549,7 @@ void DefaultUI::loopTask(void *arg) {
     auto *ui = static_cast<DefaultUI *>(arg);
     while (true) {
         ui->loop();
-        vTaskDelay(25 / portTICK_PERIOD_MS);
+        vTaskDelay(GM_UI_LOOP_MS / portTICK_PERIOD_MS);
     }
 }
 
