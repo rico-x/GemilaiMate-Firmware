@@ -587,6 +587,12 @@ void DefaultUI::onVolumetricDelete() {
 // EEZ may delete a screen it no longer needs; drop the pointer with it.
 static void forgetForkNote(lv_event_t *e) { *static_cast<lv_obj_t **>(lv_event_get_user_data(e)) = nullptr; }
 
+// EEZ numbers unnamed widgets and renumbers them when the project changes (upstream #1069 shifted the welcome
+// screen's), so the fork layout is applied only to the logo it was written for.
+static bool isLogo(lv_obj_t *obj) {
+    return obj != nullptr && lv_obj_check_type(obj, &lv_img_class) && lv_img_get_src(obj) == &img_logo;
+}
+
 // The flip button: an 84 px circle with a clockwise arrow round "180". Same colours as the language button.
 static constexpr lv_coord_t FLIP_BUTTON_SIZE = 84;
 static constexpr lv_coord_t FLIP_ARC_SIZE = 69;
@@ -644,13 +650,25 @@ void DefaultUI::onFlipButton(lv_event_t *e) {
 void DefaultUI::setupPanel() {
     gm_display_init_locale(controller->getSettings());
     ui_init();
+    lv_obj_t *standbyLogo = objects.obj3;
+    lv_obj_t *welcomeLogo = objects.obj69;
+    lv_obj_t *welcomeHint = objects.obj70;
+    if (isLogo(standbyLogo))
+        forkNotes[0] = gm_display_add_fork_note(standbyLogo);
+    else
+        ESP_LOGE("DefaultUI", "standby logo not found: EEZ renumbered its widgets");
     // Room for the fork note on the welcome screen: the logo moves up, the setup hint down (QR code stays clear).
-    lv_obj_set_y(objects.obj67, -88);
-    lv_obj_set_y(objects.obj68, 0);
-    forkNotes[0] = gm_display_add_fork_note(objects.obj3);
-    forkNotes[1] = gm_display_add_fork_note(objects.obj67);
-    for (auto &note : forkNotes)
-        lv_obj_add_event_cb(note, forgetForkNote, LV_EVENT_DELETE, &note);
+    if (isLogo(welcomeLogo) && lv_obj_check_type(welcomeHint, &lv_label_class)) {
+        lv_obj_set_y(welcomeLogo, -88);
+        lv_obj_set_y(welcomeHint, 0);
+        forkNotes[1] = gm_display_add_fork_note(welcomeLogo);
+    } else {
+        ESP_LOGE("DefaultUI", "welcome logo not found: EEZ renumbered its widgets");
+    }
+    for (auto &note : forkNotes) {
+        if (note)
+            lv_obj_add_event_cb(note, forgetForkNote, LV_EVENT_DELETE, &note);
+    }
     if (panelDriver != nullptr && panelDriver->supportsFlip()) {
         panelDriver->setFlipped(controller->getSettings().isDisplayFlipped());
         addFlipButton(objects.standby_screen, 0, -80);   // under the clock
