@@ -12,15 +12,23 @@ constexpr uint8_t REG_GESTURE = 0x01;
 constexpr uint8_t REG_CHIP_ID = 0xA7;
 constexpr uint8_t REG_DIS_AUTO_SLEEP = 0xFE;
 constexpr uint32_t I2C_HZ = 400000;
-// Idle reads without an interrupt, so a dead INT line degrades touch instead of killing it.
-constexpr uint32_t IDLE_POLL_MS = 200;
+// The controller interrupts on every report while a finger is down. These polls only cover a lost or dead INT line:
+// idle, to notice a contact at all; down, to notice the release if its interrupt never comes.
+constexpr uint32_t IDLE_POLL_MS = 50;
+constexpr uint32_t DOWN_POLL_MS = 20;
+constexpr uint32_t RETRY_US = 500;
+constexpr uint32_t TASK_STACK = 4096;
 
 void IRAM_ATTR Cst816::onInterrupt(void *arg) {
     auto *self = static_cast<Cst816 *>(arg);
-    self->pending = true;
-    ++self->irqCount;
-    if (!self->down && self->contactStamp == 0)
-        self->contactStamp = static_cast<uint32_t>(esp_timer_get_time() / 1000) | 1;
+    self->irqCount = self->irqCount + 1;
+    self->lastIrqUs = static_cast<uint32_t>(esp_timer_get_time());
+    if (self->task != nullptr) {
+        BaseType_t woken = pdFALSE;
+        vTaskNotifyGiveFromISR(self->task, &woken);
+        if (woken)
+            portYIELD_FROM_ISR();
+    }
 }
 
 bool Cst816::begin(TwoWire &wire, const Pins &p) {
@@ -56,46 +64,104 @@ bool Cst816::begin(TwoWire &wire, const Pins &p) {
     return true;
 }
 
-uint32_t Cst816::takeContactStamp() {
-    const uint32_t stamp = contactStamp;
-    contactStamp = 0;
-    return stamp;
+bool Cst816::start(UBaseType_t priority, BaseType_t core) {
+    if (task != nullptr)
+        return true;
+    if (bus == nullptr || xTaskCreatePinnedToCore(taskMain, "CST816", TASK_STACK, this, priority, &task, core) != pdPASS) {
+        task = nullptr;
+        ESP_LOGE(TAG, "no reader task: touch is read from the LVGL poll and short taps can be lost");
+        return false;
+    }
+    return true;
 }
 
-gm_display::TouchSample Cst816::read(int16_t &x, int16_t &y) {
-    using gm_display::TouchSample;
-    // Idle and no interrupt: nothing new, and no I2C traffic. While a finger is down keep reading until it lifts.
-    const uint32_t now = millis();
-    if (pins.irq >= 0 && !pending && !down && now - lastPollMs < IDLE_POLL_MS)
-        return TouchSample::Idle;
-    pending = false;
-    lastPollMs = now;
-    uint8_t r[6] = {}; // 0x01 gesture, 0x02 fingers, 0x03 XH, 0x04 XL, 0x05 YH, 0x06 YL
-    if (!readRegs(REG_GESTURE, r, sizeof(r))) {
-        // Keep the last confirmed state. A NACK is neither a release nor a new contact.
-        contactStamp = 0;
-        return TouchSample::Cancel;
+void Cst816::taskMain(void *arg) {
+    auto *self = static_cast<Cst816 *>(arg);
+    for (;;) {
+        const uint32_t waitMs = self->state.down || self->pins.irq < 0 ? DOWN_POLL_MS : IDLE_POLL_MS;
+        const bool interrupted = ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(waitMs)) > 0;
+        self->poll(interrupted);
     }
-    if (r[0] != 0 && r[0] != gesture) {
+}
+
+void Cst816::poll(bool interrupted) {
+    lastPollMs = millis();
+    uint8_t r[6] = {}; // 0x01 gesture, 0x02 fingers, 0x03 XH, 0x04 XL, 0x05 YH, 0x06 YL
+    bool ok = readRegs(REG_GESTURE, r, sizeof(r));
+    const bool retried = !ok;
+    if (retried) { // a lone NACK: one more try before the gesture is cancelled
+        delayMicroseconds(RETRY_US);
+        ok = readRegs(REG_GESTURE, r, sizeof(r));
+    }
+    const uint32_t irqUs = lastIrqUs;
+    const uint32_t latencyUs = interrupted ? static_cast<uint32_t>(esp_timer_get_time()) - irqUs : 0;
+    const bool down = ok && (r[1] & 0x0F) != 0;
+
+    portENTER_CRITICAL(&lock);
+    counters.i2cErrors = i2cErrorCount;
+    if (!ok) {
+        ++counters.failedReads;
+        state.ok = false; // keep the contact as it was: a NACK is neither a release nor a new contact
+    } else {
+        ++counters.reads;
+        if (retried)
+            ++counters.recovered;
+        if (interrupted) {
+            ++counters.irqLatencyCount;
+            counters.irqLatencySumUs += latencyUs;
+            if (latencyUs > counters.irqLatencyMaxUs)
+                counters.irqLatencyMaxUs = latencyUs;
+        }
+        if (down) {
+            if (!state.down) {
+                ++state.contacts;
+                ++counters.contacts;
+                if (!interrupted)
+                    ++counters.polledContacts;
+                state.contactMs = (lastPollMs - latencyUs / 1000) | 1; // millis of the interrupt, or of this poll
+            }
+            state.x = static_cast<int16_t>(((r[2] & 0x0F) << 8) | r[3]);
+            state.y = static_cast<int16_t>(((r[4] & 0x0F) << 8) | r[5]);
+        }
+        state.down = down;
+        state.ok = true;
+    }
+    portEXIT_CRITICAL(&lock);
+
+    if (ok && r[0] != 0 && r[0] != gesture) {
         gesture = r[0];
         ESP_LOGD(TAG, "gesture 0x%02X", gesture);
     }
-    const bool wasDown = down;
-    down = (r[1] & 0x0F) != 0;
-    if (!down)
-        return TouchSample::Released;
-    if (!wasDown)
-        ++contactCount;
-    x = static_cast<int16_t>(((r[2] & 0x0F) << 8) | r[3]);
-    y = static_cast<int16_t>(((r[4] & 0x0F) << 8) | r[5]);
-    return TouchSample::Pressed;
+}
+
+gm_display::TouchSample Cst816::read(int16_t &x, int16_t &y, uint32_t &contactMs) {
+    if (task == nullptr && bus != nullptr) {
+        // No reader task: read here on an interrupt, while a finger is down or after an error, else every IDLE_POLL_MS.
+        const uint32_t irqs = irqCount;
+        if (irqs != polledIrqCount || state.down || !state.ok || pins.irq < 0 || millis() - lastPollMs >= IDLE_POLL_MS) {
+            const bool interrupted = irqs != polledIrqCount;
+            polledIrqCount = irqs;
+            poll(interrupted);
+        }
+    }
+    portENTER_CRITICAL(&lock);
+    const gm_display::TouchState snapshot = state;
+    portEXIT_CRITICAL(&lock);
+    return handover.take(snapshot, x, y, contactMs);
+}
+
+Cst816::Stats Cst816::stats() const {
+    portENTER_CRITICAL(&lock);
+    const Stats copy = counters;
+    portEXIT_CRITICAL(&lock);
+    return copy;
 }
 
 bool Cst816::readRegs(uint8_t reg, uint8_t *out, size_t len) {
     bus->beginTransmission(pins.address);
     bus->write(reg);
     if (bus->endTransmission(false) != 0 || bus->requestFrom(pins.address, static_cast<uint8_t>(len)) != len) {
-        ++errors;
+        ++i2cErrorCount;
         return false;
     }
     for (size_t i = 0; i < len; ++i)
@@ -108,7 +174,7 @@ bool Cst816::writeReg(uint8_t reg, uint8_t value) {
     bus->write(reg);
     bus->write(value);
     if (bus->endTransmission() != 0) {
-        ++errors;
+        ++i2cErrorCount;
         return false;
     }
     return true;

@@ -8,6 +8,8 @@ import {
   staleReason,
   steamLevelState,
   tankReading,
+  touchSince,
+  touchUndelivered,
 } from '../src/utils/diagnostics.js';
 
 function fakeClock(start = Date.UTC(2026, 11, 7, 10, 0, 0)) {
@@ -307,4 +309,20 @@ test('tank uses the age of the ToF sample, including when telemetry keeps repeat
   assert.equal(read().percent, null);
   assert.equal(read({ tofMeasuredAt: clock() }).percent, 46);
   recorder.stop();
+});
+
+test('touch counters count from the baseline and restart with the display', () => {
+  const base = { contacts: 10, presses: 9, shortTaps: 2, uiPollMaxMs: 80 };
+  const now = { contacts: 110, presses: 109, shortTaps: 30, uiPollMaxMs: 120 };
+  const since = touchSince(now, base);
+  assert.equal(since.contacts, 100);
+  assert.equal(since.presses, 100);
+  assert.equal(since.shortTaps, 28);
+  assert.equal(since.uiPollMaxMs, 120, 'maxima are shown as reported');
+  assert.equal(touchUndelivered(since), 0);
+  const rebooted = touchSince({ contacts: 3, presses: 2 }, base);
+  assert.equal(rebooted.contacts, 3);
+  assert.equal(touchUndelivered(rebooted), 1);
+  assert.equal(touchSince(undefined, base), null);
+  assert.deepEqual(touchSince(now, null), now);
 });
