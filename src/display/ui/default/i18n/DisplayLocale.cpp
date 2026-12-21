@@ -239,6 +239,7 @@ void gm_display_add_language_button(lv_obj_t *screen) {
     lv_obj_align(button, LV_ALIGN_CENTER, 137, 67);
     lv_obj_set_style_bg_color(button, lv_color_hex(0x303638), LV_PART_MAIN);
     lv_obj_set_style_radius(button, 20, LV_PART_MAIN);
+    lv_obj_set_ext_click_area(button, 15); // 40 px tall: 30 px on the GUITION panel
     lv_obj_add_event_cb(button, toggleLanguage, LV_EVENT_CLICKED, nullptr);
 
     lv_obj_t *label = lv_label_create(button);
