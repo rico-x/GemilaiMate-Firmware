@@ -49,6 +49,7 @@ class Endpoint {
 
     // Hook transport callbacks. Call once after the transport is constructed.
     void begin();
+    bool dispatchReady() const { return _dispatchTask != nullptr; }
 
     // Drive the send pump + retransmit logic. Call frequently (e.g. every
     // 10-20ms from a task or the main loop).

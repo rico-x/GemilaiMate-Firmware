@@ -25,7 +25,12 @@
 #include <stockboard/StockNtcSensor.h>
 #include <vector>
 
+#ifdef GM_COMPACT_STANDALONE
+// CompactLink sends a ping about once per second while control logic makes progress.
+constexpr double PING_TIMEOUT_SECONDS = 5.0;
+#else
 constexpr double PING_TIMEOUT_SECONDS = 20.0;
+#endif
 constexpr unsigned long LED_HEALTH_CHECK_INTERVAL_MS = 5000;
 constexpr unsigned long TANK_LEVEL_SEND_INTERVAL_MS = 5000;
 
@@ -94,6 +99,9 @@ class GaggiMateController {
     std::unique_ptr<DistanceSensor> distanceSensor;
     QueueHandle_t hardwareRequests = nullptr;
     std::atomic<bool> controllerErrorPending{false};
+#ifdef GM_COMPACT_STANDALONE
+    std::atomic<bool> localSessionStarted{false};
+#endif
     std::atomic<bool> hardwareSessionReady{false};
     bool hardwareConfigurationError = false;
     bool hardwareConfigurationStored = false;

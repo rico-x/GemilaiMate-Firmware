@@ -136,3 +136,15 @@ test('only ToF telemetry refreshes the tank timestamp, even at a constant distan
   api._onStatus({ tof: 127 });
   assert.equal(status().tofMeasuredAt, undefined);
 });
+
+test('standalone restart permission and received ping gaps survive partial status frames', () => {
+  const status = () => api.state.value.status;
+  assert.equal(status().restartAllowed, undefined);
+  api._onStatus({ m: 0, restartAllowed: true, maxPingGapMs: 980 });
+  api._onStatus({ lnk: 'local', ct: 24 });
+  assert.equal(status().restartAllowed, true);
+  assert.equal(status().maxPingGapMs, 980);
+  api._onStatus({ m: 1, restartAllowed: false, maxPingGapMs: 3010 });
+  assert.equal(status().restartAllowed, false);
+  assert.equal(status().maxPingGapMs, 3010);
+});

@@ -1,4 +1,5 @@
 #include "DimmedPump.h"
+#include "ControlTask.h"
 
 #include <algorithm>
 #include <cmath>
@@ -35,7 +36,7 @@ void DimmedPump::setup() {
             ESP_LOGI("DimmedPump", "Detected 2 signals per wave, dividing down to %dHz", _cps);
         }
     }
-    xTaskCreate(loopTask, "DimmedPump::loop", configMINIMAL_STACK_SIZE * 4, this, 1, &taskHandle);
+    startControlTask(loopTask, "DimmedPump::loop", configMINIMAL_STACK_SIZE * 4, this, &taskHandle);
 }
 
 void DimmedPump::loop() {

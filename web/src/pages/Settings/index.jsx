@@ -77,6 +77,7 @@ import {
 // Device facts GET /api/settings reports for display only; never saved, exported or imported.
 const READ_ONLY_KEYS = [
   'deviceIp',
+  'compactStandalone',
   'setupDone',
   'apMode',
   'setupStep',
@@ -429,7 +430,11 @@ export function Settings() {
         setImportedKeys(new Set());
       } catch (error) {
         console.error('Failed to save settings:', error);
-        window.alert(error.message);
+        window.alert(
+          error.message === 'compact_standby_required'
+            ? t`Settings were not saved. Put Compact in standby before restarting or choose Save.`
+            : error.message,
+        );
       } finally {
         setSubmitting(false);
       }
@@ -443,6 +448,7 @@ export function Settings() {
       isLoading,
       smartDoseSaving,
       submitting,
+      t,
     ],
   );
 
@@ -691,6 +697,10 @@ export function Settings() {
           <StickyFormFooter
             submitting={submitting || smartDoseSaving}
             onRestart={e => onSubmit(e, true)}
+            restartAllowed={
+              !formData.compactStandalone ||
+              (machine.value.connected && machine.value.status.restartAllowed === true)
+            }
           />
         )}
       </form>

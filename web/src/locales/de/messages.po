@@ -2490,6 +2490,10 @@ msgstr "Frag.:"
 msgid "Free Memory (Heap)"
 msgstr "Freier Speicher (Heap)"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Free PSRAM"
+msgstr ""
+
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Friday"
@@ -3161,6 +3165,10 @@ msgstr "Profile werden geladen"
 msgid "Loading shot data..."
 msgstr "Shot-Daten werden geladen..."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Local"
+msgstr ""
+
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Local Browser Storage (WEB)"
 msgstr "Lokaler Browserspeicher (WEB)"
@@ -3376,6 +3384,10 @@ msgstr "Maximaler Durchfluss"
 msgid "Maximum Flow (0 = Ignore)"
 msgstr "Maximaler Durchfluss (0 = ignorieren)"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Maximum ping interval"
+msgstr ""
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Maximum Pressure"
 msgstr "Maximaler Druck"
@@ -3447,6 +3459,10 @@ msgstr "Minimale Helligkeit"
 msgctxt "column type"
 msgid "Min/Max"
 msgstr "Min./Max."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Minimum free internal RAM"
+msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Minimum Pump Power (0 - 1)"
@@ -5594,6 +5610,10 @@ msgstr "Einstellungen gespeichert. Temperaturfehler erkannt. Prüfe, ob beide NT
 msgid "Settings saved. Temperature fault detected. Check the temperature sensor and its connection. Restart the controller and retry Apply Preset."
 msgstr "Einstellungen gespeichert. Temperaturfehler erkannt. Prüfe den Temperatursensor und seinen Anschluss. Starte den Controller neu und führe Voreinstellung anwenden erneut aus."
 
+#: src/pages/Settings/index.jsx
+msgid "Settings were not saved. Put Compact in standby before restarting or choose Save."
+msgstr ""
+
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Share"
 msgstr "Teilen"
@@ -7623,6 +7643,10 @@ msgstr "Ausbeute:"
 #: src/pages/SetupWizard/index.jsx
 msgid "You can run this wizard again any time from Settings → System."
 msgstr "Du kannst diesen Assistenten jederzeit unter Einstellungen → System erneut starten."
+
+#: src/pages/Settings/StickyFormFooter.jsx
+msgid "You can save now. Put Compact in standby to restart."
+msgstr ""
 
 #: src/utils/machineProfiles.js
 msgid "Your {currentBoard} board is not compatible with the {profileName} dual boiler machine. You will need a GaggiMate Max board."

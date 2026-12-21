@@ -73,6 +73,9 @@ class Controller {
     bool isBrewActive() const;
     bool isUpdating() const;
     bool isAutotuning() const;
+#ifdef GM_COMPACT_STANDALONE
+    bool canRestartStandalone() const { return getMode() == MODE_STANDBY && !isActive() && !isAutotuning(); }
+#endif
     bool isReady() const;
     bool isVolumetricAvailable() const;
     bool isSDCard() const { return sdcard; }

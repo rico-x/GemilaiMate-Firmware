@@ -2490,6 +2490,10 @@ msgstr "碎片："
 msgid "Free Memory (Heap)"
 msgstr "可用内存（堆）"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Free PSRAM"
+msgstr ""
+
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Friday"
@@ -3161,6 +3165,10 @@ msgstr "正在加载曲线"
 msgid "Loading shot data..."
 msgstr "正在加载萃取数据..."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Local"
+msgstr ""
+
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Local Browser Storage (WEB)"
 msgstr "本地浏览器存储 (WEB)"
@@ -3376,6 +3384,10 @@ msgstr "最大流量"
 msgid "Maximum Flow (0 = Ignore)"
 msgstr "最大流量（0 = 忽略）"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Maximum ping interval"
+msgstr ""
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Maximum Pressure"
 msgstr "最大压力"
@@ -3447,6 +3459,10 @@ msgstr "最小亮度"
 msgctxt "column type"
 msgid "Min/Max"
 msgstr "最小/最大"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Minimum free internal RAM"
+msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Minimum Pump Power (0 - 1)"
@@ -5594,6 +5610,10 @@ msgstr "设置已保存。检测到温度故障。请检查冲煮和蒸汽 NTC �
 msgid "Settings saved. Temperature fault detected. Check the temperature sensor and its connection. Restart the controller and retry Apply Preset."
 msgstr "设置已保存。检测到温度故障。请检查温度传感器及其连接。重启控制器后重新尝试“应用预设”。"
 
+#: src/pages/Settings/index.jsx
+msgid "Settings were not saved. Put Compact in standby before restarting or choose Save."
+msgstr ""
+
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Share"
 msgstr "分享"
@@ -7623,6 +7643,10 @@ msgstr "出液量："
 #: src/pages/SetupWizard/index.jsx
 msgid "You can run this wizard again any time from Settings → System."
 msgstr "你可以随时在“设置 → 系统”中再次运行此向导。"
+
+#: src/pages/Settings/StickyFormFooter.jsx
+msgid "You can save now. Put Compact in standby to restart."
+msgstr ""
 
 #: src/utils/machineProfiles.js
 msgid "Your {currentBoard} board is not compatible with the {profileName} dual boiler machine. You will need a GaggiMate Max board."

@@ -234,9 +234,11 @@ export function DiagnosticsTab() {
           <Row label={t`Display ↔ controller`} muted={reason === 'browser'}>
             {linkUp === null
               ? '—'
-              : linkUp
-                ? `${String(status.controllerLink).toUpperCase()} · ${status.rssi} dBm · ${formatUnit(status.lat, 'ms')}`
-                : t`No connection`}
+              : linkUp && status.controllerLink === 'local'
+                ? 'Compact Standalone'
+                : linkUp
+                  ? `${String(status.controllerLink).toUpperCase()} · ${status.rssi} dBm · ${formatUnit(status.lat, 'ms')}`
+                  : t`No connection`}
           </Row>
           <Row label={t`System state`} muted={!!reason}>
             {status.system ? systemLabels[status.system.state] || status.system.state : '—'}

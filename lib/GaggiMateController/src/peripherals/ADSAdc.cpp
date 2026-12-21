@@ -1,4 +1,5 @@
 #include "ADSAdc.h"
+#include "ControlTask.h"
 #include "Wire.h"
 
 ADSAdc::ADSAdc(uint8_t sda_pin, uint8_t scl_pin, AdcRates rates, SemaphoreHandle_t sharedBusMutex)
@@ -35,7 +36,7 @@ void ADSAdc::setup() {
         if (_rates[ch])
             _schedule.configure(ch, 1000000 / _rates[ch], _reportAt + ch * 500);
     }
-    if (xTaskCreate(loopTask, "ADSAdc::loop", configMINIMAL_STACK_SIZE * 4, this, 1, &taskHandle) != pdPASS) {
+    if (startControlTask(loopTask, "ADSAdc::loop", configMINIMAL_STACK_SIZE * 4, this, &taskHandle) != pdPASS) {
         ESP_LOGE(LOG_TAG, "Could not create ADC task");
         esp_timer_delete(_timer);
         _timer = nullptr;

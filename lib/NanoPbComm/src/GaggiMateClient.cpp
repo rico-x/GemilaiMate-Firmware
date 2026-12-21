@@ -1,8 +1,12 @@
 #include "GaggiMateClient.h"
+#ifdef GM_COMPACT_STANDALONE
+#include "LocalSession.h"
+#endif
 #include <esp_log.h>
 
 GaggiMateClient::GaggiMateClient() = default;
 
+#ifndef GM_COMPACT_STANDALONE
 void GaggiMateClient::enableUart(uint8_t rxPin, uint8_t txPin, HardwareSerial &port, uint32_t baud) {
     if (_uart)
         return;
@@ -14,12 +18,14 @@ void GaggiMateClient::enableUart(uint8_t rxPin, uint8_t txPin, HardwareSerial &p
     _uartOta = std::make_unique<UartOtaSender>(*_uart);
 }
 
+#endif
 void GaggiMateClient::init(const String &deviceName) {
     registerHandlers();
     _endpoint.onConnection([this](bool connected) {
         if (_connCb)
             _connCb(connected);
     });
+#ifndef GM_COMPACT_STANDALONE
     _ble.onIncompatible([this](const String &info) {
         if (_incompatibleCb)
             _incompatibleCb(info);
@@ -115,6 +121,19 @@ void GaggiMateClient::loop() {
     }
 }
 
+#else
+    local_session::bindClient(_link, _endpoint);
+}
+
+bool GaggiMateClient::isReadyForConnection() { return false; }
+void GaggiMateClient::disconnect() {
+    _link.dropActive([] { return true; });
+}
+int GaggiMateClient::getRssi() const { return 0; }
+OtaSender *GaggiMateClient::getOtaSender() { return nullptr; }
+void GaggiMateClient::loop() {}
+
+#endif
 gm::Payload GaggiMateClient::buildPing() {
     gm::Payload p = gaggimate_Payload_init_zero;
     p.which_content = gaggimate_Payload_ping_tag;

@@ -22,6 +22,14 @@ README = """GemilaiMate {name}: first install over USB
 """
 
 
+STANDALONE_README = """GemilaiMate Compact Standalone (experimental, bench only)
+Compact 0.3.1, ESP32-S3-WROOM-1-N16R8, ID 4. No display or power loads.
+For a future USB installation, save the full 16 MiB flash first. The partition layout differs
+from controller and the old filesystem is not migrated. Keep the four images together.
+Do not install an application-only image, controller or display OTA. See docs/compact-standalone.md.
+"""
+
+
 def flash_parts(env):
     # The layout the Arduino framework flashes (tools/platformio-build.py): bootloader at 0x0 on ESP32-S3, partition
     # table at 0x8000, boot_app0 at 0xe000, the application at the first app partition. `pio project metadata` is
@@ -56,7 +64,7 @@ def main():
                 archive.write(path, f"{name}/{path.name}")
             texts = {
                 "flash_args": "".join(f"{offset:#x} {path.name}\n" for offset, path in parts),
-                "README.txt": README.format(name=name),
+                "README.txt": STANDALONE_README if env == "compact-standalone" else README.format(name=name),
             }
             for file_name, text in texts.items():
                 info = zipfile.ZipInfo(f"{name}/{file_name}", date_time=(2026, 1, 1, 0, 0, 0))

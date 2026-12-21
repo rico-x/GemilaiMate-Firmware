@@ -24,6 +24,7 @@ enum class LinkType : uint8_t {
     None = 0,
     Ble = 1,
     Uart = 2,
+    Local = 3,
 };
 
 // Per-component commands: drive several components atomically in one frame, comparable so callers send only deltas.

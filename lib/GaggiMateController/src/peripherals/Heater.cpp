@@ -1,4 +1,5 @@
 #include "Heater.h"
+#include "ControlTask.h"
 #include "HeaterCoordinator.h"
 #include <Arduino.h>
 #include <algorithm>
@@ -17,7 +18,7 @@ void Heater::setup() {
     if (!outputSink)
         pinMode(heaterPin, OUTPUT);
     setupPid();
-    xTaskCreate(loopTask, "Heater::loop", configMINIMAL_STACK_SIZE * 4, this, 1, &taskHandle);
+    startControlTask(loopTask, "Heater::loop", configMINIMAL_STACK_SIZE * 4, this, &taskHandle);
 }
 
 void Heater::setupPid() {
