@@ -869,12 +869,27 @@ void Controller::startProcess(Process *process, uint32_t session) {
         return;
     }
     std::vector<const char *> events;
+    bool ended;
     {
         std::lock_guard<std::recursive_mutex> guard(processMutex);
+        ended = endExpiredProcessLocked(events);
         startProcessLocked(std::move(owned), events, session);
     }
-    updateControl(); // queue the pump/valve command now instead of on the next logic cycle
+    if (ended)
+        afterDeactivate(); // also queues the new process's pump/valve command
+    else
+        updateControl(); // queue the pump/valve command now instead of on the next logic cycle
     dispatchEvents(events);
+}
+
+// Water, steam and timed grinds run out on the clock, but loopLogic() releases currentProcess only on its next tick
+// (PROGRESS_INTERVAL). A start or clear from the UI, web or BLE task in that window would replace or drop the expired
+// process without its end events, finished stamp or last-process entry (upstream GM-5, #721).
+bool Controller::endExpiredProcessLocked(std::vector<const char *> &events) {
+    if (currentProcess == nullptr || currentProcess->isActive())
+        return false;
+    deactivateLocked(events);
+    return true;
 }
 
 bool Controller::startProcessLocked(std::unique_ptr<Process> process, std::vector<const char *> &events, uint32_t session) {
@@ -1403,10 +1418,15 @@ void Controller::deactivateLocked(std::vector<const char *> &events) {
 
 void Controller::clear() {
     std::vector<const char *> events;
+    bool ended;
     {
         std::lock_guard<std::recursive_mutex> guard(processMutex);
+        // A brew start clears first: end an expired process before, as its logic tick would have (see startProcess()).
+        ended = endExpiredProcessLocked(events);
         clearLocked(events);
     }
+    if (ended)
+        afterDeactivate();
     dispatchEvents(events);
 }
 
@@ -1736,18 +1756,23 @@ void Controller::flushOnLink(uint32_t session) {
     auto flush = std::make_unique<BrewProcess>(profile, ProcessTarget::TIME, settings.getBrewDelay());
     flush->holdPhase = duration == 0; // pump phase ends on onFlushRelease(), the drain phase still runs
     std::vector<const char *> events;
+    bool ended;
     {
         std::lock_guard<std::recursive_mutex> guard(processMutex);
         if (isActiveLocked()) {
             return;
         }
+        ended = endExpiredProcessLocked(events);
         clearLocked(events);
         if (startProcessLocked(std::move(flush), events, session)) {
             flushPending = false;
             events.push_back("controller:brew:start");
         }
     }
-    updateControl(); // same immediate send as startProcess()
+    if (ended)
+        afterDeactivate();
+    else
+        updateControl(); // same immediate send as startProcess()
     dispatchEvents(events);
 }
 
