@@ -243,6 +243,9 @@ class Controller {
     void flushOnLink(uint32_t session);
     void setModeOnLink(int newMode, uint32_t session);
     void deactivateLocked(std::vector<const char *> &events);
+    // Ends a process that ran out on the clock but still waits for its logic tick; true when it ended one. Callers run
+    // afterDeactivate() for it once unlocked.
+    bool endExpiredProcessLocked(std::vector<const char *> &events);
     void afterDeactivate();
     // Ends a process started on an earlier controller link (processSession != the link session).
     void endStaleProcess();
