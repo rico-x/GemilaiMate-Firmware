@@ -526,6 +526,8 @@ int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<
             show(screen.id);
             if (screen.marker)
                 require(findLabel(lv_scr_act(), gm_display_tr(screen.marker)), screen.marker);
+            if (screen.id == SCREEN_ID_WELCOME_SCREEN) // the welcome logo is an unnamed EEZ widget, see DefaultUI::setupPanel
+                require(findLabel(lv_scr_act(), gm_display_tr("fork of GaggiMate")), "Welcome screen lost the fork note");
             if (screen.id == SCREEN_ID_BREW_SCREEN) {
                 auto *name = findLabel(lv_scr_act(), profile.label.c_str());
                 require(name, "Selected profile name lost text");
