@@ -18,6 +18,7 @@ class GuitionDriver : public Driver {
     bool installSDCard() override;
     bool supportsFlip() override { return true; }
     void setFlipped(bool flipped) override { lvglDisplay.setFlipped(flipped); }
+    bool touchDiagnostics(gm_display::TouchDiagnostics &out) override;
 
     static GuitionDriver *getInstance() {
         if (instance == nullptr)

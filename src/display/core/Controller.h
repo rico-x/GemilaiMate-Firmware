@@ -98,6 +98,7 @@ class Controller {
     std::recursive_mutex &getProcessLock() const { return processMutex; }
     Settings &getSettings() { return settings; }
     ProfileManager *getProfileManager() { return profileManager; }
+    Driver *getDriver() const { return driver; }
 #ifndef GAGGIMATE_HEADLESS
     DefaultUI *getUI() const { return ui; }
     bool areGaugeSetpointsInside() const { return gaugeSetpointsInside; }

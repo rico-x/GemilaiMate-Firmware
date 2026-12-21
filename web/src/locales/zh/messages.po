@@ -138,13 +138,29 @@ msgstr ""
 msgid "{pending} installs the next time you leave the app"
 msgstr "{pending} 将在你下次离开应用时安装"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{presses} presses, {releases} releases"
+msgstr "{presses} presses, {releases} releases"
+
 #: src/pages/DashboardSettings/index.jsx
 msgid "{recentShotCount, plural, one {# shot} other {# shots}}"
 msgstr "{recentShotCount, plural, other {# 次萃取}}"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{recovered} fixed by a retry, {failed} cancelled a touch"
+msgstr "{recovered} fixed by a retry, {failed} cancelled a touch"
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "{scaleName} disconnected"
 msgstr "{scaleName} 已断开"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{screenLast} ms, at most {screenMax} ms"
+msgstr "{screenLast} ms, at most {screenMax} ms"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{shortTaps} short, {missed} lost, {polled} found without an interrupt"
+msgstr "{shortTaps} short, {missed} lost, {polled} found without an interrupt"
 
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "{tankAge} s ago"
@@ -165,6 +181,10 @@ msgstr "{totalFilteredItems, plural, other {将永久删除符合当前搜索和
 #: src/pages/ShotHistory/index.jsx
 msgid "{totalFilteredItems} of {historyCount, plural, one {# shot} other {# shots}}"
 msgstr "{totalFilteredItems} / {historyCount, plural, other {# 次萃取}}"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{undelivered} not delivered, {cancels} cancelled, {blocked} held back"
+msgstr "{undelivered} not delivered, {cancels} cancelled, {blocked} held back"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "* Restart required for Wi-Fi, Timezone, or Plugin changes."
@@ -1340,6 +1360,14 @@ msgstr "无法连接到 {errorAddress}"
 msgid "Couldn't connect to {host}: {reason}. Make sure the machine is on and your phone is on the same Wi-Fi network."
 msgstr "无法连接到 {host}：{reason}。请确认咖啡机已开机，并且手机与咖啡机处于同一 Wi-Fi 网络。"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Counting since the display started"
+msgstr "Counting since the display started"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Counting since the reset"
+msgstr "Counting since the reset"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Cracking pressure of a grouphead mushroom valve (e.g. 4.0 on Delonghi machines). Subtracted from readings and added to targets only while a brew is running. Leave at 0.0 for a 3-way solenoid."
 msgstr "冲煮头蘑菇阀的开启压力（例如 Delonghi 咖啡机为 4.0）。仅在冲煮过程中从读数中减去并加到目标值上。使用三通电磁阀时保持 0.0。"
@@ -1763,6 +1791,10 @@ msgstr "显示设置"
 msgid "Display Theme"
 msgstr "显示主题"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display touch"
+msgstr "Display touch"
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Display Uptime"
 msgstr "Display Uptime"
@@ -2127,6 +2159,10 @@ msgstr "Event"
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Every"
 msgstr "每"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "every {pollAvg} ms on average, {pollMax} ms at most"
+msgstr "every {pollAvg} ms on average, {pollMax} ms at most"
 
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "Examples"
@@ -2788,6 +2824,14 @@ msgstr "HX711 采样率"
 msgid "I have read this and the machine is ready"
 msgstr "我已阅读以上内容，咖啡机已准备就绪"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "I²C errors"
+msgstr "I²C errors"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "ID {chip}, firmware {firmware}"
+msgstr "ID {chip}, firmware {firmware}"
+
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "ID: {shotId}"
 msgstr "ID：{shotId}"
@@ -2895,6 +2939,10 @@ msgstr "瞬时"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Integral Gain"
 msgstr "积分增益"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Interface touch poll"
+msgstr "Interface touch poll"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Internal error: ApiService unavailable."
@@ -4819,6 +4867,10 @@ msgid "Raw Data Points"
 msgstr "原始数据点"
 
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "read in {readAvg} ms on average, {readMax} ms at most"
+msgstr "read in {readAvg} ms on average, {readMax} ms at most"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Reading age unknown"
 msgstr "Reading age unknown"
 
@@ -4845,6 +4897,10 @@ msgstr "可以打蒸汽，请打开蒸汽棒"
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Rebuild Shot History"
 msgstr "重建萃取历史"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Received by the interface"
+msgstr "Received by the interface"
 
 #: src/pages/DashboardSettings/index.jsx
 #: src/pages/Home/cards/RecentShotsCard.jsx
@@ -5043,6 +5099,10 @@ msgstr "需要硬件配置支持。"
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Reset columns to system defaults?"
 msgstr "将列重置为系统默认值？"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Reset counters"
+msgstr "Reset counters"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Reset Defaults"
@@ -6277,6 +6337,10 @@ msgstr "点按曲线即可选择。"
 msgid "Tap to accept · Captures on removal"
 msgstr ""
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Taps on the panel"
+msgstr "Taps on the panel"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Tare"
 msgstr "去皮"
@@ -6851,9 +6915,17 @@ msgstr "总重量"
 msgid "Totals"
 msgstr "合计"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Touch interrupts"
+msgstr "Touch interrupts"
+
 #: src/pages/SetupWizard/index.jsx
 msgid "Touch Screen Guide"
 msgstr "触摸屏指南"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Touch to screen"
+msgstr "Touch to screen"
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Transition duration in {rampUnit}"
@@ -7041,6 +7113,10 @@ msgstr "更新失败"
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Update Headless"
 msgstr "更新 Headless"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Updated every 2 s. Reset the counters, tap one button 100 times and compare the taps with the presses the interface received."
+msgstr "Updated every 2 s. Reset the counters, tap one button 100 times and compare the taps with the presses the interface received."
 
 #: src/app/AppSettings.jsx
 msgid "Updates"

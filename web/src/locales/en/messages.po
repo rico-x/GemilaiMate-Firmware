@@ -137,13 +137,29 @@ msgstr "{name} scale"
 msgid "{pending} installs the next time you leave the app"
 msgstr "{pending} installs the next time you leave the app"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{presses} presses, {releases} releases"
+msgstr "{presses} presses, {releases} releases"
+
 #: src/pages/DashboardSettings/index.jsx
 msgid "{recentShotCount, plural, one {# shot} other {# shots}}"
 msgstr "{recentShotCount, plural, one {# shot} other {# shots}}"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{recovered} fixed by a retry, {failed} cancelled a touch"
+msgstr "{recovered} fixed by a retry, {failed} cancelled a touch"
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "{scaleName} disconnected"
 msgstr "{scaleName} disconnected"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{screenLast} ms, at most {screenMax} ms"
+msgstr "{screenLast} ms, at most {screenMax} ms"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{shortTaps} short, {missed} lost, {polled} found without an interrupt"
+msgstr "{shortTaps} short, {missed} lost, {polled} found without an interrupt"
 
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "{tankAge} s ago"
@@ -164,6 +180,10 @@ msgstr "{totalFilteredItems, plural, one {This will permanently delete the # sho
 #: src/pages/ShotHistory/index.jsx
 msgid "{totalFilteredItems} of {historyCount, plural, one {# shot} other {# shots}}"
 msgstr "{totalFilteredItems} of {historyCount, plural, one {# shot} other {# shots}}"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "{undelivered} not delivered, {cancels} cancelled, {blocked} held back"
+msgstr "{undelivered} not delivered, {cancels} cancelled, {blocked} held back"
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "* Restart required for Wi-Fi, Timezone, or Plugin changes."
@@ -1339,6 +1359,14 @@ msgstr "Couldn't connect to {errorAddress}"
 msgid "Couldn't connect to {host}: {reason}. Make sure the machine is on and your phone is on the same Wi-Fi network."
 msgstr "Couldn't connect to {host}: {reason}. Make sure the machine is on and your phone is on the same Wi-Fi network."
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Counting since the display started"
+msgstr "Counting since the display started"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Counting since the reset"
+msgstr "Counting since the reset"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Cracking pressure of a grouphead mushroom valve (e.g. 4.0 on Delonghi machines). Subtracted from readings and added to targets only while a brew is running. Leave at 0.0 for a 3-way solenoid."
 msgstr "Cracking pressure of a grouphead mushroom valve (e.g. 4.0 on Delonghi machines). Subtracted from readings and added to targets only while a brew is running. Leave at 0.0 for a 3-way solenoid."
@@ -1762,6 +1790,10 @@ msgstr "Display Settings"
 msgid "Display Theme"
 msgstr "Display Theme"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Display touch"
+msgstr "Display touch"
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Display Uptime"
 msgstr "Display Uptime"
@@ -2126,6 +2158,10 @@ msgstr "Event"
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Every"
 msgstr "Every"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "every {pollAvg} ms on average, {pollMax} ms at most"
+msgstr "every {pollAvg} ms on average, {pollMax} ms at most"
 
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "Examples"
@@ -2787,6 +2823,14 @@ msgstr "HX711 Sample Rate"
 msgid "I have read this and the machine is ready"
 msgstr "I have read this and the machine is ready"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "I²C errors"
+msgstr "I²C errors"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "ID {chip}, firmware {firmware}"
+msgstr "ID {chip}, firmware {firmware}"
+
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "ID: {shotId}"
 msgstr "ID: {shotId}"
@@ -2894,6 +2938,10 @@ msgstr "Instant"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Integral Gain"
 msgstr "Integral Gain"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Interface touch poll"
+msgstr "Interface touch poll"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Internal error: ApiService unavailable."
@@ -4818,6 +4866,10 @@ msgid "Raw Data Points"
 msgstr "Raw Data Points"
 
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "read in {readAvg} ms on average, {readMax} ms at most"
+msgstr "read in {readAvg} ms on average, {readMax} ms at most"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Reading age unknown"
 msgstr "Reading age unknown"
 
@@ -4844,6 +4896,10 @@ msgstr "Ready to steam, open wand"
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Rebuild Shot History"
 msgstr "Rebuild Shot History"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Received by the interface"
+msgstr "Received by the interface"
 
 #: src/pages/DashboardSettings/index.jsx
 #: src/pages/Home/cards/RecentShotsCard.jsx
@@ -5042,6 +5098,10 @@ msgstr "Requires hardware configuration support."
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Reset columns to system defaults?"
 msgstr "Reset columns to system defaults?"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Reset counters"
+msgstr "Reset counters"
 
 #: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
 msgid "Reset Defaults"
@@ -6276,6 +6336,10 @@ msgstr "Tap a profile to select it."
 msgid "Tap to accept · Captures on removal"
 msgstr "Tap to accept · Captures on removal"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Taps on the panel"
+msgstr "Taps on the panel"
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Tare"
 msgstr "Tare"
@@ -6850,9 +6914,17 @@ msgstr "Total Weight"
 msgid "Totals"
 msgstr "Totals"
 
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Touch interrupts"
+msgstr "Touch interrupts"
+
 #: src/pages/SetupWizard/index.jsx
 msgid "Touch Screen Guide"
 msgstr "Touch Screen Guide"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Touch to screen"
+msgstr "Touch to screen"
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Transition duration in {rampUnit}"
@@ -7040,6 +7112,10 @@ msgstr "Update failed"
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Update Headless"
 msgstr "Update Headless"
+
+#: src/pages/Settings/tabs/DiagnosticsTab.jsx
+msgid "Updated every 2 s. Reset the counters, tap one button 100 times and compare the taps with the presses the interface received."
+msgstr "Updated every 2 s. Reset the counters, tap one button 100 times and compare the taps with the presses the interface received."
 
 #: src/app/AppSettings.jsx
 msgid "Updates"

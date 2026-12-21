@@ -19,11 +19,14 @@ import {
   staleReason,
   steamLevelState,
   tankReading,
+  touchSince,
+  touchUndelivered,
 } from '../../../utils/diagnostics.js';
 
 // One recording per page load, so it survives a tab switch; leaving this tab stops it.
 const recorder = new DiagnosticsRecorder();
 const SHOWN_EVENTS = 200;
+const TOUCH_REFRESH_MS = 2000;
 
 function Row({ label, children, muted = false }) {
   return (
@@ -43,6 +46,7 @@ export function DiagnosticsTab() {
   const [device, setDevice] = useState(null);
   const [deviceError, setDeviceError] = useState('');
   const [buttons, setButtons] = useState([null, null]);
+  const [touchBase, setTouchBase] = useState(null);
   const [, setRevision] = useState(0);
   const linkUp = controllerLinkUp(status);
 
@@ -85,6 +89,25 @@ export function DiagnosticsTab() {
       cancelled = true;
     };
   }, [api, connected, linkUp]);
+
+  // Displays that count touches (GUITION) are asked again every 2 s, so a tap test can be watched live.
+  const countsTouch = !!device?.touch;
+  useEffect(() => {
+    if (!connected || !countsTouch) return undefined;
+    let cancelled = false;
+    const timer = setInterval(() => {
+      api
+        .request({ tp: 'req:diagnostics' })
+        .then(response => {
+          if (!cancelled) setDevice(response);
+        })
+        .catch(() => {});
+    }, TOUCH_REFRESH_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [api, connected, countsTouch]);
 
   const reason = staleReason(state, now);
   const number = (value, digits) =>
@@ -172,6 +195,12 @@ export function DiagnosticsTab() {
   };
 
   const protocolMismatch = t`mismatch`;
+  const touch = touchSince(device?.touch, touchBase);
+  const hex = value =>
+    `0x${Number(value ?? 0)
+      .toString(16)
+      .toUpperCase()
+      .padStart(2, '0')}`;
   const board = device?.board || '';
   const expectedId = board in EXPECTED_BOARD_IDS ? EXPECTED_BOARD_IDS[board] : null;
   const recording = recorder.recording;
@@ -301,6 +330,82 @@ export function DiagnosticsTab() {
           })}
         </ul>
       </Section>
+
+      {touch && (
+        <Section title={t`Display touch`}>
+          <p className='text-sm opacity-70'>
+            <Trans>
+              Updated every 2 s. Reset the counters, tap one button 100 times and compare the taps
+              with the presses the interface received.
+            </Trans>
+          </p>
+          <dl className='diagnostics-touch grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm'>
+            {(() => {
+              const chip = hex(touch.chipId);
+              const firmware = hex(touch.firmware);
+              const shortTaps = touch.shortTaps;
+              const missed = touch.missed;
+              const polled = touch.polledContacts;
+              const presses = touch.presses;
+              const releases = touch.releases;
+              const cancels = touch.cancels;
+              const blocked = touch.blocked;
+              const undelivered = touchUndelivered(touch);
+              const readAvg = number(touch.irqLatencyAvgUs / 1000, 2);
+              const readMax = number(touch.irqLatencyMaxUs / 1000, 2);
+              const recovered = touch.recovered;
+              const failed = touch.failedReads;
+              const pollAvg = touch.uiPollAvgMs;
+              const pollMax = touch.uiPollMaxMs;
+              const screenLast = touch.pressToRefreshLastMs;
+              const screenMax = touch.pressToRefreshMaxMs;
+              return (
+                <>
+                  <Row label='CST816'>{t`ID ${chip}, firmware ${firmware}`}</Row>
+                  <Row label={t`Taps on the panel`}>
+                    <strong>{touch.contacts}</strong>
+                    <span className='block opacity-70'>
+                      {t`${shortTaps} short, ${missed} lost, ${polled} found without an interrupt`}
+                    </span>
+                  </Row>
+                  <Row label={t`Received by the interface`}>
+                    <strong>{t`${presses} presses, ${releases} releases`}</strong>
+                    <span className='block opacity-70'>
+                      {t`${undelivered} not delivered, ${cancels} cancelled, ${blocked} held back`}
+                    </span>
+                  </Row>
+                  <Row label={t`Touch interrupts`}>
+                    {touch.interrupts}
+                    <span className='block opacity-70'>
+                      {t`read in ${readAvg} ms on average, ${readMax} ms at most`}
+                    </span>
+                  </Row>
+                  <Row label={t`I²C errors`}>
+                    {touch.i2cErrors}
+                    <span className='block opacity-70'>
+                      {t`${recovered} fixed by a retry, ${failed} cancelled a touch`}
+                    </span>
+                  </Row>
+                  <Row label={t`Interface touch poll`}>
+                    {t`every ${pollAvg} ms on average, ${pollMax} ms at most`}
+                  </Row>
+                  <Row
+                    label={t`Touch to screen`}
+                  >{t`${screenLast} ms, at most ${screenMax} ms`}</Row>
+                </>
+              );
+            })()}
+          </dl>
+          <div className='flex flex-wrap items-center gap-2'>
+            <button type='button' className='btn' onClick={() => setTouchBase(device.touch)}>
+              <Trans>Reset counters</Trans>
+            </button>
+            <span className='text-sm opacity-70'>
+              {touchBase ? t`Counting since the reset` : t`Counting since the display started`}
+            </span>
+          </div>
+        </Section>
+      )}
 
       <Section title={t`Recording`} className='lg:col-span-2'>
         <p className='text-sm opacity-70'>
