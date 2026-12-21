@@ -54,10 +54,14 @@ String serializeAutoWakeupSchedules(const std::vector<AutoWakeupSchedule> &sched
 std::vector<AutoWakeupSchedule>
 PreferencesCodec<std::vector<AutoWakeupSchedule>>::read(Preferences &prefs, const char *key,
                                                         const std::vector<AutoWakeupSchedule> &def) {
+    if (!prefs.isKey(key))
+        return def;
     const String stored = prefs.getString(key, "");
     std::vector<AutoWakeupSchedule> schedules = parseAutoWakeupSchedules(stored);
     if (schedules.empty())
         return def;
+    if (!prefs.isKey(OFF_KEY))
+        return schedules;
     const String offTimes = prefs.getString(OFF_KEY, "");
     const int split = offTimes.indexOf('\n');
     if (split == -1 || offTimes.substring(0, split) != stored)
@@ -94,7 +98,10 @@ void PreferencesCodec<std::vector<AutoWakeupSchedule>>::write(Preferences &prefs
 std::atomic<esp_err_t> MachineProfileSelectionCodec::lastError{ESP_OK};
 
 String MachineProfileSelectionCodec::read(Preferences &prefs, const char *key, const String &def) {
-    if (prefs.getType(key) != PT_BLOB)
+    const auto type = prefs.getType(key);
+    if (type == PT_INVALID)
+        return def;
+    if (type != PT_BLOB)
         return prefs.getString(key, def); // Existing firmware stored a string.
     const size_t size = prefs.getBytesLength(key);
     if (size == 0 || size > 3501)
