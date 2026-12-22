@@ -11,6 +11,7 @@
 #include <display/models/profile.h>
 #include <display/plugins/BLEScalePlugin.h>
 #include <display/plugins/ShotHistoryPlugin.h>
+#include <display/util/WebActivity.h>
 #include <display/webassets/web_ui_manifest.h>
 #include <esp32-hal-psram.h>
 #include <esp_core_dump.h>
@@ -197,14 +198,13 @@ void WebUIPlugin::serveWebAsset(AsyncWebServerRequest *request) {
 }
 
 void WebUIPlugin::setupServer() {
-#ifdef GM_COMPACT_STANDALONE
-    // Sustained downloads take the whole core: Wi-Fi, lwIP and this server's task all outrank the shot recorder and the
-    // settings. A pause per request leaves them a share.
+    // Sustained downloads take all of core 0: Wi-Fi, lwIP and this server's task outrank everything else there. A pause per
+    // request leaves time for the shot recorder, the settings and the idle task that the task watchdog supervises.
     server.addMiddleware([](AsyncWebServerRequest *, ArMiddlewareNext next) {
+        lastWebRequestMs = millis();
         vTaskDelay(pdMS_TO_TICKS(2));
         next();
     });
-#endif
     server.on("/connecttest.txt", [](AsyncWebServerRequest *request) {
         request->redirect("http://logout.net");
     }); // windows 11 captive portal workaround

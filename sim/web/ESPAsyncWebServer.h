@@ -179,8 +179,11 @@ class AsyncCallbackWebHandler {
     ArRequestFilterFunction _filter;
 };
 
+using ArMiddlewareNext = std::function<void()>;
+
 class AsyncWebServer {
   public:
+    void addMiddleware(std::function<void(AsyncWebServerRequest *, ArMiddlewareNext)>) {} // only paces the real server
     explicit AsyncWebServer(uint16_t port) : _port(port) {}
     ~AsyncWebServer();
 

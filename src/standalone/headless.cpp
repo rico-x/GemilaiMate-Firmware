@@ -2,7 +2,7 @@
 #include <NimBLEDevice.h>
 #include <WiFi.h>
 #include <display/main.h>
-#include <display/util/PsramWsBuffer.h>
+#include <display/util/InternalHeap.h>
 #include <esp_ota_ops.h>
 
 Controller controller;
