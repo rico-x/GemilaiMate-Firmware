@@ -234,6 +234,10 @@ msgstr "Quelques profils sont préinstallés pour que vous puissiez commencer to
 msgid "A given alpha behaves faster in time at 80 SPS because it is applied more often. Tune the two alpha values independently for your installed sample rate. Changing sample rate resets both values to 0.80 at 10 SPS or 0.40 at 80 SPS as sensible starting points."
 msgstr "Un alpha donné réagit plus vite dans le temps à 80 SPS car il est appliqué plus souvent. Réglez les deux valeurs d'alpha indépendamment pour la fréquence d'échantillonnage installée. Changer la fréquence d'échantillonnage remet les deux valeurs à 0,80 à 10 SPS ou 0,40 à 80 SPS comme points de départ raisonnables."
 
+#: src/components/DeviceNotices.jsx
+msgid "A restart does not clear it. Disconnect the machine and USB from power and check the temperature sensor and the heater relay before using it again."
+msgstr "A restart does not clear it. Disconnect the machine and USB from power and check the temperature sensor and the heater relay before using it again."
+
 #: src/components/SmartDoseControl.jsx
 msgid "Accept current scale weight as dose"
 msgstr ""
@@ -413,6 +417,10 @@ msgstr "Tous les shots"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Alt Relay / SSR2 Function"
 msgstr "Fonction relais auxiliaire / SSR2"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "An update is running. Wait until it has finished."
+msgstr "An update is running. Wait until it has finished."
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Analysis complete."
@@ -929,6 +937,7 @@ msgstr "Impossible de joindre {name}"
 #: src/app/MachineSetup.jsx
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/components/VisualizerUploadModal.jsx
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
 #: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/MachineStep.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
@@ -1124,6 +1133,10 @@ msgctxt "panel view"
 msgid "Compact"
 msgstr "Compact"
 
+#: src/components/DeviceNotices.jsx
+msgid "Compact board not recognized, all outputs are off"
+msgstr "Compact board not recognized, all outputs are off"
+
 #: src/pages/DashboardSettings/index.jsx
 msgid "Compact mode is on — click to show the full panel"
 msgstr "Le mode compact est activé — cliquez pour afficher le panneau complet"
@@ -1205,6 +1218,11 @@ msgstr "Connectez-vous à votre GemilaiMate"
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Connected"
 msgstr "Connecté"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgctxt "controller state"
+msgid "Connected"
+msgstr "Connected"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgctxt "scale state"
@@ -2470,6 +2488,14 @@ msgstr "Pour en savoir plus sur l'utilisation et la configuration de GemilaiMate
 msgid "Forget"
 msgstr "Oublier"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Forget controller"
+msgstr "Forget controller"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Forget controller…"
+msgstr "Forget controller…"
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Forgetting..."
 msgstr "Suppression..."
@@ -2489,6 +2515,10 @@ msgstr "Frag. :"
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Free Memory (Heap)"
 msgstr "Mémoire libre (heap)"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Free PSRAM"
+msgstr "Free PSRAM"
 
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
@@ -2545,6 +2575,7 @@ msgid "GemilaiMate can connect to your smart home, grinder and more. Enable what
 msgstr "GemilaiMate peut se connecter à votre maison connectée, à votre moulin et bien plus. Activez dès maintenant ce dont vous avez besoin ; vous pourrez toujours le modifier plus tard dans les réglages."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
 msgid "GemilaiMate didn't accept the request. Check the connection and try again."
 msgstr "GemilaiMate n'a pas accepté la requête. Vérifiez la connexion et réessayez."
 
@@ -3161,6 +3192,10 @@ msgstr "Chargement des profils"
 msgid "Loading shot data..."
 msgstr "Chargement des données du shot..."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Local"
+msgstr "Local"
+
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Local Browser Storage (WEB)"
 msgstr "Stockage local du navigateur (WEB)"
@@ -3233,6 +3268,10 @@ msgstr "Configuration de la machine"
 #: src/pages/SetupWizard/index.jsx
 msgid "Machine configuration required"
 msgstr "Configuration de la machine requise"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Machine controller"
+msgstr "Machine controller"
 
 #: src/app/notifications.js
 msgid "Machine error"
@@ -3376,6 +3415,10 @@ msgstr "Débit maximal"
 msgid "Maximum Flow (0 = Ignore)"
 msgstr "Débit maximal (0 = ignorer)"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Maximum ping interval"
+msgstr "Maximum ping interval"
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Maximum Pressure"
 msgstr "Pression maximale"
@@ -3447,6 +3490,10 @@ msgstr "Luminosité min"
 msgctxt "column type"
 msgid "Min/Max"
 msgstr "Min/Max"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Minimum free internal RAM"
+msgstr "Minimum free internal RAM"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Minimum Pump Power (0 - 1)"
@@ -3824,6 +3871,11 @@ msgstr "Not configured"
 msgid "Not connected"
 msgstr "Non connecté"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgctxt "controller state"
+msgid "Not connected"
+msgstr "Not connected"
+
 #: src/components/PumpFlowCalibration/Footer.jsx
 msgid "Not connected to the machine"
 msgstr "Non connecté à la machine"
@@ -3835,6 +3887,10 @@ msgstr "Non connecté au Wi-Fi"
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Not detected"
 msgstr "Non détecté"
+
+#: src/components/DeviceNotices.jsx
+msgid "Not done: Compact writes its memory only between processes. Try again when the current one has finished."
+msgstr "Not done: Compact writes its memory only between processes. Try again when the current one has finished."
 
 #: src/utils/pumpFlowCalibration.js
 msgid "Not enough samples for tp={targetPressure} bar (Measure phase). Was the valve closed enough to reach {targetPressure} bar?"
@@ -4205,6 +4261,10 @@ msgstr "Boutons physiques"
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "PID Autotune"
 msgstr "Autotune PID"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "PID autotuning is running. Wait until it has finished."
+msgstr "PID autotuning is running. Wait until it has finished."
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "PID Values"
@@ -4761,6 +4821,10 @@ msgstr "Mode pression de la pompe (fonction PRO)"
 msgid "Pump Slip Coefficients"
 msgstr "Coefficients de glissement de la pompe"
 
+#: src/components/DeviceNotices.jsx
+msgid "Pump, valves and heaters were switched off"
+msgstr "Pump, valves and heaters were switched off"
+
 #: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMetricCards.jsx
@@ -5108,6 +5172,7 @@ msgstr "Reset counters"
 msgid "Reset Defaults"
 msgstr "Rétablir les valeurs par défaut"
 
+#: src/components/DeviceNotices.jsx
 #: src/pages/SetupWizard/index.jsx
 msgid "Restart"
 msgstr "Redémarrer"
@@ -5593,6 +5658,10 @@ msgstr "Réglages enregistrés. Défaut de température détecté. Vérifiez que
 #: src/utils/machineProfiles.js
 msgid "Settings saved. Temperature fault detected. Check the temperature sensor and its connection. Restart the controller and retry Apply Preset."
 msgstr "Réglages enregistrés. Défaut de température détecté. Vérifiez la sonde de température et son branchement. Redémarrez le contrôleur et relancez Appliquer le préréglage."
+
+#: src/pages/Settings/index.jsx
+msgid "Settings were not saved. Put Compact in standby before restarting or choose Save."
+msgstr "Settings were not saved. Put Compact in standby before restarting or choose Save."
 
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Share"
@@ -6519,6 +6588,10 @@ msgstr "Température (℃)"
 msgid "Temperature (0 = Default)"
 msgstr "Température (0 = par défaut)"
 
+#: src/components/DeviceNotices.jsx
+msgid "Temperature fault, all outputs are off"
+msgstr "Temperature fault, all outputs are off"
+
 #: src/components/ExtendedProfileChart.jsx
 msgid "Temperature History"
 msgstr "Historique de température"
@@ -6621,6 +6694,18 @@ msgstr "Le graphique ne s’affiche pas pour les profils utilitaires"
 msgid "The configured or inferred scale delay is unusually high. Review the scale-delay setting before relying on predictive weight stops."
 msgstr "Le délai de balance configuré ou déduit est anormalement élevé. Vérifiez le réglage du délai de balance avant de vous fier aux arrêts prédictifs au poids."
 
+#: src/components/DeviceNotices.jsx
+msgid "The control logic did not respond for {seconds} s. The outputs stay off until a restart."
+msgstr "The control logic did not respond for {seconds} s. The outputs stay off until a restart."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The controller is connected by cable, the Bluetooth pairing is not in use."
+msgstr "The controller is connected by cable, the Bluetooth pairing is not in use."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The controller is forgotten. The display is looking for another one that is open for pairing. To return to the previous controller, restart the display."
+msgstr "The controller is forgotten. The display is looking for another one that is open for pairing. To return to the previous controller, restart the display."
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The controller is not connected yet."
 msgstr "Le contrôleur n'est pas encore connecté."
@@ -6640,6 +6725,14 @@ msgstr "The display has lost its connection to the controller. Temperature and p
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "The display has stopped sending readings. Readings are out of date."
 msgstr "The display has stopped sending readings. Readings are out of date."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The display is paired with another controller."
+msgstr "The display is paired with another controller."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The display works with one controller and remembers it. Forget it to pair the display with another one, for example after replacing the board."
+msgstr "The display works with one controller and remembers it. Forget it to pair the display with another one, for example after replacing the board."
 
 #: src/pages/Settings/index.jsx
 msgid "The file contains no known settings."
@@ -6665,6 +6758,10 @@ msgstr "Le moulin joint GemilaiMate à cette adresse : les deux doivent donc êt
 msgid "The heater runs at full power for up to 10 seconds. The test passes as soon as the boiler temperature has risen by a few degrees, which can take up to 30 more seconds on a larger boiler."
 msgstr "La résistance chauffe à pleine puissance pendant 10 secondes au maximum. Le test est réussi dès que la température de la chaudière a augmenté de quelques degrés, ce qui peut prendre jusqu'à 30 secondes de plus avec une grande chaudière."
 
+#: src/components/DeviceNotices.jsx
+msgid "The ID divider reads {millivolts} mV (ID {boardId}), ID 4 is expected. Disconnect power and check resistors R7 and R8 and the firmware variant."
+msgstr "The ID divider reads {millivolts} mV (ID {boardId}), ID 4 is expected. Disconnect power and check resistors R7 and R8 and the firmware variant."
+
 #: src/app/appSettings.js
 msgid "The machine has been in steam mode for 5 minutes."
 msgstr "La machine est en mode vapeur depuis 5 minutes."
@@ -6677,6 +6774,14 @@ msgstr "La machine est occupée, réessayez dans un instant."
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "La machine est occupée. Arrêtez le processus en cours et réessayez."
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine is busy. Stop the shot, steam, water or grinding first."
+msgstr "The machine is busy. Stop the shot, steam, water or grinding first."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine is in steam mode. Switch to another mode first."
+msgstr "The machine is in steam mode. Switch to another mode first."
+
 #. placeholder {0}: selected.id
 #: src/utils/machineProfiles.js
 msgid "The machine profile {0} is not in this display's library. Import the profile file first."
@@ -6685,6 +6790,10 @@ msgstr "The machine profile {0} is not in this display's library. Import the pro
 #: src/pages/SetupWizard/index.jsx
 msgid "The machine restarts and connects to your network. Connect this device to {ssid} as well, then open <0>http://{host}</0> or scan the QR code on the machine's display."
 msgstr "La machine redémarre et se connecte à votre réseau. Connectez aussi cet appareil à {ssid}, puis ouvrez <0>http://{host}</0> ou scannez le QR code affiché sur l'écran de la machine."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
+msgstr "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The panel was used within the last minute: a stock cycle may be running."
@@ -6717,6 +6826,10 @@ msgstr "La pompe tourne avec l'électrovanne 3 voies fermée jusqu'à ce que la 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The relay contacts are not read back. With the JP1 jumper off or a failed relay the stock board keeps the loads even when the command is on: listen for the relay click."
 msgstr "The relay contacts are not read back. With the JP1 jumper off or a failed relay the stock board keeps the loads even when the command is on: listen for the relay click."
+
+#: src/components/DeviceNotices.jsx
+msgid "The restart was refused. Put Compact in standby and try again."
+msgstr "The restart was refused. Put Compact in standby and try again."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "The scale was found, but the Bluetooth connection failed. Try again or restart the scale."
@@ -7111,6 +7224,10 @@ msgid "Update failed"
 msgstr "Échec de la mise à jour"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Update firmware"
+msgstr "Update firmware"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Update Headless"
 msgstr "Mettre à jour Headless"
 
@@ -7121,6 +7238,10 @@ msgstr "Updated every 2 s. Reset the counters, tap one button 100 times and comp
 #: src/app/AppSettings.jsx
 msgid "Updates"
 msgstr "Mises à jour"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Updates install only in standby, with all outputs off. If the new version does not start properly, a restart returns the previous one."
+msgstr "Updates install only in standby, with all outputs off. If the new version does not start properly, a restart returns the previous one."
 
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Updating"
@@ -7623,6 +7744,10 @@ msgstr "Rendement :"
 #: src/pages/SetupWizard/index.jsx
 msgid "You can run this wizard again any time from Settings → System."
 msgstr "Vous pouvez relancer cet assistant à tout moment depuis Réglages → Système."
+
+#: src/pages/Settings/StickyFormFooter.jsx
+msgid "You can save now. Put Compact in standby to restart."
+msgstr "You can save now. Put Compact in standby to restart."
 
 #: src/utils/machineProfiles.js
 msgid "Your {currentBoard} board is not compatible with the {profileName} dual boiler machine. You will need a GaggiMate Max board."

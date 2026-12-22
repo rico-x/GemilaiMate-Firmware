@@ -137,6 +137,12 @@ void MQTTPlugin::setup(Controller *controller, PluginManager *pluginManager) {
     pluginManager->on("boiler:currentTemperature:change", [this](Event const &event) {
         if (!client.connected())
             return;
+#ifdef GM_COMPACT_STANDALONE
+        // Local samples come every 100 ms; the broker keeps the rate of a two-board machine.
+        if (millis() - lastTemperatureAt < 250)
+            return;
+        lastTemperatureAt = millis();
+#endif
         char json[50];
         const float temp = event.getFloat("value");
         if (temp != lastTemperature) {

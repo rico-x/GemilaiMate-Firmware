@@ -68,6 +68,7 @@ class PowerOutputGate {
         bool entered = false;    // the controller went from healthy to TIMEOUT
         bool dropLink = false;   // `connection` was ended now: drop its link
         uint32_t connection = 0; // the connection the ping window belongs to: the one timed out, when overdue
+        uint32_t silentMs = 0;   // when overdue: how long ago the last ping was
     };
 
     // Loop: the ping watchdog. With the gate held: re-checks that no message arrived since pingOverdue(), enters the
@@ -81,6 +82,7 @@ class PowerOutputGate {
         result.connection = pingConnection;
         if (!pingOverdue(now))
             return result;
+        result.silentMs = now - lastPingMs.load();
         result.entered = error.enterTimeout();
         if (endSession && !endedLocked(pingConnection)) {
             sessionEnded = true;

@@ -14,6 +14,7 @@ import { faBatteryQuarter } from '@fortawesome/free-solid-svg-icons/faBatteryQua
 import { faBatteryEmpty } from '@fortawesome/free-solid-svg-icons/faBatteryEmpty';
 import { BluetoothTabSkeleton } from '../../../components/skeletons/SettingsSkeletons.jsx';
 import { scaleModelName } from '../../../utils/scaleModels.js';
+import { ControllerPairingSection } from './ControllerPairingSection.jsx';
 
 const DISCONNECT_BANNER_MS = 60000;
 const CONNECT_PENDING_MS = 15000;
@@ -47,7 +48,7 @@ function batteryColorClass(pct) {
   return 'text-base-content/60';
 }
 
-export function BluetoothTab() {
+export function BluetoothTab({ standalone }) {
   const { t, i18n } = useLingui();
   const [key, setKey] = useState(0);
   const [scaleData, setScaleData] = useState([]);
@@ -281,6 +282,7 @@ export function BluetoothTab() {
           </div>
         </div>
       </Section>
+      {!standalone && <ControllerPairingSection />}
     </div>
   );
 }

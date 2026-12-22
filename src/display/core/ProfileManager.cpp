@@ -172,16 +172,13 @@ std::vector<String> ProfileManager::listProfiles() {
     }
 
     std::vector<String> backups;
-    File file = root.openNextFile();
-    while (file) {
-        String name = file.name();
+    // Names only: openNextFile() would also open every file.
+    for (String name = root.getNextFileName(); !name.isEmpty(); name = root.getNextFileName()) {
         if ((name.endsWith(".json") || name.endsWith(".bak")) && !fs_util::isHiddenPath(name)) {
             int start = name.lastIndexOf('/') + 1;
             int end = name.lastIndexOf('.');
             (name.endsWith(".json") ? uuids : backups).push_back(name.substring(start, end));
         }
-        file.close();
-        file = root.openNextFile();
     }
     // SPIFFS has a small open-file table; failing to close the directory
     // handle here exhausts it within ~30 list calls and causes subsequent
@@ -191,6 +188,7 @@ std::vector<String> ProfileManager::listProfiles() {
     for (auto const &id : backups) {
         if (std::find(uuids.begin(), uuids.end(), id) != uuids.end())
             continue;
+        std::lock_guard<std::mutex> guard(_fileMutex);
         recoverProfileBackup(id);
         if (_fs->exists(profilePath(id)))
             uuids.push_back(id);
@@ -213,14 +211,20 @@ std::vector<String> ProfileManager::listProfiles() {
 }
 
 bool ProfileManager::loadProfile(const String &uuid, Profile &outProfile) {
-    recoverProfileBackup(uuid);
+    std::unique_lock<std::mutex> guard(_fileMutex);
     File file = _fs->open(profilePath(uuid), "r");
+    if (!file) {
+        // Checked only now: every exists() opens the file too, and a list loads all profiles.
+        recoverProfileBackup(uuid);
+        file = _fs->open(profilePath(uuid), "r");
+    }
     if (!file)
         return false;
 
     JsonDocument doc(&psramAllocator);
     DeserializationError err = deserializeJson(doc, file);
     file.close();
+    guard.unlock();
     if (err)
         return false;
 
@@ -251,6 +255,7 @@ bool ProfileManager::saveProfile(Profile &profile) {
     // Write a temp file and rename it over the profile, so a failed or interrupted write never truncates the old one.
     const String path = profilePath(profile.id);
     const String tmpPath = path + ".tmp";
+    std::unique_lock<std::mutex> guard(_fileMutex);
     File file = _fs->open(tmpPath, "w");
     if (!file)
         return false;
@@ -271,6 +276,7 @@ bool ProfileManager::saveProfile(Profile &profile) {
         ok = replaceProfileFile(tmpPath, path, profileBackupPath(profile.id));
     else if (_fs->exists(tmpPath))
         _fs->remove(tmpPath);
+    guard.unlock();
     if (!ok)
         ESP_LOGE("ProfileManager", "Could not save profile %s (%u written, %ld stored, %u expected)", profile.id.c_str(),
                  (unsigned)written, stored, (unsigned)expected);
@@ -302,6 +308,7 @@ bool ProfileManager::deleteProfile(const String &uuid) {
     if (hasProfileImage(uuid)) {
         _fs->remove(profile_image::path(uuid));
     }
+    std::lock_guard<std::mutex> guard(_fileMutex);
     for (const String &leftover : {String(profilePath(uuid) + ".tmp"), profileBackupPath(uuid)}) {
         if (_fs->exists(leftover))
             _fs->remove(leftover);
@@ -309,7 +316,10 @@ bool ProfileManager::deleteProfile(const String &uuid) {
     return _fs->remove(profilePath(uuid));
 }
 
-bool ProfileManager::profileExists(const String &uuid) { return _fs->exists(profilePath(uuid)); }
+bool ProfileManager::profileExists(const String &uuid) {
+    std::lock_guard<std::mutex> guard(_fileMutex); // exists() opens the file
+    return _fs->exists(profilePath(uuid));
+}
 
 bool ProfileManager::hasProfileImage(const String &uuid) {
     return profile_image::isValidId(uuid) && _fs->exists(profile_image::path(uuid));

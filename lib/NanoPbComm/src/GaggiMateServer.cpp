@@ -1,10 +1,14 @@
 #include "GaggiMateServer.h"
+#ifdef GM_COMPACT_STANDALONE
+#include "LocalSession.h"
+#endif
 #include <cstdio>
 #include <cstring>
 #include <esp_log.h>
 
 GaggiMateServer::GaggiMateServer() = default;
 
+#ifndef GM_COMPACT_STANDALONE
 void GaggiMateServer::enableUart(uint8_t rxPin, uint8_t txPin, HardwareSerial &port, uint32_t baud) {
     if (_uart)
         return;
@@ -16,6 +20,7 @@ void GaggiMateServer::enableUart(uint8_t rxPin, uint8_t txPin, HardwareSerial &p
     _uartOta = std::make_unique<UartOtaReceiver>(*_uart);
 }
 
+#endif
 void GaggiMateServer::init(const String &deviceName, const String &hardware, const String &version,
                            const gm::DeviceCapabilities &capabilities, bool pairingWindow) {
     setSystemInfo(hardware, version, capabilities);
@@ -27,6 +32,7 @@ void GaggiMateServer::init(const String &deviceName, const String &hardware, con
         if (_connCb)
             _connCb(connected);
     });
+#ifndef GM_COMPACT_STANDALONE
     _link.add(LinkType::Ble, _ble);
     if (_uart) {
         _link.add(LinkType::Uart, *_uart);
@@ -69,10 +75,22 @@ void GaggiMateServer::onLinkSelected(LinkType active) {
         _ble.disconnect();
 }
 
+#else
+    local_session::onUpdateStart([this]() {
+        if (_updateStartCb)
+            _updateStartCb();
+    });
+    local_session::bindServer(_link, _endpoint);
+}
+
+bool GaggiMateServer::isUartUpdating() const { return local_session::isUpdating(); }
+
+#endif
 bool GaggiMateServer::disconnect(uint32_t connection) {
     return _link.dropActive([this, connection] { return _endpoint.connection() == connection; });
 }
 
+#ifndef GM_COMPACT_STANDALONE
 void GaggiMateServer::pumpTask(void *arg) {
     auto *self = static_cast<GaggiMateServer *>(arg);
     for (;;) {
@@ -84,6 +102,7 @@ void GaggiMateServer::pumpTask(void *arg) {
     }
 }
 
+#endif
 void GaggiMateServer::setSystemInfo(const String &hardware, const String &version, const gm::DeviceCapabilities &capabilities) {
     memset(&_systemInfo, 0, sizeof(_systemInfo));
     strlcpy(_systemInfo.hardware, hardware.c_str(), sizeof(_systemInfo.hardware));
@@ -92,6 +111,7 @@ void GaggiMateServer::setSystemInfo(const String &hardware, const String &versio
     _systemInfo.has_capabilities = true;
     _systemInfo.capabilities = capabilities;
 
+#ifndef GM_COMPACT_STANDALONE
     // Mirror system info onto the legacy read-only characteristic in the old
     // JSON shape (plus "pv"), so pre-framing tools can still read it.
     char json[224];
@@ -100,6 +120,7 @@ void GaggiMateServer::setSystemInfo(const String &hardware, const String &versio
              capabilities.pressure ? "true" : "false", capabilities.dimming ? "true" : "false",
              capabilities.led_control ? "true" : "false", capabilities.tof ? "true" : "false");
     _ble.setInfo(json);
+#endif
 }
 
 void GaggiMateServer::pushSystemInfo() {

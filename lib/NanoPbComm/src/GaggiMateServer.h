@@ -4,9 +4,11 @@
 #include "Endpoint.h"
 #include "GaggiMateComm.h"
 #include "LinkSelector.h"
+#ifndef GM_COMPACT_STANDALONE
 #include "ble/BleServerTransport.h"
 #include "uart/UartOtaReceiver.h"
 #include "uart/UartTransport.h"
+#endif
 #include <Arduino.h>
 #include <functional>
 #include <memory>
@@ -34,9 +36,11 @@ class GaggiMateServer {
 
     GaggiMateServer();
 
+#ifndef GM_COMPACT_STANDALONE
     // Adds a wired link on `port`; call before init().
     void enableUart(uint8_t rxPin, uint8_t txPin, HardwareSerial &port = Serial1, uint32_t baud = gm_uart::DEFAULT_BAUD);
-    // pairingWindow: let a new display replace the paired one this boot (steam switch held at power-on).
+#endif
+    // pairingWindow: on BLE, let a new display replace the paired one this boot (steam switch held at power-on).
     void init(const String &deviceName, const String &hardware, const String &version, const gm::DeviceCapabilities &capabilities,
               bool pairingWindow = false);
     bool isConnected() const { return _endpoint.isConnected(); }
@@ -44,9 +48,16 @@ class GaggiMateServer {
     uint32_t connection() const { return _endpoint.connection(); }
     // Inside a message or connection callback: the connection the message came in on, or the event belongs to.
     uint32_t messageConnection() const { return _endpoint.dispatchConnection(); }
+#ifndef GM_COMPACT_STANDALONE
     bool isUartUpdating() const { return _uartOta && _uartOta->isUpdating(); }
     bool isUpdating() const { return _ble.isUpdating() || isUartUpdating(); }
-    // Fired on the OTA worker task when a firmware update over UART starts; register before init().
+#else
+    // One chip, one update: outputs stay off and the session stays up while the headless half writes the flash.
+    bool isUartUpdating() const;
+    bool isUpdating() const { return isUartUpdating(); }
+#endif
+    // Fired on the updating task when a firmware update over UART (Compact Standalone: of the chip) starts; register
+    // before init().
     void onUpdateStart(std::function<void()> cb) { _updateStartCb = std::move(cb); }
     LinkType getLinkType() const { return _link.activeType(); }
 
@@ -80,7 +91,11 @@ class GaggiMateServer {
     bool disconnect(uint32_t connection);
 
     // Forget the paired display and advertise openly again (re-pairing escape hatch, e.g. after a screen swap).
+#ifdef GM_COMPACT_STANDALONE
+    void clearBonds() {}
+#else
     void clearBonds() { _ble.clearBonds(); }
+#endif
 
     // Send a pre-built payload / batch of payloads (one frame).
     void send(const gm::Payload &payload) { _endpoint.send(payload); }
@@ -110,6 +125,7 @@ class GaggiMateServer {
     void onLedControl(LedCallback cb) { _ledCb = std::move(cb); }
 
   private:
+#ifndef GM_COMPACT_STANDALONE
     BleServerTransport _ble;
     std::unique_ptr<UartTransport> _uart;
     std::unique_ptr<UartOtaReceiver> _uartOta;
@@ -117,6 +133,7 @@ class GaggiMateServer {
     uint8_t _uartRxPin = 0;
     uint8_t _uartTxPin = 0;
     uint32_t _uartBaud = gm_uart::DEFAULT_BAUD;
+#endif
     LinkSelector _link;
     Endpoint _endpoint{_link};
     std::function<void()> _updateStartCb;

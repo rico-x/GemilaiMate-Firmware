@@ -30,6 +30,9 @@ class PsmDimmer {
 
   private:
     static void IRAM_ATTR onInterrupt();
+#ifdef GM_COMPACT_STANDALONE
+    static void IRAM_ATTR onCompactInterrupt(void *arg);
+#endif
     void IRAM_ATTR onZeroCross();
 
     static PsmDimmer *instance;
@@ -43,7 +46,11 @@ class PsmDimmer {
     unsigned int accumulator = 0;
     uint8_t divider = 1;
     uint8_t dividerCounter = 1;
+#ifdef GM_COMPACT_STANDALONE
+    uint32_t lastEdgeUs = 0;
+#else
     uint32_t lastMs = 0;
+#endif
     uint32_t crossings = 0;
 };
 

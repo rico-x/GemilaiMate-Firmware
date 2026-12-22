@@ -21,6 +21,9 @@ class MQTTPlugin : public Plugin {
     WiFiClient net;
 
     float lastTemperature = 0;
+#ifdef GM_COMPACT_STANDALONE
+    unsigned long lastTemperatureAt = 0;
+#endif
 };
 
 #endif // MQTTPLUGIN_H

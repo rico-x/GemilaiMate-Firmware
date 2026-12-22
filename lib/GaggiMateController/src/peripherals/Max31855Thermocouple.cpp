@@ -1,4 +1,5 @@
 #include "Max31855Thermocouple.h"
+#include "ControlTask.h"
 #include <Arduino.h>
 #include <SPI.h>
 #include <freertos/FreeRTOS.h>
@@ -23,7 +24,7 @@ void Max31855Thermocouple::setup() {
     max31855->begin();
     max31855->setSPIspeed(1000000);
 
-    xTaskCreate(monitorTask, "Max31855Thermocouple::monitor", configMINIMAL_STACK_SIZE * 4, this, 1, &taskHandle);
+    startControlTask(monitorTask, "Max31855Thermocouple::monitor", configMINIMAL_STACK_SIZE * 4, this, &taskHandle);
 }
 
 void Max31855Thermocouple::loop() {

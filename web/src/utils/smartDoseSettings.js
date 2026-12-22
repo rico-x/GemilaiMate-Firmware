@@ -1,3 +1,5 @@
+import { noteBusyResponse } from './deviceBusy.js';
+
 // Save only the changed Smart Dose setting; other Settings edits remain drafts.
 export async function saveSmartDoseSetting(key, value, fetcher = fetch) {
   if (
@@ -17,7 +19,10 @@ export async function saveSmartDoseSetting(key, value, fetcher = fetch) {
   const body = new FormData();
   body.append(key, String(value));
   const response = await fetcher('/api/settings', { method: 'POST', body });
-  if (!response.ok) throw new Error('Save failed');
+  if (!response.ok) {
+    await noteBusyResponse(response);
+    throw new Error('Save failed');
+  }
   const settings = await response.json();
   if (settings[key] !== value) throw new Error('Setting was not saved');
   return settings;

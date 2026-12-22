@@ -4,10 +4,14 @@
 #include "Endpoint.h"
 #include "GaggiMateComm.h"
 #include "LinkSelector.h"
+#ifndef GM_COMPACT_STANDALONE
 #include "ble/BleClientTransport.h"
 #include "ble/BleOtaSender.h"
 #include "uart/UartOtaSender.h"
 #include "uart/UartTransport.h"
+#else
+#include "OtaSender.h"
+#endif
 #include <Arduino.h>
 #include <functional>
 #include <memory>
@@ -44,13 +48,19 @@ class GaggiMateClient {
     GaggiMateClient();
 
     // Adds a wired link on `port`; call before init(). The display driver knows which pins reach the controller.
+#ifndef GM_COMPACT_STANDALONE
     void enableUart(uint8_t rxPin, uint8_t txPin, HardwareSerial &port = Serial1, uint32_t baud = gm_uart::DEFAULT_BAUD);
+#endif
     void init(const String &deviceName);
     void loop();
 
     // BLE connection lifecycle (driven from the display's main loop); the UART link comes up by itself.
     bool isReadyForConnection();
+#ifndef GM_COMPACT_STANDALONE
     bool connectToServer() { return _ble.connectToServer(); }
+#else
+    bool connectToServer() { return false; }
+#endif
     bool isConnected() const { return _endpoint.isConnected(); }
     void disconnect();
 
@@ -62,7 +72,11 @@ class GaggiMateClient {
     OtaSender *getOtaSender();
 
     // Forget the paired controller so the display can pair to a different one.
+#ifdef GM_COMPACT_STANDALONE
+    void clearBonds() {}
+#else
     void clearBonds() { _ble.clearBonds(); }
+#endif
 
     // EWMA-smoothed send->ACK round-trip (ms); hasLatency() is false until the first ACK of a link.
     uint32_t getLatencyMs() const { return _endpoint.latencyMs(); }
@@ -74,7 +88,11 @@ class GaggiMateClient {
     bool isIdle() { return _endpoint.isIdle(); }
 
     // Tight connection interval while active; relaxed when idle to give the shared radio back to Wi-Fi.
+#ifdef GM_COMPACT_STANDALONE
+    void setLowLatency(bool) {}
+#else
     void setLowLatency(bool active) { _ble.setLowLatency(active); }
+#endif
 
     // Build a payload without sending (compose your own batch, then send()).
     gm::Payload buildPing();
@@ -157,6 +175,7 @@ class GaggiMateClient {
     void onError(ErrorCallback cb) { _errorCb = std::move(cb); }
 
   private:
+#ifndef GM_COMPACT_STANDALONE
     BleClientTransport _ble;
     BleOtaSender _bleOta{_ble};
     // Allocated only on boards with a wired link; the frame buffers are a few KB of internal RAM.
@@ -169,6 +188,7 @@ class GaggiMateClient {
     // A controller found over BLE gets this long to show up on the wire before we connect by radio.
     static constexpr unsigned long UART_HEAD_START_MS = 500;
     unsigned long _bleReadySince = 0;
+#endif
     LinkSelector _link;
     Endpoint _endpoint{_link};
 

@@ -136,3 +136,50 @@ test('only ToF telemetry refreshes the tank timestamp, even at a constant distan
   api._onStatus({ tof: 127 });
   assert.equal(status().tofMeasuredAt, undefined);
 });
+
+test('standalone restart permission and received ping gaps survive partial status frames', () => {
+  const status = () => api.state.value.status;
+  assert.equal(status().restartAllowed, undefined);
+  api._onStatus({ m: 0, restartAllowed: true, maxPingGapMs: 980 });
+  api._onStatus({ lnk: 'local', ct: 24 });
+  assert.equal(status().restartAllowed, true);
+  assert.equal(status().maxPingGapMs, 980);
+  api._onStatus({ m: 1, restartAllowed: false, maxPingGapMs: 3010 });
+  assert.equal(status().restartAllowed, false);
+  assert.equal(status().maxPingGapMs, 3010);
+});
+
+test('the reason for switched-off outputs stays until the device clears it', () => {
+  const status = () => api.state.value.status;
+  api._onStatus({ cs: { r: 'board', id: 7, mv: 812 } });
+  api._onStatus({ ct: 24 });
+  assert.equal(status().outputStop.reason, 'board');
+  assert.equal(status().outputStop.boardId, 7);
+  assert.equal(status().outputStop.millivolts, 812);
+  api._onStatus({ cs: { r: 'stall', ms: 5010 } });
+  assert.equal(status().outputStop.silentMs, 5010);
+  api._onStatus({ cs: null });
+  assert.equal(status().outputStop, null);
+});
+
+test('a request refused during a process fails instead of looking like a save', async () => {
+  const { deviceBusyAt } = await import('../src/utils/deviceBusy.js');
+  deviceBusyAt.value = 0;
+  const sent = [];
+  api.connect();
+  sockets()[0].send = data => sent.push(JSON.parse(data));
+  sockets()[0].fire('open');
+  const answer = extra => {
+    const { tp, rid } = sent.at(-1);
+    const data = JSON.stringify({ tp: tp.replace('req:', 'res:'), rid, ...extra });
+    sockets()[0].fire('message', { data });
+  };
+  const refused = api.request({ tp: 'req:history:notes:save', id: 1 });
+  answer({ error: 'compact_busy' });
+  await assert.rejects(refused, /compact_busy/);
+  assert.ok(deviceBusyAt.value > 0);
+  // Other errors keep reaching the caller as an answer.
+  const other = api.request({ tp: 'req:profiles:save' });
+  answer({ error: 'Invalid profile' });
+  assert.equal((await other).error, 'Invalid profile');
+});
