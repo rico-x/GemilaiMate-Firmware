@@ -6,10 +6,11 @@
 #include <display/util/PsramAllocator.h>
 #include <esp32-hal-psram.h>
 
+#include <memory>
 #include <utility>
 
 ProfileManager::ProfileManager(fs::FS *fs, String dir, Settings &settings, PluginManager *plugin_manager)
-    : _plugin_manager(plugin_manager), _settings(settings), _fs(fs), _dir(std::move(dir)) {}
+    : _plugin_manager(plugin_manager), _settings(settings), _fs(fs), _dir(std::move(dir)), _fileCache(ps_malloc) {}
 
 void ProfileManager::setup() {
     ensureDirectory();
@@ -210,8 +211,9 @@ std::vector<String> ProfileManager::listProfiles() {
     return ordered;
 }
 
-bool ProfileManager::loadProfile(const String &uuid, Profile &outProfile) {
-    std::unique_lock<std::mutex> guard(_fileMutex);
+bool ProfileManager::readProfile(const String &uuid, JsonDocument &doc) {
+    if (const auto *cached = _fileCache.find(uuid.c_str()))
+        return !deserializeJson(doc, cached->text(), cached->size);
     File file = _fs->open(profilePath(uuid), "r");
     if (!file) {
         // Checked only now: every exists() opens the file too, and a list loads all profiles.
@@ -221,13 +223,25 @@ bool ProfileManager::loadProfile(const String &uuid, Profile &outProfile) {
     if (!file)
         return false;
 
-    JsonDocument doc(&psramAllocator);
-    DeserializationError err = deserializeJson(doc, file);
+    // In one read: parsing straight from the file asks the file system for every single byte.
+    const size_t size = file.size();
+    std::unique_ptr<char, decltype(&free)> text(size > 0 ? static_cast<char *>(ps_malloc(size)) : nullptr, free);
+    const bool complete = text && file.read(reinterpret_cast<uint8_t *>(text.get()), size) == size;
     file.close();
-    guard.unlock();
-    if (err)
+    // Only what parses is kept: a failed read of an SD card may succeed the next time.
+    if (!complete || deserializeJson(doc, static_cast<const char *>(text.get()), size))
         return false;
+    _fileCache.put(uuid.c_str(), text.get(), size);
+    return true;
+}
 
+bool ProfileManager::loadProfile(const String &uuid, Profile &outProfile) {
+    JsonDocument doc(&psramAllocator);
+    {
+        std::lock_guard<std::mutex> guard(_fileMutex);
+        if (!readProfile(uuid, doc))
+            return false;
+    }
     if (!parseProfile(doc.as<JsonObject>(), outProfile)) {
         return false;
     }
@@ -256,6 +270,7 @@ bool ProfileManager::saveProfile(Profile &profile) {
     const String path = profilePath(profile.id);
     const String tmpPath = path + ".tmp";
     std::unique_lock<std::mutex> guard(_fileMutex);
+    _fileCache.erase(profile.id.c_str());
     File file = _fs->open(tmpPath, "w");
     if (!file)
         return false;
@@ -309,6 +324,7 @@ bool ProfileManager::deleteProfile(const String &uuid) {
         _fs->remove(profile_image::path(uuid));
     }
     std::lock_guard<std::mutex> guard(_fileMutex);
+    _fileCache.erase(uuid.c_str());
     for (const String &leftover : {String(profilePath(uuid) + ".tmp"), profileBackupPath(uuid)}) {
         if (_fs->exists(leftover))
             _fs->remove(leftover);
