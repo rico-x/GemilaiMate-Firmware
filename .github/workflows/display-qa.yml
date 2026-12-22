@@ -35,8 +35,10 @@ jobs:
       - name: Check the EEZ localization
         run: |
           python3 scripts/check_display_i18n.py
-          git fetch https://github.com/jniebuhr/gaggimate.git tag v1.10.0
-          git show v1.10.0:src/display/ui/default/eez/screens.c > "$RUNNER_TEMP/eez-screens.c"
+          # The upstream commit our screens come from, still without a release tag (GM-334, the pair button).
+          eez=06c29cd84cca657138f68680f9ee05d6f01b43ba
+          git fetch https://github.com/jniebuhr/gaggimate.git "$eez"
+          git show "$eez:src/display/ui/default/eez/screens.c" > "$RUNNER_TEMP/eez-screens.c"
           python3 scripts/localize_display.py --input "$RUNNER_TEMP/eez-screens.c"
           python3 scripts/localize_display.py --input "$RUNNER_TEMP/eez-screens.c" --check
       - name: Build the display simulator
