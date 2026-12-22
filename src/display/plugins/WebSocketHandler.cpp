@@ -390,10 +390,9 @@ void WebSocketHandler::handleProfileRequest(uint32_t clientId, JsonDocument &req
     if (type == "req:profiles:list") {
         auto arr = response["profiles"].to<JsonArray>();
         for (auto const &id : profileManager->listProfiles()) {
-#ifdef GM_COMPACT_STANDALONE
-            // Reading a long list takes a second or more, and this task outranks the shot recorder on the same core.
+            // A long list takes a second, and this task outranks nearly everything on core 0: without a pause three open tabs
+            // starved the idle task until the task watchdog restarted the display.
             vTaskDelay(1);
-#endif
             Profile profile{};
             // Skip entries whose JSON couldn't be opened or failed validation
             // (parseProfile returns false for missing label/type/phases). Without

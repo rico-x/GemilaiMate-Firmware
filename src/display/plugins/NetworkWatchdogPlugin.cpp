@@ -3,6 +3,7 @@
 #include "../core/Event.h"
 #include "../core/constants.h" // MODE_STANDBY
 #include <WiFi.h>
+#include <display/util/WebActivity.h>
 #include <esp_heap_caps.h>
 #include <esp_log.h>
 
@@ -117,7 +118,10 @@ void NetworkWatchdogPlugin::loop() {
 
     if (now - _lastProbe >= PROBE_PERIOD) {
         _lastProbe = now;
-        if (probeEgress()) {
+        // Downloads can hold every Wi-Fi buffer for longer than DEAD_AFTER and fail the probe on a working network.
+        const uint32_t request = lastWebRequestMs;
+        const bool served = request != 0 && now - request <= PROBE_PERIOD;
+        if (served || probeEgress()) {
             if (_stage != 0)
                 ESP_LOGW(LOG_TAG, "Network egress recovered");
             _lastAlive = now;

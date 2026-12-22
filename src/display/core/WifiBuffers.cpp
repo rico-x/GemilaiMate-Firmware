@@ -1,8 +1,7 @@
 #include <esp_wifi.h>
 
-// Arduino allows 32 dynamic buffers of 1.6 KB in each direction, all from the internal heap: a browser loading the WebUI,
-// a weak signal or a few uploads could take all of the roughly 60 KB left next to BLE and the controller. Out of buffers
-// TCP only waits or sends again, out of internal memory Wi-Fi itself fails.
+// Arduino allows 32 dynamic buffers of 1.6 KB in each direction, all from the internal heap (see InternalHeap.h). Out of
+// buffers TCP only waits or sends again, out of internal memory Wi-Fi itself fails. Linked with --wrap=esp_wifi_init.
 extern "C" esp_err_t __real_esp_wifi_init(const wifi_init_config_t *config);
 
 extern "C" esp_err_t __wrap_esp_wifi_init(const wifi_init_config_t *config) {

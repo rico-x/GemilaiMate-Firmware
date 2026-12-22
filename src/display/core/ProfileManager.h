@@ -6,6 +6,7 @@
 #include <display/core/Settings.h>
 #include <display/core/utils.h>
 #include <display/models/profile.h>
+#include <mutex>
 
 // System profiles are seeded when missing, stay editable, live under utility and cannot be deleted.
 constexpr const char *BACKFLUSH_PROFILE_ID = "flush";
@@ -44,12 +45,16 @@ class ProfileManager {
     Settings &_settings;
     fs::FS *_fs;
     String _dir;
+    // LittleFS cannot replace a file another task has open: the display reads profiles while the web UI saves them. Held only
+    // while a profile file is open, renamed or removed, never across a call to another public method.
+    std::mutex _fileMutex;
     bool ensureDirectory() const;
     String profilePath(const String &uuid) const;
     String profileBackupPath(const String &uuid) const;
     // Puts a fully written temp file in place of a profile; FAT keeps the old file as a backup until the swap succeeds.
     bool replaceProfileFile(const String &tmpPath, const String &path, const String &backupPath);
     // Restores a profile whose replacement was interrupted between moving it aside and renaming the new file.
+    // The caller holds _fileMutex, here and in replaceProfileFile().
     void recoverProfileBackup(const String &uuid);
     void migrate(const std::vector<String> &existingProfiles);
     void ensureSystemProfiles();
