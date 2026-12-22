@@ -8,6 +8,7 @@
 #include <WiFi.h>
 #include <atomic>
 #include <display/core/ButtonHandler.h>
+#include <display/core/ForgetBlocker.h>
 #include <display/core/ProfileManager.h>
 #include <display/core/WarningManager.h>
 #include <display/core/process/Process.h>
@@ -82,6 +83,9 @@ class Controller {
     bool canUpdateStandalone() const { return canRestartStandalone() && !isErrorState(); }
 #endif
     bool isReady() const;
+    // Forgets the paired controller on the next loop pass, so the display pairs with another one. Any task may ask; anything
+    // but None means refused.
+    ForgetBlocker requestForgetController();
     bool isVolumetricAvailable() const;
     bool isSDCard() const { return sdcard; }
     virtual float getTargetPressure() const { return targetPressure; }
@@ -331,6 +335,8 @@ class Controller {
     unsigned long settleResendAt = 0;            // one full re-send once a fresh link has settled (0 = none)
     static const unsigned long STATE_SETTLE_RESEND_MS = 5000;
     void requestStateResend() { stateResendPending = true; }
+    std::atomic<bool> forgetControllerPending{false}; // set by requestForgetController(), serviced in loop()
+    ForgetBlocker getForgetBlocker() const;
 
     // BLE connection-interval priority: tight while a process runs, relaxed when
     // idle (frees radio airtime for Wi-Fi). Tracks the last requested state.

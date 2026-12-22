@@ -418,6 +418,10 @@ msgstr "Все проливы"
 msgid "Alt Relay / SSR2 Function"
 msgstr "Функция реле SSR2"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "An update is running. Wait until it has finished."
+msgstr "Идёт обновление. Дождитесь окончания."
+
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Analysis complete."
 msgstr "Анализ завершен."
@@ -933,6 +937,7 @@ msgstr "Не могу связаться с {name}"
 #: src/app/MachineSetup.jsx
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/components/VisualizerUploadModal.jsx
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
 #: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/MachineStep.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
@@ -1213,6 +1218,11 @@ msgstr "Подключитесь к вашему GemilaiMate"
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Connected"
 msgstr "Подключено"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgctxt "controller state"
+msgid "Connected"
+msgstr "Подключён"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgctxt "scale state"
@@ -2478,6 +2488,14 @@ msgstr "Для получения дополнительной информац�
 msgid "Forget"
 msgstr "Забыть"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Forget controller"
+msgstr "Забыть контроллер"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Forget controller…"
+msgstr "Забыть контроллер…"
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Forgetting..."
 msgstr "Забыв…"
@@ -2557,6 +2575,7 @@ msgid "GemilaiMate can connect to your smart home, grinder and more. Enable what
 msgstr "GemilaiMate может подключаться к вашему умному дому, кофемолке и многому другому. Включите то, что вам нужно сейчас; вы всегда можете изменить это позже в настройках."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
 msgid "GemilaiMate didn't accept the request. Check the connection and try again."
 msgstr "GemilaiMate не принял запрос. Проверьте соединение и повторите попытку."
 
@@ -3250,6 +3269,10 @@ msgstr "Конфигурация кофеварки"
 msgid "Machine configuration required"
 msgstr "Требуется конфигурация машины"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Machine controller"
+msgstr "Контроллер кофеварки"
+
 #: src/app/notifications.js
 msgid "Machine error"
 msgstr "Ошибка кофеварки"
@@ -3848,6 +3871,11 @@ msgstr "Не настроен"
 msgid "Not connected"
 msgstr "Не подключено"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgctxt "controller state"
+msgid "Not connected"
+msgstr "Не подключён"
+
 #: src/components/PumpFlowCalibration/Footer.jsx
 msgid "Not connected to the machine"
 msgstr "Не подключен к машине"
@@ -4233,6 +4261,10 @@ msgstr "Кнопки на корпусе"
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "PID Autotune"
 msgstr "Автонастройка ПИД-регулятора"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "PID autotuning is running. Wait until it has finished."
+msgstr "Идёт автонастройка PID. Дождитесь окончания."
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "PID Values"
@@ -6666,6 +6698,14 @@ msgstr "Заданная или определённая автоматичес�
 msgid "The control logic did not respond for {seconds} s. The outputs stay off until a restart."
 msgstr "Логика управления не отвечала {seconds} с. Выходы останутся выключенными до перезапуска."
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The controller is connected by cable, the Bluetooth pairing is not in use."
+msgstr "Контроллер подключён по кабелю, привязка по Bluetooth не используется."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The controller is forgotten. The display is looking for another one that is open for pairing. To return to the previous controller, restart the display."
+msgstr "Контроллер забыт. Экран ищет другой, открытый для привязки. Чтобы вернуться к прежнему, перезапустите экран."
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The controller is not connected yet."
 msgstr "Контроллер еще не подключен."
@@ -6685,6 +6725,14 @@ msgstr "Дисплей потерял связь с контроллером. Т
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "The display has stopped sending readings. Readings are out of date."
 msgstr "Дисплей перестал присылать показания. Показания устарели."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The display is paired with another controller."
+msgstr "Экран привязан к другому контроллеру."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The display works with one controller and remembers it. Forget it to pair the display with another one, for example after replacing the board."
+msgstr "Экран работает с одним контроллером и помнит его. Забудьте его, чтобы привязать экран к другому, например после замены платы."
 
 #: src/pages/Settings/index.jsx
 msgid "The file contains no known settings."
@@ -6726,6 +6774,14 @@ msgstr "Машина занята, повторите попытку через 
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "Машина занята. Остановите запущенный процесс и повторите попытку."
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine is busy. Stop the shot, steam, water or grinding first."
+msgstr "Кофеварка занята. Сначала остановите пролив, пар, воду или помол."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine is in steam mode. Switch to another mode first."
+msgstr "Кофеварка в режиме пара. Сначала переключите режим."
+
 #. placeholder {0}: selected.id
 #: src/utils/machineProfiles.js
 msgid "The machine profile {0} is not in this display's library. Import the profile file first."
@@ -6734,6 +6790,10 @@ msgstr "Профиля кофеварки {0} нет в библиотеке э�
 #: src/pages/SetupWizard/index.jsx
 msgid "The machine restarts and connects to your network. Connect this device to {ssid} as well, then open <0>http://{host}</0> or scan the QR code on the machine's display."
 msgstr "Кофеварка перезапустится и подключится к вашей сети. Подключите это устройство к сети {ssid}, затем откройте <0>http://{host}</0> или отсканируйте QR-код на дисплее кофеварки."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
+msgstr "Кофеварка перестанет отвечать экрану, пока он не найдёт другой контроллер. Новый контроллер открыт для привязки, пока к нему не подключится первый экран. Прежний продолжит помнить этот экран: чтобы привязать к нему другой, включите кофеварку с включённым паром."
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The panel was used within the last minute: a stock cycle may be running."

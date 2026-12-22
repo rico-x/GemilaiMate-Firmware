@@ -69,6 +69,7 @@ class WebUIPlugin : public Plugin {
     void handleBLEScaleConnect(AsyncWebServerRequest *request);
     void handleBLEScaleInfo(AsyncWebServerRequest *request);
     void handleBLEScaleForget(AsyncWebServerRequest *request);
+    void handleControllerForget(AsyncWebServerRequest *request);
     void updateOTAStatus();
     void updateOTAProgress(uint8_t phase, int progress);
 

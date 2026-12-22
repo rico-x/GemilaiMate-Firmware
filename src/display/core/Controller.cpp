@@ -693,6 +693,9 @@ void Controller::loop() {
     }
 
     if (initialized) {
+        // Here and not in the web request: connecting runs on this task too. Checked again, a shot may have started since.
+        if (forgetControllerPending.exchange(false) && getForgetBlocker() == ForgetBlocker::None)
+            comms.clearBonds();
         comms.loop(); // drive the comms send pump + retransmit
         // Stop + tare go out on the fast interval; the switch back starts only once the link is quiet (or after a cap).
         if (relaxPending && (comms.isIdle() || millis() - relaxRequestedAt > RELAX_TIMEOUT_MS)) {
@@ -846,6 +849,17 @@ bool Controller::isUpdating() const { return updating; }
 bool Controller::isAutotuning() const { return autotuning; }
 
 bool Controller::isReady() const { return !isUpdating() && !isErrorState() && !isAutotuning() && isMachineHardwareReady(); }
+
+ForgetBlocker Controller::getForgetBlocker() const {
+    return findForgetBlocker(isUpdating(), isAutotuning(), isActive(), getMode() == MODE_STEAM);
+}
+
+ForgetBlocker Controller::requestForgetController() {
+    const ForgetBlocker blocker = getForgetBlocker();
+    if (blocker == ForgetBlocker::None)
+        forgetControllerPending = true;
+    return blocker;
+}
 
 const char *systemStateKey(SystemState state) {
     static const char *const KEYS[] = {"starting", "waiting", "ready", "updating", "autotuning", "mismatch", "error"};

@@ -418,6 +418,10 @@ msgstr "すべてのショット"
 msgid "Alt Relay / SSR2 Function"
 msgstr "Alt リレー / SSR2 の機能"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "An update is running. Wait until it has finished."
+msgstr "An update is running. Wait until it has finished."
+
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Analysis complete."
 msgstr "分析が完了しました。"
@@ -933,6 +937,7 @@ msgstr "{name} に接続できません"
 #: src/app/MachineSetup.jsx
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/components/VisualizerUploadModal.jsx
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
 #: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/MachineStep.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
@@ -1213,6 +1218,11 @@ msgstr "GemilaiMate に接続"
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Connected"
 msgstr "接続済み"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgctxt "controller state"
+msgid "Connected"
+msgstr "Connected"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgctxt "scale state"
@@ -2478,6 +2488,14 @@ msgstr "GemilaiMate の使い方や設定方法について詳しくは、ドキ
 msgid "Forget"
 msgstr "削除"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Forget controller"
+msgstr "Forget controller"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Forget controller…"
+msgstr "Forget controller…"
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Forgetting..."
 msgstr "削除中..."
@@ -2557,6 +2575,7 @@ msgid "GemilaiMate can connect to your smart home, grinder and more. Enable what
 msgstr "GemilaiMate はスマートホームやグラインダーなどと連携できます。必要なものを今すぐ有効にしてください。あとから設定でいつでも変更できます。"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
 msgid "GemilaiMate didn't accept the request. Check the connection and try again."
 msgstr "GemilaiMate がリクエストを受け付けませんでした。接続を確認してもう一度お試しください。"
 
@@ -3250,6 +3269,10 @@ msgstr "マシン設定"
 msgid "Machine configuration required"
 msgstr "マシン設定が必要です"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Machine controller"
+msgstr "Machine controller"
+
 #: src/app/notifications.js
 msgid "Machine error"
 msgstr "マシンエラー"
@@ -3848,6 +3871,11 @@ msgstr "Not configured"
 msgid "Not connected"
 msgstr "未接続"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgctxt "controller state"
+msgid "Not connected"
+msgstr "Not connected"
+
 #: src/components/PumpFlowCalibration/Footer.jsx
 msgid "Not connected to the machine"
 msgstr "マシンに接続されていません"
@@ -4233,6 +4261,10 @@ msgstr "物理ボタン"
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "PID Autotune"
 msgstr "PID オートチューン"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "PID autotuning is running. Wait until it has finished."
+msgstr "PID autotuning is running. Wait until it has finished."
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "PID Values"
@@ -6666,6 +6698,14 @@ msgstr "設定または推定されたスケール遅延が異常に大きくな
 msgid "The control logic did not respond for {seconds} s. The outputs stay off until a restart."
 msgstr "The control logic did not respond for {seconds} s. The outputs stay off until a restart."
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The controller is connected by cable, the Bluetooth pairing is not in use."
+msgstr "The controller is connected by cable, the Bluetooth pairing is not in use."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The controller is forgotten. The display is looking for another one that is open for pairing. To return to the previous controller, restart the display."
+msgstr "The controller is forgotten. The display is looking for another one that is open for pairing. To return to the previous controller, restart the display."
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The controller is not connected yet."
 msgstr "コントローラーはまだ接続されていません。"
@@ -6685,6 +6725,14 @@ msgstr "The display has lost its connection to the controller. Temperature and p
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "The display has stopped sending readings. Readings are out of date."
 msgstr "The display has stopped sending readings. Readings are out of date."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The display is paired with another controller."
+msgstr "The display is paired with another controller."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The display works with one controller and remembers it. Forget it to pair the display with another one, for example after replacing the board."
+msgstr "The display works with one controller and remembers it. Forget it to pair the display with another one, for example after replacing the board."
 
 #: src/pages/Settings/index.jsx
 msgid "The file contains no known settings."
@@ -6726,6 +6774,14 @@ msgstr "マシンがビジー状態です。しばらくしてからもう一度
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "マシンがビジー状態です。実行中のプロセスを停止して、もう一度お試しください。"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine is busy. Stop the shot, steam, water or grinding first."
+msgstr "The machine is busy. Stop the shot, steam, water or grinding first."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine is in steam mode. Switch to another mode first."
+msgstr "The machine is in steam mode. Switch to another mode first."
+
 #. placeholder {0}: selected.id
 #: src/utils/machineProfiles.js
 msgid "The machine profile {0} is not in this display's library. Import the profile file first."
@@ -6734,6 +6790,10 @@ msgstr "The machine profile {0} is not in this display's library. Import the pro
 #: src/pages/SetupWizard/index.jsx
 msgid "The machine restarts and connects to your network. Connect this device to {ssid} as well, then open <0>http://{host}</0> or scan the QR code on the machine's display."
 msgstr "マシンが再起動してネットワークに接続します。このデバイスも {ssid} に接続してから、<0>http://{host}</0> を開くか、マシンのディスプレイに表示される QR コードをスキャンしてください。"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
+msgstr "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The panel was used within the last minute: a stock cycle may be running."

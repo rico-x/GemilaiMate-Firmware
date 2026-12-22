@@ -235,6 +235,9 @@ void WebUIPlugin::setupServer() {
     server.on("/api/scales/scan", [this](AsyncWebServerRequest *request) { handleBLEScaleScan(request); });
     server.on("/api/scales/info", [this](AsyncWebServerRequest *request) { handleBLEScaleInfo(request); });
     server.on("/api/scales/forget", [this](AsyncWebServerRequest *request) { handleBLEScaleForget(request); });
+#ifndef GM_COMPACT_STANDALONE // the controller is on the same board
+    server.on("/api/controller/forget", [this](AsyncWebServerRequest *request) { handleControllerForget(request); });
+#endif
     FS *fs = &LittleFS;
     if (controller->isSDCard()) {
         fs = &SD_MMC;
@@ -1009,6 +1012,19 @@ void WebUIPlugin::handleBLEScaleConnect(AsyncWebServerRequest *request) {
     AsyncResponseStream *response = request->beginResponseStream("application/json");
     serializeJson(doc, *response);
     request->send(response);
+}
+
+void WebUIPlugin::handleControllerForget(AsyncWebServerRequest *request) {
+    if (request->method() != HTTP_POST) {
+        request->send(404);
+        return;
+    }
+    const ForgetBlocker blocker = controller->requestForgetController();
+    if (blocker != ForgetBlocker::None) {
+        request->send(409, "application/json", String("{\"error\":\"") + forgetBlockerKey(blocker) + "\"}");
+        return;
+    }
+    request->send(200, "application/json", "{\"success\":true}");
 }
 
 void WebUIPlugin::handleBLEScaleForget(AsyncWebServerRequest *request) {

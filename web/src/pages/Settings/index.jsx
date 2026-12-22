@@ -711,7 +711,12 @@ export function Settings() {
       {tab === 'calibration' && (
         <LazyCalibrationTab formData={formData} onChange={onChange} setField={setField} />
       )}
-      {tab === 'bluetooth' && (isLoading ? <BluetoothTabSkeleton /> : <LazyBluetoothTab />)}
+      {tab === 'bluetooth' &&
+        (isLoading ? (
+          <BluetoothTabSkeleton />
+        ) : (
+          <LazyBluetoothTab standalone={formData.compactStandalone} />
+        ))}
       {tab === 'system' && (isLoading ? <SystemTabSkeleton /> : <LazySystemTab />)}
       {tab === 'diagnostics' && <LazyDiagnosticsTab />}
     </PageLayout>
