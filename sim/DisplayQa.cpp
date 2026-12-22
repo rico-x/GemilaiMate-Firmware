@@ -682,7 +682,7 @@ int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<
         tick_screen_brew_screen();
         // Flush the injected warning text before the next controller tick replaces the fixture.
         lv_refr_now(lv_disp_get_default());
-        auto *warningLabel = objects.obj11;
+        auto *warningLabel = objects.obj12;
         for (const auto *warning : warningLabels)
             require(findLabel(lv_scr_act(), gm_display_tr(warning), true), "Simultaneous warning is missing");
         lv_area_t warningArea;
@@ -706,6 +706,47 @@ int runDisplayQa(Controller &controller, SdlDriver &driver, const std::function<
         wait(500);
         require(!findLabel(lv_scr_act(), gm_display_tr("Waiting for controller...")), "BLE wait message did not clear");
         capture("ble-reconnected");
+
+        // The waiting screen's button: shown only without a controller, drops the pairing and takes the next one found.
+        show(SCREEN_ID_STANDBY_SCREEN);
+        auto *pairButton = objects.forget_controller_button;
+        require(lv_obj_has_flag(pairButton, LV_OBJ_FLAG_HIDDEN), "Pair button shown with a controller linked");
+        controller.pairNextController(); // a request that comes too late must not drop the live link
+        wait(300);
+        require(controller.getSystemState() == SYSTEM_READY, "Pair request dropped a linked controller");
+        // A controller switched off after a fault: its last error must not keep the waiting screen and the button away.
+        link->reportError(ERROR_CODE_RUNAWAY);
+        wait(300);
+        require(controller.getSystemState() == SYSTEM_ERROR && lv_obj_has_flag(pairButton, LV_OBJ_FLAG_HIDDEN),
+                "A linked controller's fault is not shown");
+        link->setLinkAvailable(false);
+        await([&] { return !lv_obj_has_flag(pairButton, LV_OBJ_FLAG_HIDDEN); }, "Pair button missing while waiting");
+        wait(150);
+        require(findLabel(lv_scr_act(), gm_display_tr("Waiting for controller...")), "A stale fault hides the wait message");
+        auto *pairLabel = findLabel(pairButton, gm_display_tr("Pair new controller"));
+        require(pairLabel && (std::strcmp(lv_label_get_text(pairLabel), "Pair new controller") != 0) == russian,
+                "Pair button is not translated");
+        require(lv_obj_get_width(pairLabel) + 24 <= lv_obj_get_width(pairButton), "Pair button text does not fit");
+        lv_area_t statusCoords, buttonCoords;
+        lv_obj_get_coords(objects.status, &statusCoords);
+        lv_obj_get_coords(pairButton, &buttonCoords);
+        require(statusCoords.y2 + 12 < buttonCoords.y1, "The wait message runs into the pair button");
+        capture("pair-controller");
+        auditTouch("pair-controller");
+        const lv_coord_t px = (buttonCoords.x1 + buttonCoords.x2) / 2, py = (buttonCoords.y1 + buttonCoords.y2) / 2;
+        mouseEdge(SDL_MOUSEBUTTONDOWN, px, py);
+        wait(100);
+        mouseEdge(SDL_MOUSEBUTTONUP, px, py);
+        wait(500); // well before the idle refresh (2.5 s)
+        require(lv_obj_has_flag(pairButton, LV_OBJ_FLAG_HIDDEN), "The screen does not answer the tap");
+        require(findLabel(lv_scr_act(), gm_display_tr("Looking for a controller...")), "Missing search message after the tap");
+        capture("pair-searching");
+        // The fault stays until the next controller reports its own state.
+        await([&] { return controller.getSystemState() == SYSTEM_ERROR; }, "Pair button did not pair the next controller");
+        link->reportError(ERROR_CODE_NONE);
+        await([&] { return controller.getSystemState() == SYSTEM_READY; }, "The next controller's state did not clear the fault");
+        require(lv_scr_act() == objects.standby_screen && controller.getMode() == MODE_STANDBY, "Pair button left standby");
+        await([&] { return lv_obj_has_flag(pairButton, LV_OBJ_FLAG_HIDDEN); }, "Pair button stayed after pairing");
         // The reset scenario does not depend on the language: the English pass runs it.
         if (!russian) {
             runBleShotReset(controller, wait, await);

@@ -32,7 +32,7 @@ void GaggiMateClient::setLinkAvailable(bool available) {
     }
 }
 
-void GaggiMateClient::clearBonds() {
+void GaggiMateClient::clearBonds(bool) {
     setLinkAvailable(false);
     _newControllerAtMs = millis() + 5000;
 }

@@ -13,13 +13,13 @@ FONT_HOOK = """#include "../i18n/DisplayLocale.h"
 """
 STATIC_TEXT = (
     "Selected profile", "Confirm", "Steam", "Water", "Grind", "Network", "Version", "Welcome to",
-    "Scan the QR Code to start setting up your machine",
+    "Scan the QR Code to start setting up your machine", "Pair new controller",
 )
 UNIT_LABELS = (
     "objects.weight_label", "objects.target_weight_1", "objects.process_volume", "objects.target_weight_2",
     "objects.phase_progress", "objects.phase_progress_chart", "objects.process_volume_1",
     "objects.chart_legend_pressure", "objects.chart_legend_flow", "objects.chart_legend_weight",
-    "objects.obj17", "objects.target_duration3_1", "objects.obj29", "objects.obj33",
+    "objects.obj18", "objects.target_duration3_1", "objects.obj30", "objects.obj34",
     "((lv_obj_t **)&objects)[startWidgetIndex + 7]",  # pressureText inside the shared dials widget
 )
 
@@ -68,10 +68,10 @@ def localize(text):
     for screen in ("info_screen", "welcome_screen"):
         anchor = f"    tick_screen_{screen}();\n}}"
         text = replace_once(text, anchor, f"    gm_display_add_language_button(objects.{screen});\n{anchor}")
-    for target in ("objects.obj5", "objects.target_temp2", "objects.obj23"):
+    for target in ("objects.obj6", "objects.target_temp2", "objects.obj24"):
         text = label_hook(text, target, "gm_display_tr")
-    text = label_hook(text, "objects.obj11", "gm_display_tr_warnings", 640)
-    for target in ("objects.obj30", "objects.obj31"):
+    text = label_hook(text, "objects.obj12", "gm_display_tr_warnings", 640)
+    for target in ("objects.obj31", "objects.obj32"):
         text = label_hook(text, target, "gm_display_tr_count", 32)
     for target in UNIT_LABELS:
         text = label_hook(text, target, "gm_display_tr_units", 64)

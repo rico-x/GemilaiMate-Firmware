@@ -651,12 +651,14 @@ void DefaultUI::setupPanel() {
     gm_display_init_locale(controller->getSettings());
     ui_init();
     lv_obj_t *standbyLogo = objects.obj3;
-    lv_obj_t *welcomeLogo = objects.obj69;
-    lv_obj_t *welcomeHint = objects.obj70;
+    lv_obj_t *welcomeLogo = objects.obj70;
+    lv_obj_t *welcomeHint = objects.obj71;
     if (isLogo(standbyLogo))
         forkNotes[0] = gm_display_add_fork_note(standbyLogo);
     else
         ESP_LOGE("DefaultUI", "standby logo not found: EEZ renumbered its widgets");
+    // The Russian wait message in one line, clear of the pair button below it.
+    lv_obj_set_width(objects.status, 300);
     // Room for the fork note on the welcome screen: the logo moves up, the setup hint down (QR code stays clear).
     if (isLogo(welcomeLogo) && lv_obj_check_type(welcomeHint, &lv_label_class)) {
         lv_obj_set_y(welcomeLogo, -88);
@@ -918,8 +920,11 @@ void DefaultUI::updateSystemStatus() {
     const auto &settings = controller->getSettings();
     systemStatus.bluetooth(controller->getClientController()->isConnected());
     systemStatus.wifi(!apActive && WiFi.status() == WL_CONNECTED);
-    const bool error = controller->getSystemState() != SYSTEM_READY;
+    const SystemState state = controller->getSystemState();
+    const bool error = state != SYSTEM_READY;
     systemStatus.error(error);
+    // Shows the pair button; once tapped it gives way to the search message.
+    systemStatus.waiting_controller(state == SYSTEM_WAITING_CONTROLLER && !controller->isPairingNext());
     const String errorLabel = error ? gm_display_tr(getErrorMessage().c_str()) : "";
     if (stringChanged(systemStatus.error_label(), errorLabel.c_str()))
         systemStatus.error_label(errorLabel.c_str());
