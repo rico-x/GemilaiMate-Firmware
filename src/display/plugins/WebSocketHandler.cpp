@@ -1,6 +1,7 @@
 #include "WebSocketHandler.h"
 #ifdef GM_COMPACT_STANDALONE
 #include <LocalHeartbeat.h>
+#include <LocalStatus.h>
 #endif
 #include <algorithm>
 #include <display/core/Controller.h>
@@ -49,6 +50,34 @@ static void addWarnings(JsonArray warn, const WarningManager &wm, bool onlyShown
             w["a"] = wm.isActive(type);
     }
 }
+
+#ifdef GM_COMPACT_STANDALONE
+// Heaters and pump run on this chip, and a flash erase stalls both cores: these requests wait for the process to end.
+static bool writesFiles(const String &type) {
+    return type == "req:profiles:save" || type == "req:profiles:delete" || type == "req:history:rebuild" ||
+           type == "req:history:delete" || type == "req:history:delete-all" || type == "req:history:notes:save";
+}
+
+// Why the outputs stay off until a restart or a power cycle; the web UI explains it on every page.
+static void addOutputStop(JsonDocument &doc, int error) {
+    const LocalStatus &hardware = local_session::status;
+    if (!hardware.boardRejected() && error != ERROR_CODE_RUNAWAY && hardware.stop() == LocalStatus::Stop::None) {
+        doc["cs"] = nullptr; // explicit, so merging clients drop an old reason
+        return;
+    }
+    JsonObject stop = doc["cs"].to<JsonObject>();
+    if (hardware.boardRejected()) {
+        stop["r"] = "board";
+        stop["id"] = hardware.boardId();
+        stop["mv"] = hardware.boardMillivolts();
+    } else if (error == ERROR_CODE_RUNAWAY) {
+        stop["r"] = "fault";
+    } else {
+        stop["r"] = "stall";
+        stop["ms"] = hardware.silentMs();
+    }
+}
+#endif
 
 WebSocketHandler::WebSocketHandler() : ws("/ws") {}
 
@@ -242,6 +271,14 @@ void WebSocketHandler::handleWebSocketData(AsyncWebSocket *server, AsyncWebSocke
                     resp["rid"] = doc["rid"].as<String>();
                     resp["error"] = F("Update in progress");
                     client->text(toWsBuffer(resp));
+#ifdef GM_COMPACT_STANDALONE
+                } else if (writesFiles(msgType) && controller->isActive()) {
+                    JsonDocument resp(&psramAllocator);
+                    resp["tp"] = String("res:") + msgType.substring(4);
+                    resp["rid"] = doc["rid"].as<String>();
+                    resp["error"] = "compact_busy"; // translated by the web UI (deviceBusy.js)
+                    client->text(toWsBuffer(resp));
+#endif
                 } else if (msgType.startsWith("req:profiles:")) {
                     handleProfileRequest(client->id(), doc);
                 } else if (msgType == "req:ota-settings") {
@@ -353,6 +390,10 @@ void WebSocketHandler::handleProfileRequest(uint32_t clientId, JsonDocument &req
     if (type == "req:profiles:list") {
         auto arr = response["profiles"].to<JsonArray>();
         for (auto const &id : profileManager->listProfiles()) {
+#ifdef GM_COMPACT_STANDALONE
+            // Reading a long list takes a second or more, and this task outranks the shot recorder on the same core.
+            vTaskDelay(1);
+#endif
             Profile profile{};
             // Skip entries whose JSON couldn't be opened or failed validation
             // (parseProfile returns false for missing label/type/phases). Without
@@ -435,6 +476,7 @@ void WebSocketHandler::publishState(unsigned long now) {
 #ifdef GM_COMPACT_STANDALONE
     doc["restartAllowed"] = controller->canRestartStandalone();
     doc["maxPingGapMs"] = local_session::heartbeat.maxGap();
+    addOutputStop(doc, controller->getError());
 #endif
     doc["dip"] = WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() : "";
     const auto wifiMode = WiFi.getMode();

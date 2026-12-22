@@ -52,10 +52,12 @@ class GaggiMateServer {
     bool isUartUpdating() const { return _uartOta && _uartOta->isUpdating(); }
     bool isUpdating() const { return _ble.isUpdating() || isUartUpdating(); }
 #else
-    bool isUartUpdating() const { return false; }
-    bool isUpdating() const { return false; }
+    // One chip, one update: outputs stay off and the session stays up while the headless half writes the flash.
+    bool isUartUpdating() const;
+    bool isUpdating() const { return isUartUpdating(); }
 #endif
-    // Fired on the OTA worker task when a firmware update over UART starts; register before init().
+    // Fired on the updating task when a firmware update over UART (Compact Standalone: of the chip) starts; register
+    // before init().
     void onUpdateStart(std::function<void()> cb) { _updateStartCb = std::move(cb); }
     LinkType getLinkType() const { return _link.activeType(); }
 

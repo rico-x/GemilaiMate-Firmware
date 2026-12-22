@@ -90,6 +90,30 @@ components:
         tp:
           type: string
           enum: ['evt:status']
+        restartAllowed:
+          type: boolean
+          description: Compact Standalone only. A restart (POST /api/settings with restart) is accepted now.
+        maxPingGapMs:
+          type: integer
+          description: Compact Standalone only. Longest interval between two received pings since boot; 0 before the second one.
+        cs:
+          type: object
+          nullable: true
+          description: Compact Standalone only. Why the outputs stay off; null while they work.
+          properties:
+            r:
+              type: string
+              enum: [board, stall, fault]
+              description: >-
+                board - unknown divider ID (id, mv); stall - the control logic went silent (ms), a restart brings the
+                outputs back; fault - temperature fault, kept until the power is disconnected
+            id:
+              type: integer
+            mv:
+              type: integer
+            ms:
+              type: integer
+          required: [r]
         ct:
           type: number
           description: Current temperature

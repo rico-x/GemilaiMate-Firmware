@@ -6,7 +6,9 @@ import tempfile
 Import("env")
 
 def get_firmware_specifier_build_flag():
-    patterns = ["gemilaimate-v*", "v*"] if env["PIOENV"].startswith("display") else ["v*"]
+    # Images released with the display follow its tags: the update check compares this version with the manifest.
+    display_release = env["PIOENV"].startswith("display") or env["PIOENV"] == "compact-standalone"
+    patterns = ["gemilaimate-v*", "v*"] if display_release else ["v*"]
     build_version = ""
     for pattern in patterns:
         ret = subprocess.run(["git", "describe", "--tags", "--dirty", "--match", pattern],

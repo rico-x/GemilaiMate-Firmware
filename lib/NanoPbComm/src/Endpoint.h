@@ -47,8 +47,8 @@ class Endpoint {
     explicit Endpoint(Transport &transport);
     ~Endpoint();
 
-    // Hook transport callbacks. Call once after the transport is constructed.
-    void begin();
+    // Hook transport callbacks. Call once after the transport is constructed. The handlers run on the dispatch task.
+    void begin(UBaseType_t dispatchPriority = 1, BaseType_t dispatchCore = tskNO_AFFINITY);
     bool dispatchReady() const { return _dispatchTask != nullptr; }
 
     // Drive the send pump + retransmit logic. Call frequently (e.g. every

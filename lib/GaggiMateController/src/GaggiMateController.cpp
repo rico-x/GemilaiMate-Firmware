@@ -2,7 +2,9 @@
 #include "MachineHardwareSettings.h"
 #include "utilities.h"
 #ifdef GM_COMPACT_STANDALONE
+#include "RetainedFault.h"
 #include <LocalHeartbeat.h>
+#include <LocalStatus.h>
 #endif
 #include <Arduino.h>
 #include <ExtensionIOXL9555.hpp>
@@ -42,6 +44,9 @@ constexpr uint32_t RETAINED_ENGAGED = ChangeoverRecord::ENGAGED;
 constexpr uint32_t RETAINED_FAULT = ChangeoverRecord::FAULT;
 constexpr uint32_t RETAINED_FOUND = 1u << 31; // returned by retainedChangeoverState only: a record survived the reset
 RTC_NOINIT_ATTR ChangeoverRecord retainedChangeover;
+#ifdef GM_COMPACT_STANDALONE
+RTC_NOINIT_ATTR RetainedFault retainedFault; // any thermal fault, also without the changeover relays
+#endif
 portMUX_TYPE retainedChangeoverMux = portMUX_INITIALIZER_UNLOCKED;
 
 // The loop drives the coil and records it in one step, under the fault handler's lock: a fault recorded by another
@@ -110,11 +115,12 @@ bool GaggiMateController::isBondingSwitchOn() const {
     return true;
 }
 
-void GaggiMateController::setup() {
+bool GaggiMateController::setup() {
     delay(5000);
     hardwareRequests = xQueueCreate(1, sizeof(gm::MachineHardwareSettings));
     configASSERT(hardwareRequests);
-    detectBoard();
+    if (!detectBoard())
+        return false;
     restoreRetainedFault(); // before anything that depends on the detected profile
     detectStockBoard();
     detectStockNtcTap();
@@ -286,8 +292,10 @@ void GaggiMateController::setup() {
 #ifndef GM_COMPACT_STANDALONE
     // A display plugged onto the board talks over the ext header: ext4 = our RX, ext5 = our TX.
     _comms.enableUart(_config.ext4Pin, _config.ext5Pin);
-    // Flash writes stall the control loops, so a UART update starts from all outputs off.
+#endif
+    // Flash writes stall the control loops, so an update that keeps the session starts from all outputs off.
     _comms.onUpdateStart([this]() { gate.exclusive([this] { stopOutputs(); }); });
+#ifndef GM_COMPACT_STANDALONE
     // Steam switch held at power-on opens the BLE pairing window; read it here since steamBtn->setup() runs later.
     _comms.init("GPBLS", _config.name.c_str(), _version, capabilities, isBondingSwitchOn());
 #else
@@ -547,6 +555,7 @@ void GaggiMateController::setup() {
         ESP_LOGE(LOG_TAG, "Restarted by the task watchdog: the main loop or another watched task hung");
     enableLoopWDT();
     ESP_LOGI(LOG_TAG, "Initialization done");
+    return true;
 }
 
 void GaggiMateController::loop() {
@@ -598,10 +607,21 @@ void GaggiMateController::loop() {
     if (tankLevel != nullptr && now - lastTankLevelSend >= TANK_LEVEL_SEND_INTERVAL_MS) {
         sendTankLevel();
     }
-    if (gate.state().latched()) {
+#ifdef GM_COMPACT_STANDALONE
+    // Not on every 100 ms pass: a log line holds this loop for the 5 ms UART0 needs to send it.
+    const bool logErrorState = lastErrorStateLog == 0 || now - lastErrorStateLog >= ERROR_STATE_LOG_INTERVAL_MS;
+#else
+    constexpr bool logErrorState = true;
+#endif
+    if (gate.state().latched() && logErrorState) {
+        lastErrorStateLog = now;
         ESP_LOGW("GaggiMateController", "Error state: %d", gate.state().get());
     }
+#ifdef GM_COMPACT_STANDALONE
+    delay(100); // a sample per logic pass (PROGRESS_INTERVAL): the local link has no radio time to save
+#else
     delay(_config.capabilites.dualBoiler ? 50 : 250);
+#endif
     if (Serial.available()) {
         while (Serial.available()) {
             char c = Serial.read();
@@ -648,7 +668,11 @@ void GaggiMateController::detectStockBoard() {
 // the LEGO build's ID, a profile that never reads the changeover record. Read right after detectBoard().
 void GaggiMateController::restoreRetainedFault() {
     retainedAtBoot = retainedChangeoverState();
-    if (retainedAtBoot & RETAINED_FAULT) {
+    bool faulted = (retainedAtBoot & RETAINED_FAULT) != 0;
+#ifdef GM_COMPACT_STANDALONE
+    faulted = retainedFault.restore(esp_reset_reason() == ESP_RST_POWERON) || faulted;
+#endif
+    if (faulted) {
         gate.fault([] {}); // reported once the display connects; the power outputs refuse commands
         ESP_LOGE(LOG_TAG, "Fault latched before the reset is kept until a power cycle");
     }
@@ -706,31 +730,44 @@ void GaggiMateController::detectStockNtcTap() {
     resetRetainedChangeover((retained & RETAINED_ENGAGED) | (gate.state().latched() ? RETAINED_FAULT : 0u));
 }
 
-void GaggiMateController::detectBoard() {
+bool GaggiMateController::detectBoard() {
+#ifdef GM_COMPACT_STANDALONE
+    constexpr int MAX_DETECT_RETRIES = 10; // no restart below: outlast a slow supply here
+#else
     constexpr int MAX_DETECT_RETRIES = 3;
+#endif
+    int boardId = 0;
+    uint16_t millivolts = 0;
     pinMode(DETECT_EN_PIN, OUTPUT);
     pinMode(DETECT_VALUE_PIN, INPUT_PULLDOWN);
 
     for (int attempt = 0; attempt < MAX_DETECT_RETRIES; attempt++) {
         digitalWrite(DETECT_EN_PIN, HIGH);
         delay(10); // Allow voltage to stabilize before ADC read
-        uint16_t millivolts = analogReadMilliVolts(DETECT_VALUE_PIN);
+        millivolts = analogReadMilliVolts(DETECT_VALUE_PIN);
         digitalWrite(DETECT_EN_PIN, LOW);
-        int boardId = round(((float)millivolts) / 100.0f - 0.5f);
+        boardId = round(((float)millivolts) / 100.0f - 0.5f);
         ESP_LOGI(LOG_TAG, "Board detect attempt %d/%d: ID=%d (raw: %d mV)", attempt + 1, MAX_DETECT_RETRIES, boardId, millivolts);
         for (ControllerConfig config : configs) {
             if (config.autodetectValue == boardId) {
                 _config = config;
                 ESP_LOGI(LOG_TAG, "Using Board: %s", _config.name.c_str());
-                return;
+                return true;
             }
         }
         ESP_LOGW(LOG_TAG, "No match on attempt %d, retrying...", attempt + 1);
         delay(500);
     }
+#ifdef GM_COMPACT_STANDALONE
+    // A restart loop would keep Wi-Fi down and hide the reason. The WebUI starts without the hardware half instead.
+    ESP_LOGE(LOG_TAG, "No compatible board detected after %d attempts: outputs stay unconfigured", MAX_DETECT_RETRIES);
+    local_session::status.rejectBoard(boardId, millivolts);
+#else
     ESP_LOGE(LOG_TAG, "No compatible board detected after %d attempts. Restarting...", MAX_DETECT_RETRIES);
     delay(5000);
     ESP.restart();
+#endif
+    return false;
 }
 
 // The Gemilai thermoblock has no level probe; the stored Max default (level sensor on) must not hold its heater off.
@@ -872,6 +909,10 @@ void GaggiMateController::handlePingTimeout(uint32_t now) {
     const auto timeout = gate.timeout(now, dropLink, [this] { stopOutputs(); });
     if (timeout.entered)
         ESP_LOGE(LOG_TAG, "Ping timeout detected. Turning off heater and pump for safety.");
+#ifdef GM_COMPACT_STANDALONE
+    if (timeout.dropLink)
+        local_session::status.outputsTimedOut(timeout.silentMs); // the session is over: tell the WebUI why
+#endif
     // Drop the ended link. An in-band error notify can be silently swallowed on a wedged GATT (the failure mode this is
     // here to recover from), but LL_TERMINATE_IND propagates reliably at the link layer. The display's existing
     // disconnect path then rebuilds the link and re-sends control state. While the ended link stays up, its messages are
@@ -888,6 +929,9 @@ void GaggiMateController::handlePingTimeout(uint32_t now) {
 }
 
 void GaggiMateController::thermalRunawayShutdown() {
+#ifdef GM_COMPACT_STANDALONE
+    retainedFault.latch(); // the WebUI and the network watchdog restart this chip too
+#endif
     if (changeover)
         retainChangeoverFault(); // first: a reset in the next moment must still find the fault latched
     // Latch and stop under the output gate: a command applies wholly before (and is stopped here) or is refused after.

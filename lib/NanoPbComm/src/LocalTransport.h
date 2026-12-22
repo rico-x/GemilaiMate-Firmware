@@ -29,19 +29,22 @@ class LocalLink {
         size_t maxDatagram() const override { return MTU; }
         void drop(uint32_t id) override {
             State expected = State::Up;
-            if (id == 1)
-                pair.state.compare_exchange_strong(expected, State::Closing);
+            if (id == 1 && pair.state.compare_exchange_strong(expected, State::Closing))
+                pair.wakePump();
         }
         bool send(const uint8_t *bytes, size_t len) override {
             if (!bytes || !len || len > MTU)
                 return false;
-            std::lock_guard<std::mutex> lock(mutex);
-            if (!isConnected() || count == DEPTH)
-                return false;
-            Frame &frame = queue[(head + count) % DEPTH];
-            memcpy(frame.bytes, bytes, len);
-            frame.length = len;
-            ++count;
+            {
+                std::lock_guard<std::mutex> lock(mutex);
+                if (!isConnected() || count == DEPTH)
+                    return false;
+                Frame &frame = queue[(head + count) % DEPTH];
+                memcpy(frame.bytes, bytes, len);
+                frame.length = len;
+                ++count;
+            }
+            pair.wakePump();
             return true;
         }
 
@@ -73,8 +76,22 @@ class LocalLink {
 
     Port clientPort{*this};
     Port serverPort{*this};
+    void (*wake)(void *) = nullptr;
+    void *wakeArg = nullptr;
+
+    void wakePump() {
+        if (wake)
+            wake(wakeArg);
+    }
 
   public:
+    // Called after a frame was queued or the link dropped, on the sender's task and possibly with the Endpoint mutex
+    // held: it may only signal the pump. Set before start().
+    void setWake(void (*callback)(void *), void *arg) {
+        wake = callback;
+        wakeArg = arg;
+    }
+
     Transport &client() { return clientPort; }
     Transport &server() { return serverPort; }
 

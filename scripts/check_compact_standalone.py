@@ -35,6 +35,9 @@ def check_images():
         require(entries.get(name) == layout, f"unexpected partition layout for {name}")
     image = (BUILD / "firmware.bin").read_bytes()
     require(len(image) <= entries["app0"][3], "firmware exceeds the application slot")
+    # lib/OTA/src/DisplayImageTarget.h: an image without it would never be installed over the network.
+    marker = b"GM-TARGET:compact-standalone:1"
+    require(image[0x120:0x140] == marker.ljust(32, b"\0"), "target descriptor missing at 0x120")
     web = (ROOT / "src/display/webassets/web_ui.bin").read_bytes()
     require(len(web) >= 1024 and web in image, "embedded WebUI missing or stale")
     print(f"16 MiB layout OK, app {len(image)} bytes including WebUI {len(web)} bytes")
@@ -48,23 +51,27 @@ def check_symbols():
         [tool if tool.is_file() else shutil.which(name) or name, "-C", "-t", BUILD / "firmware.elf"], text=True
     )
     functions = {}
+    weak = set()
     for line in output.splitlines():
         fields = line.split(maxsplit=5)
         if len(fields) == 6 and fields[2] == "F":
             functions[fields[5]] = fields[3]
+            if fields[1] == "w":
+                weak.add(fields[5])
     for symbol in ("GaggiMateController::setup()", "Controller::setup()", "local_session::start(GaggiMateClient&)",
-                   "GaggiMateClient::sendPing()",
+                   "GaggiMateClient::sendPing()", "GitHubOTA::flashDisplayFirmware(String const&, String const&)",
+                   "local_session::beginUpdate()", "verifyRollbackLater", "__wrap_esp_ipc_call_blocking",
                    "WebUIPlugin::setup(Controller*, PluginManager*)"):
         require(symbol in functions, f"missing {symbol}")
-    excluded = ("BleClientTransport::", "BleServerTransport::", "UartTransport::",
-                "HeadlessDriver::", "GitHubOTA::update(")
+    require("verifyRollbackLater" not in weak, "updates would be confirmed before they have run")
+    excluded = ("BleClientTransport::", "BleServerTransport::", "UartTransport::", "HeadlessDriver::")
     for symbol in functions:
         require(not symbol.startswith(excluded), f"unexpected component {symbol}")
     # Revisit this list and inspect the disassembly when changing the SDK or the ISR.
     for symbol in ("PsmDimmer::onCompactInterrupt(void*)", "PsmDimmer::onZeroCross()", "gpio_isr_loop",
                    "gpio_intr_service", "esp_timer_get_time", "xPortEnterCriticalTimeout", "vPortExitCritical"):
         require(functions.get(symbol) == ".iram0.text", f"{symbol} missing or outside IRAM")
-    print("Controller, headless WebUI, local link and zero-cross IRAM symbols OK")
+    print("Controller, headless WebUI, local link, update and zero-cross IRAM symbols OK")
 
 
 if __name__ == "__main__":

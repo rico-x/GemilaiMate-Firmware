@@ -91,6 +91,14 @@ class AsyncWebServerRequest {
     void send(FS &fs, const String &path, const String &contentType);
     void redirect(const String &url);
 
+    // The simulator answers inside send() and closes the connection with the request object.
+    void onDisconnect(std::function<void()> fn) { _onDisconnect = std::move(fn); }
+    ~AsyncWebServerRequest() {
+        if (_onDisconnect)
+            _onDisconnect();
+    }
+
+    std::function<void()> _onDisconnect;
     // Populated by the server before dispatch.
     String _url;
     int _method = HTTP_GET;

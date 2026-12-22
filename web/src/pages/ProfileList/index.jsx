@@ -1100,10 +1100,14 @@ export function ProfileList() {
 
   const onClear = useCallback(async () => {
     setLoading(true);
-    for (const p of profiles) {
-      if (!p.selected && !isSystemProfile(p.id)) {
-        await apiService.request({ tp: 'req:profiles:delete', id: p.id });
+    try {
+      for (const p of profiles) {
+        if (!p.selected && !isSystemProfile(p.id)) {
+          await apiService.request({ tp: 'req:profiles:delete', id: p.id });
+        }
       }
+    } catch {
+      // Refused or timed out: the reload shows what is left.
     }
     await invalidateProfiles();
   }, [profiles, apiService, setLoading, invalidateProfiles]);

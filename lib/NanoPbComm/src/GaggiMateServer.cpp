@@ -76,8 +76,14 @@ void GaggiMateServer::onLinkSelected(LinkType active) {
 }
 
 #else
+    local_session::onUpdateStart([this]() {
+        if (_updateStartCb)
+            _updateStartCb();
+    });
     local_session::bindServer(_link, _endpoint);
 }
+
+bool GaggiMateServer::isUartUpdating() const { return local_session::isUpdating(); }
 
 #endif
 bool GaggiMateServer::disconnect(uint32_t connection) {

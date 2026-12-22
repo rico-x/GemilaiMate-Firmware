@@ -24,7 +24,7 @@ class GitHubOTA {
         bool blocked = false;
     };
 
-    GitHubOTA(const String &, bool, const String &, const String &, phase_callback_t, progress_callback_t) {}
+    GitHubOTA(const String &, bool, const String &, const String &, phase_callback_t, progress_callback_t, bool = true) {}
 
     void init() {}
     void checkForUpdates() {}

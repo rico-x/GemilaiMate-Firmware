@@ -88,7 +88,11 @@ class ShotHistoryPlugin : public Plugin {
 #endif
     ShotLogHeader header{};
     uint32_t sampleCount = 0;
+#ifdef GM_COMPACT_STANDALONE
+    uint8_t ioBuffer[256]; // currentFile is already a PSRAM buffer
+#else
     uint8_t ioBuffer[4096];
+#endif
     size_t ioBufferPos = 0; // bytes used
 
     bool recording = false;
@@ -126,10 +130,15 @@ class ShotHistoryPlugin : public Plugin {
     // Async rebuild state
     bool rebuildInProgress = false;
     std::atomic<bool> deleteAllInProgress{false};
+    bool logWaiting = false; // Compact Standalone: a complete log is held in RAM until the current process ends
+#ifdef GM_COMPACT_STANDALONE
+    std::atomic<bool> recordRunning{false};
+#endif
 
     xTaskHandle taskHandle;
     void flushBuffer();
     static void loopTask(void *arg);
+    void waitForIdle() const;
 };
 
 extern ShotHistoryPlugin ShotHistory;

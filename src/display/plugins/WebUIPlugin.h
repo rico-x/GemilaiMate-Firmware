@@ -20,7 +20,11 @@ constexpr size_t DNS_PERIOD = 50;
 const String LOCAL_URL = "http://4.4.4.1/";
 // Each display variant uses its own OTA asset from the GemilaiMate release.
 // The vanilla asset is the official GaggiMate image for a rollback; GaggiMate publishes none for the 8 MB headless.
-#if defined(GUITION_JC3636W518C)
+#if defined(GM_COMPACT_STANDALONE)
+// Controller and headless WebUI in one image, no official counterpart.
+constexpr char OTA_DISPLAY_FIRMWARE[] = "gemilaimate-compact-standalone-firmware.bin";
+constexpr char OTA_VANILLA_DISPLAY_FIRMWARE[] = "";
+#elif defined(GUITION_JC3636W518C)
 // No official GaggiMate image runs on this board, so no rollback to it.
 constexpr char OTA_DISPLAY_FIRMWARE[] = "gemilaimate-guition-jc3636w518c-firmware.bin";
 constexpr char OTA_VANILLA_DISPLAY_FIRMWARE[] = "";
@@ -52,6 +56,7 @@ class WebUIPlugin : public Plugin {
     // OTA requests arrive over the WebSocket but are executed here, where GitHubOTA lives
     void handleOTASettings(JsonDocument &request);
     void handleOTAStart(JsonDocument &request);
+    bool updateAllowed() const;
 
     // HTTP handlers
     // Serves the web UI from the firmware-embedded, memory-mapped flash blob

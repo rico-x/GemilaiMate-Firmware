@@ -234,6 +234,10 @@ msgstr "Несколько профилей предварительно уст�
 msgid "A given alpha behaves faster in time at 80 SPS because it is applied more often. Tune the two alpha values independently for your installed sample rate. Changing sample rate resets both values to 0.80 at 10 SPS or 0.40 at 80 SPS as sensible starting points."
 msgstr "Данная альфа ведет себя быстрее во времени при скорости 80 SPS, потому что она применяется чаще. Настройте два значения альфа независимо для установленной частоты дискретизации. Изменение частоты дискретизации сбрасывает оба значения до 0,80 при 10 SPS или 0,40 при 80 SPS в качестве разумной отправной точки."
 
+#: src/components/DeviceNotices.jsx
+msgid "A restart does not clear it. Disconnect the machine and USB from power and check the temperature sensor and the heater relay before using it again."
+msgstr "Перезапуск её не сбрасывает. Отключите машину и USB от питания, затем проверьте датчик температуры и реле нагревателя."
+
 #: src/components/SmartDoseControl.jsx
 msgid "Accept current scale weight as dose"
 msgstr "Принять текущий вес на весах как дозу"
@@ -1123,6 +1127,10 @@ msgstr "Коэффициент коммутации"
 msgctxt "panel view"
 msgid "Compact"
 msgstr "Компактный"
+
+#: src/components/DeviceNotices.jsx
+msgid "Compact board not recognized, all outputs are off"
+msgstr "Плата Compact не опознана, все выходы выключены"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Compact mode is on — click to show the full panel"
@@ -3852,6 +3860,10 @@ msgstr "Не подключен к Wi-Fi"
 msgid "Not detected"
 msgstr "Не обнаружено"
 
+#: src/components/DeviceNotices.jsx
+msgid "Not done: Compact writes its memory only between processes. Try again when the current one has finished."
+msgstr "Не выполнено: Compact записывает память только между процессами. Повторите, когда текущий завершится."
+
 #: src/utils/pumpFlowCalibration.js
 msgid "Not enough samples for tp={targetPressure} bar (Measure phase). Was the valve closed enough to reach {targetPressure} bar?"
 msgstr "Недостаточно замеров для {targetPressure} бар в фазе измерения. Был ли клапан прикрыт достаточно, чтобы давление достигло {targetPressure} бар?"
@@ -4777,6 +4789,10 @@ msgstr "Режим давления насоса (функция PRO)"
 msgid "Pump Slip Coefficients"
 msgstr "Коэффициенты проскальзывания насоса"
 
+#: src/components/DeviceNotices.jsx
+msgid "Pump, valves and heaters were switched off"
+msgstr "Насос, клапаны и нагреватели выключены"
+
 #: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMetricCards.jsx
@@ -5124,6 +5140,7 @@ msgstr "Обнулить счётчики"
 msgid "Reset Defaults"
 msgstr "Восстановить значения по умолчанию"
 
+#: src/components/DeviceNotices.jsx
 #: src/pages/SetupWizard/index.jsx
 msgid "Restart"
 msgstr "Перезапустить"
@@ -6539,6 +6556,10 @@ msgstr "Температура (℃)"
 msgid "Temperature (0 = Default)"
 msgstr "Температура (0 = по умолчанию)"
 
+#: src/components/DeviceNotices.jsx
+msgid "Temperature fault, all outputs are off"
+msgstr "Авария по температуре, все выходы выключены"
+
 #: src/components/ExtendedProfileChart.jsx
 msgid "Temperature History"
 msgstr "История температуры"
@@ -6641,6 +6662,10 @@ msgstr "Для служебных профилей график скрыт"
 msgid "The configured or inferred scale delay is unusually high. Review the scale-delay setting before relying on predictive weight stops."
 msgstr "Заданная или определённая автоматически задержка весов необычно велика. Проверьте эту настройку перед использованием остановки по прогнозируемой массе."
 
+#: src/components/DeviceNotices.jsx
+msgid "The control logic did not respond for {seconds} s. The outputs stay off until a restart."
+msgstr "Логика управления не отвечала {seconds} с. Выходы останутся выключенными до перезапуска."
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The controller is not connected yet."
 msgstr "Контроллер еще не подключен."
@@ -6684,6 +6709,10 @@ msgstr "Измельчитель достигает GemilaiMate по этому 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The heater runs at full power for up to 10 seconds. The test passes as soon as the boiler temperature has risen by a few degrees, which can take up to 30 more seconds on a larger boiler."
 msgstr "Нагреватель работает на полной мощности до 10 секунд. Тест считается успешным, как только температура котла поднимется на несколько градусов, что может занять до 30 секунд на более крупном котле."
+
+#: src/components/DeviceNotices.jsx
+msgid "The ID divider reads {millivolts} mV (ID {boardId}), ID 4 is expected. Disconnect power and check resistors R7 and R8 and the firmware variant."
+msgstr "На делителе ID {millivolts} мВ (ID {boardId}), ожидается ID 4. Отключите питание и проверьте резисторы R7 и R8 и вариант прошивки."
 
 #: src/app/appSettings.js
 msgid "The machine has been in steam mode for 5 minutes."
@@ -6737,6 +6766,10 @@ msgstr "Насос работает с закрытым трехходовым �
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The relay contacts are not read back. With the JP1 jumper off or a failed relay the stock board keeps the loads even when the command is on: listen for the relay click."
 msgstr "Положение контактов реле не контролируется. При снятой перемычке JP1 или неисправном реле нагрузки остаются у штатной платы, даже если команда «включить»: прислушайтесь к щелчку реле."
+
+#: src/components/DeviceNotices.jsx
+msgid "The restart was refused. Put Compact in standby and try again."
+msgstr "Перезапуск отклонён. Переведите Compact в режим ожидания и повторите."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "The scale was found, but the Bluetooth connection failed. Try again or restart the scale."
@@ -7131,6 +7164,10 @@ msgid "Update failed"
 msgstr "Обновление не выполнено"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Update firmware"
+msgstr "Обновить прошивку"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Update Headless"
 msgstr "Обновить модуль без дисплея"
 
@@ -7141,6 +7178,10 @@ msgstr "Обновляется раз в 2 с. Обнулите счётчики
 #: src/app/AppSettings.jsx
 msgid "Updates"
 msgstr "Обновления"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Updates install only in standby, with all outputs off. If the new version does not start properly, a restart returns the previous one."
+msgstr "Обновление ставится только в режиме ожидания, все выходы при этом выключены. Если новая версия не запустится нормально, перезапуск вернёт предыдущую."
 
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Updating"

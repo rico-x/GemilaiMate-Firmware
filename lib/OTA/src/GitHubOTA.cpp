@@ -56,9 +56,9 @@ constexpr size_t RELEASE_LIST_MAX_PAGES = 5;
 } // namespace
 
 GitHubOTA::GitHubOTA(const String &displayVersion, bool nightly, const String &displayAsset, const String &vanillaAsset,
-                     const phase_callback_t &phaseCallback, const progress_callback_t &progressCallback)
+                     const phase_callback_t &phaseCallback, const progress_callback_t &progressCallback, bool separateController)
     : displayVersion(displayVersion), displayAsset(displayAsset), vanillaAsset(vanillaAsset), nightly(nightly),
-      _phase_callback(phaseCallback), _progress_callback(progressCallback) {
+      separateController(separateController), _phase_callback(phaseCallback), _progress_callback(progressCallback) {
     _wifi_client.setCACertBundle(gm_ca_bundle);
     if (vanillaAsset.length())
         vanillaRelease = Release{gm_ota::vanillaBaseVersion.data(),
@@ -150,7 +150,7 @@ void GitHubOTA::checkForUpdates() {
         channel = nightly;
     }
     auto display = checkRelease(false, channel);
-    auto controller = checkRelease(true, channel);
+    auto controller = separateController ? checkRelease(true, channel) : Release{};
     Release vanilla;
     // The release list is ~240 KB, so it is read once after start and then every few hours. Without it the previous
     // target stays: the base release after a restart, or what was found before.
@@ -336,20 +336,16 @@ bool GitHubOTA::flashDisplayFirmware(const String &url, const String &sha256) {
         return false;
     }
     // A valid image for another display board must not boot: the GUITION panel and the LilyGo/AMOLED/Waveshare
-    // panels need different firmware, and the official GaggiMate image knows no GUITION driver.
+    // panels need different firmware, the official GaggiMate image knows no GUITION driver, and only a Compact
+    // Standalone image controls the machine.
     static_assert(sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t) + sizeof(esp_app_desc_t) ==
                       gm_ota::IMAGE_TARGET_OFFSET,
                   "image layout");
-#if defined(GUITION_JC3636W518C)
-    constexpr bool guitionDevice = true;
-#else
-    constexpr bool guitionDevice = false;
-#endif
     uint8_t target[gm_ota::IMAGE_TARGET_SIZE] = {};
     err = esp_partition_read(partition, gm_ota::IMAGE_TARGET_OFFSET, target, sizeof(target));
-    if (err != ESP_OK || !gm_ota::imageFitsDevice(target, sizeof(target), guitionDevice)) {
-        ESP_LOGE(TAG, "Image is for another display board (%s), keeping the running firmware",
-                 gm_ota::isGuitionImage(target, sizeof(target)) ? "GUITION JC3636W518C" : "not GUITION");
+    if (err != ESP_OK || !gm_ota::imageFitsDevice(target, sizeof(target), gm_ota::DEVICE_TARGET)) {
+        ESP_LOGE(TAG, "Image is for another board (%.*s), keeping the running firmware", static_cast<int>(sizeof(target)),
+                 gm_ota::isMarkedImage(target, sizeof(target)) ? reinterpret_cast<const char *>(target) : "no target");
         return false;
     }
     err = esp_ota_set_boot_partition(partition);

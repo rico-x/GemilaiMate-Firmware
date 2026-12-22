@@ -151,9 +151,16 @@ void Controller::setup() {
 #endif
     this->onScreenReady();
 
+#ifdef GM_COMPACT_STANDALONE
+    // Heaters and pump stop when this task falls silent for 5 s: a slow web request (AsyncTCP, 10) must not hold it up.
+    constexpr UBaseType_t LOGIC_PRIORITY = 11;
+    settings.setWriteHold([this] { return isActive(); });
+#else
+    constexpr UBaseType_t LOGIC_PRIORITY = 3;
+#endif
     updateLastAction();
-    if (xTaskCreatePinnedToCore(loopLogicTask, "Controller::loopLogic", configMINIMAL_STACK_SIZE * 6, this, 3, &logicTaskHandle,
-                                0) != pdPASS) {
+    if (xTaskCreatePinnedToCore(loopLogicTask, "Controller::loopLogic", configMINIMAL_STACK_SIZE * 6, this, LOGIC_PRIORITY,
+                                &logicTaskHandle, 0) != pdPASS) {
         ESP_LOGE(LOG_TAG, "Cannot start process logic");
 #ifdef GM_COMPACT_STANDALONE
         abort();
@@ -177,7 +184,12 @@ void Controller::connect() {
     setupWifi();
     setupBluetooth();
     pluginManager->on("ota:update:start", [this](Event const &) { this->updating = true; });
-    pluginManager->on("ota:update:end", [this](Event const &) { this->updating = false; });
+    pluginManager->on("ota:update:end", [this](Event const &) {
+        this->updating = false;
+#ifdef GM_COMPACT_STANDALONE
+        requestStateResend(); // the hardware half refused every command meanwhile
+#endif
+    });
 
     updateLastAction();
     initialized = true;
@@ -512,10 +524,17 @@ void Controller::onSystemInfo(const char *hardware, const char *version, uint32_
 
     if (!loaded) {
         loaded = true;
-        if (!mismatch && settings.getStartupMode() == MODE_STANDBY)
+#ifdef GM_COMPACT_STANDALONE
+        // Two boards: a display restart is not a machine restart. Here every reset is one, so only a power-on may start
+        // heating by itself; after a crash, a watchdog, a brownout or a requested restart the user decides.
+        const int startupMode = esp_reset_reason() == ESP_RST_POWERON ? settings.getStartupMode() : MODE_STANDBY;
+#else
+        const int startupMode = settings.getStartupMode();
+#endif
+        if (!mismatch && startupMode == MODE_STANDBY)
             activateStandby();
         pluginManager->trigger("controller:ready");
-        setMode(settings.getStartupMode());
+        setMode(startupMode);
     }
     pluginManager->trigger("controller:bluetooth:connect");
 }
@@ -857,8 +876,18 @@ String Controller::getSystemStateMessage() const {
         return systemInfo.protocolVersion > gm_proto::PROTOCOL_VERSION ? "Version mismatch, update display"
                                                                        : "Version mismatch, update controller";
     case SYSTEM_ERROR:
+#ifdef GM_COMPACT_STANDALONE
+        if (error == ERROR_CODE_RUNAWAY)
+            return "Temperature error, disconnect power"; // kept across a restart (RetainedFault)
+#endif
         return error == ERROR_CODE_RUNAWAY ? "Temperature error, restart..." : "Unknown error";
     case SYSTEM_WAITING_CONTROLLER:
+#ifdef GM_COMPACT_STANDALONE
+        if (local_session::status.boardRejected())
+            return "Board not recognized, outputs off";
+        if (local_session::status.stop() == LocalStatus::Stop::Stalled)
+            return "Outputs switched off, restart...";
+#endif
         return "Waiting for controller...";
     case SYSTEM_STARTING:
         return "Starting...";

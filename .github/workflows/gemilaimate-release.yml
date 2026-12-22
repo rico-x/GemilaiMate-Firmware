@@ -44,18 +44,21 @@ jobs:
         run: |
           pip install platformio
           bash scripts/build_webui.sh
-          pio run -e display -e display-headless -e display-headless-8m -e display-guition-jc3636w518c
+          pio run -e display -e display-headless -e display-headless-8m -e display-guition-jc3636w518c -e compact-standalone
+          python3 scripts/check_compact_standalone.py
           mkdir release
           cp .pio/build/display/firmware.bin release/gemilaimate-display-firmware.bin
           cp .pio/build/display-headless/firmware.bin release/gemilaimate-headless-firmware.bin
           cp .pio/build/display-headless-8m/firmware.bin release/gemilaimate-headless-8m-firmware.bin
           cp .pio/build/display-guition-jc3636w518c/firmware.bin release/gemilaimate-guition-jc3636w518c-firmware.bin
+          cp .pio/build/compact-standalone/firmware.bin release/gemilaimate-compact-standalone-firmware.bin
           bash scripts/write_release_manifest.sh release
           # Displays reject a stable manifest whose version differs from the release tag.
           [[ "$(cat release/version.txt)" == "v${GITHUB_REF_NAME#gemilaimate-v}" ]]
           python3 scripts/package_usb_install.py release display=gemilaimate-display \
             display-headless=gemilaimate-headless display-headless-8m=gemilaimate-headless-8m \
-            display-guition-jc3636w518c=gemilaimate-guition-jc3636w518c
+            display-guition-jc3636w518c=gemilaimate-guition-jc3636w518c \
+            compact-standalone=gemilaimate-compact-standalone
           cp "docs/releases/$GITHUB_REF_NAME.md" release/release-notes.md
           (cd release && sha256sum ./*.bin ./*.zip manifest.txt > SHA256SUMS)
       - uses: actions/upload-artifact@v7

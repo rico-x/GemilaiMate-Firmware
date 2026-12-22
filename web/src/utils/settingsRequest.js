@@ -1,3 +1,5 @@
+import { noteDeviceBusy } from './deviceBusy.js';
+
 // Bound the complete response, including JSON decoding. A stalled keep-alive
 // connection must not leave settings controls disabled indefinitely.
 export async function requestJson(url, options = {}, timeoutMs = 10000) {
@@ -10,7 +12,10 @@ export async function requestJson(url, options = {}, timeoutMs = 10000) {
       signal: controller.signal,
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data?.error || 'Could not save or read settings.');
+    if (!response.ok) {
+      noteDeviceBusy(data?.error);
+      throw new Error(data?.error || 'Could not save or read settings.');
+    }
     return data;
   } catch (error) {
     if (controller.signal.aborted) {

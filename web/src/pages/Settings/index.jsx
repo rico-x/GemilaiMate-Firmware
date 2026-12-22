@@ -1,5 +1,6 @@
 import { confirmProfileApply, waitForMachineHardware } from '../../utils/machineProfiles.js';
 import { requestSettings } from '../../utils/settingsRequest.js';
+import { DEVICE_BUSY } from '../../utils/deviceBusy.js';
 import { faFileExport } from '@fortawesome/free-solid-svg-icons/faFileExport';
 import { faFileImport } from '@fortawesome/free-solid-svg-icons/faFileImport';
 import { faEllipsisVertical } from '@fortawesome/free-solid-svg-icons/faEllipsisVertical';
@@ -430,11 +431,13 @@ export function Settings() {
         setImportedKeys(new Set());
       } catch (error) {
         console.error('Failed to save settings:', error);
-        window.alert(
-          error.message === 'compact_standby_required'
-            ? t`Settings were not saved. Put Compact in standby before restarting or choose Save.`
-            : error.message,
-        );
+        // A busy device is already explained by DeviceNotices.
+        if (error.message !== DEVICE_BUSY)
+          window.alert(
+            error.message === 'compact_standby_required'
+              ? t`Settings were not saved. Put Compact in standby before restarting or choose Save.`
+              : error.message,
+          );
       } finally {
         setSubmitting(false);
       }
