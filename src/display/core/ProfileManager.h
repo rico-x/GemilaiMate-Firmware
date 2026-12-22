@@ -3,6 +3,7 @@
 #define PROFILEMANAGER_H
 #include "PluginManager.h"
 #include <FS.h>
+#include <display/core/ProfileFileCache.h>
 #include <display/core/Settings.h>
 #include <display/core/utils.h>
 #include <display/models/profile.h>
@@ -48,9 +49,14 @@ class ProfileManager {
     // LittleFS cannot replace a file another task has open: the display reads profiles while the web UI saves them. Held only
     // while a profile file is open, renamed or removed, never across a call to another public method.
     std::mutex _fileMutex;
+    // Only saveProfile() and deleteProfile() change the files, both drop their entry. What depends on the settings (order,
+    // selection, favorites) is not in the files. Guarded by _fileMutex.
+    ProfileFileCache _fileCache;
     bool ensureDirectory() const;
     String profilePath(const String &uuid) const;
     String profileBackupPath(const String &uuid) const;
+    // Parses a profile from the cache, or from its file and caches it. The caller holds _fileMutex.
+    bool readProfile(const String &uuid, JsonDocument &doc);
     // Puts a fully written temp file in place of a profile; FAT keeps the old file as a backup until the swap succeeds.
     bool replaceProfileFile(const String &tmpPath, const String &path, const String &backupPath);
     // Restores a profile whose replacement was interrupted between moving it aside and renaming the new file.
