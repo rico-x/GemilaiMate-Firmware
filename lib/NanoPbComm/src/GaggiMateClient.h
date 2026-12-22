@@ -71,11 +71,11 @@ class GaggiMateClient {
     // Firmware transfer for the active link; BLE while searching, which also covers OTA-only legacy controllers.
     OtaSender *getOtaSender();
 
-    // Forget the paired controller so the display can pair to a different one.
+    // Forget the paired controller so the display can pair to a different one; `skip` as in BleClientTransport.
 #ifdef GM_COMPACT_STANDALONE
-    void clearBonds() {}
+    void clearBonds(bool skip = true) {}
 #else
-    void clearBonds() { _ble.clearBonds(); }
+    void clearBonds(bool skip = true) { _ble.clearBonds(skip); }
 #endif
 
     // EWMA-smoothed send->ACK round-trip (ms); hasLatency() is false until the first ACK of a link.

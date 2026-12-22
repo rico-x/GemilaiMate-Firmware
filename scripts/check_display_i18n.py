@@ -63,7 +63,7 @@ def check(root):
         "gm_display_tr_count(": 2,
         "gm_display_tr_units(": 15,
         "gm_display_tr(evalTextProperty(": 3,
-        "gm_display_set_localized_label(obj, ": 9,
+        "gm_display_set_localized_label(obj, ": 10,
     }
     for snippet, count in required.items():
         found = screens.count(snippet)

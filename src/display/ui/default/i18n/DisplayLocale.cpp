@@ -52,6 +52,8 @@ constexpr Translation translations[] = {
     {"Unknown error", "Неизвестная ошибка"},
     {"Waiting for controller...", "Ожидание контроллера…"},
     {"Starting...", "Запуск…"},
+    {"Pair new controller", "Новый контроллер"},
+    {"Looking for a controller...", "Поиск контроллера…"},
     // Warning labels share a 240 px wide, 160 px high box (18 px font) on the brew confirm screen:
     // each must fit one line so several active warnings stay visible. Measure new wording before changing it.
     {"Water tank low", "Мало воды в баке"},

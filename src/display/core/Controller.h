@@ -86,6 +86,11 @@ class Controller {
     // Forgets the paired controller on the next loop pass, so the display pairs with another one. Any task may ask; anything
     // but None means refused.
     ForgetBlocker requestForgetController();
+    // For the button of the waiting screen: drops the pairing and takes the next controller found. The previous one counts
+    // too, so a stray tap while it restarts does no harm. Does nothing once a controller is linked. Any task may ask.
+    void pairNextController() { pairNextPending = true; }
+    // From that request until a controller links.
+    bool isPairingNext() const { return pairingNext; }
     bool isVolumetricAvailable() const;
     bool isSDCard() const { return sdcard; }
     virtual float getTargetPressure() const { return targetPressure; }
@@ -336,6 +341,8 @@ class Controller {
     static const unsigned long STATE_SETTLE_RESEND_MS = 5000;
     void requestStateResend() { stateResendPending = true; }
     std::atomic<bool> forgetControllerPending{false}; // set by requestForgetController(), serviced in loop()
+    std::atomic<bool> pairNextPending{false};         // set by pairNextController(), serviced in loop()
+    std::atomic<bool> pairingNext{false};
     ForgetBlocker getForgetBlocker() const;
 
     // BLE connection-interval priority: tight while a process runs, relaxed when
