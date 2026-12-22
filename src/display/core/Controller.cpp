@@ -338,6 +338,7 @@ void Controller::setupBluetooth() {
         endStaleProcess();
         if (connected) {
             waitingForController = false;
+            pairingNext = false;
             applyConnectionPriority(true);
             requestStateResend();
         } else if (initialized) {
@@ -696,6 +697,11 @@ void Controller::loop() {
         // Here and not in the web request: connecting runs on this task too. Checked again, a shot may have started since.
         if (forgetControllerPending.exchange(false) && getForgetBlocker() == ForgetBlocker::None)
             comms.clearBonds();
+        if (pairNextPending.exchange(false) && getSystemState() == SYSTEM_WAITING_CONTROLLER) {
+            pairingNext = true;
+            comms.clearBonds(false);
+            pluginManager->trigger("controller:bluetooth:waiting"); // the screen answers the tap at once
+        }
         comms.loop(); // drive the comms send pump + retransmit
         // Stop + tare go out on the fast interval; the switch back starts only once the link is quiet (or after a cap).
         if (relaxPending && (comms.isIdle() || millis() - relaxRequestedAt > RELAX_TIMEOUT_MS)) {
@@ -873,7 +879,14 @@ SystemState Controller::getSystemState() const {
         return SYSTEM_AUTOTUNING;
     if (systemInfo.protocolMismatch)
         return SYSTEM_PROTOCOL_MISMATCH;
-    if (isErrorState())
+#ifdef GM_COMPACT_STANDALONE
+    const bool faulted = isErrorState(); // the board's own fault outranks a stopped local link
+#else
+    // Kept while the link is down, but a controller that is off or being replaced is waited for, not reported as faulty.
+    // Every controller sends its state again once it links.
+    const bool faulted = isErrorState() && comms.isConnected();
+#endif
+    if (faulted)
         return SYSTEM_ERROR;
     if (!comms.isConnected())
         return loaded || waitingForController ? SYSTEM_WAITING_CONTROLLER : SYSTEM_STARTING; // lost vs never had it
@@ -902,7 +915,7 @@ String Controller::getSystemStateMessage() const {
         if (local_session::status.stop() == LocalStatus::Stop::Stalled)
             return "Outputs switched off, restart...";
 #endif
-        return "Waiting for controller...";
+        return isPairingNext() ? "Looking for a controller..." : "Waiting for controller...";
     case SYSTEM_STARTING:
         return "Starting...";
     default:

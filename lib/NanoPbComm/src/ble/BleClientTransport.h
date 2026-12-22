@@ -20,8 +20,9 @@ class BleClientTransport : public Transport, public NimBLEAdvertisedDeviceCallba
     void disconnect();
 
     // Forget the paired controller so the display can pair to a different one. The forgotten one still holds the pairing and
-    // keeps calling this display, so it is skipped until another controller is paired or the display restarts.
-    void clearBonds();
+    // keeps calling this display, so it is skipped until another controller is paired or the display restarts. Without
+    // `skip` it may pair again, whichever controller is found first.
+    void clearBonds(bool skip = true);
 
     // Off = no scanning and no new connection; used while another link carries the session.
     void setSearchEnabled(bool enabled);

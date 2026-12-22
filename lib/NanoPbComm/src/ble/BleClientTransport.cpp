@@ -235,14 +235,17 @@ void BleClientTransport::savePairedPeer(const NimBLEAddress &address) {
     ESP_LOGI(LOG_TAG, "Locked to controller %s", address.toString().c_str());
 }
 
-void BleClientTransport::clearBonds() {
+void BleClientTransport::clearBonds(bool skip) {
     // Set before the link goes down: onDisconnect() restarts the scan at once, on the BLE task.
     if (_havePairedPeer || (_client && _client->isConnected())) {
-        _forgottenPeer = _havePairedPeer ? _pairedPeer : _serverAddress;
-        _haveForgottenPeer = true;
+        const NimBLEAddress peer = _havePairedPeer ? _pairedPeer : _serverAddress;
+        if (skip) {
+            _forgottenPeer = peer;
+            _haveForgottenPeer = true;
+        }
         _havePairedPeer = false;
         // Only forget the controller; bonds a BLE scale may hold stay intact.
-        NimBLEDevice::deleteBond(_forgottenPeer);
+        NimBLEDevice::deleteBond(peer);
     }
     Preferences prefs;
     if (prefs.begin(NVS_NAMESPACE, false)) {
