@@ -30,8 +30,9 @@ class GitHubOTA {
     };
 
     // vanillaAsset: the official GaggiMate image for this display variant, empty when GaggiMate has none.
+    // separateController: false when the controller is part of the display image (Compact Standalone), nothing to check.
     GitHubOTA(const String &displayVersion, bool nightly, const String &displayAsset, const String &vanillaAsset,
-              const phase_callback_t &phaseCallback, const progress_callback_t &progressCallback);
+              const phase_callback_t &phaseCallback, const progress_callback_t &progressCallback, bool separateController = true);
 
     void init();
     void checkForUpdates();
@@ -66,6 +67,7 @@ class GitHubOTA {
     Release vanillaRelease;
     Release controllerRelease;
     bool nightly;
+    const bool separateController;
     bool imageChanged = false; // the last display flash got other bytes than the release listed
     static constexpr unsigned long VANILLA_CHECK_INTERVAL_MS = 6UL * 60 * 60 * 1000;
     bool vanillaChecked = false;

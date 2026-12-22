@@ -11,6 +11,7 @@
 #include <display/models/profile.h>
 #include <display/plugins/BLEScalePlugin.h>
 #include <display/plugins/ShotHistoryPlugin.h>
+#include <display/util/WebActivity.h>
 #include <display/webassets/web_ui_manifest.h>
 #include <esp32-hal-psram.h>
 #include <esp_core_dump.h>
@@ -22,6 +23,9 @@
 #include <mbedtls/platform.h>
 #include <vector>
 #include <version.h>
+#ifdef GM_COMPACT_STANDALONE
+#include <LocalSession.h>
+#endif
 
 static WebUIPlugin *g_webUIPlugin = nullptr;
 
@@ -44,6 +48,11 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
     this->controller = _controller;
     this->profileManager = _controller->getProfileManager();
     this->pluginManager = _pluginManager;
+#ifdef GM_COMPACT_STANDALONE
+    constexpr bool separateController = false; // the controller is part of this image
+#else
+    constexpr bool separateController = true;
+#endif
     this->ota = new GitHubOTA(
         BUILD_GIT_VERSION, controller->getSettings().getOTAChannel() == "nightly", OTA_DISPLAY_FIRMWARE,
         OTA_VANILLA_DISPLAY_FIRMWARE,
@@ -54,7 +63,8 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
         [this](uint8_t phase, int progress) {
             pluginManager->trigger("ota:update:progress", "progress", progress);
             updateOTAProgress(phase, progress);
-        });
+        },
+        separateController);
     pluginManager->on("controller:wifi:connect", [this](Event const &event) {
         apMode = event.getInt("AP");
         start();
@@ -66,23 +76,33 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
     pluginManager->on("controller:wifi:disconnect", [this](Event const &) {
         wsHandler.cleanupClients(); // drop dead websocket clients; keep the listener up
     });
+#ifndef GM_COMPACT_STANDALONE
     pluginManager->on("controller:ready", [this](Event const &) {
         ota->setControllerVersion(controller->getSystemInfo().version);
         ota->init();
     });
+#endif
     wsHandler.setup(controller, pluginManager);
     wsHandler.onOtaSettings([this](JsonDocument &request) { handleOTASettings(request); });
     wsHandler.onOtaStart([this](JsonDocument &request) { handleOTAStart(request); });
     wsHandler.setUpdateAvailableProvider([this] { return ota->isUpdateAvailable() || ota->isUpdateAvailable(true); });
-
     setupServer();
+}
+
+// Compact Standalone writes the flash its heaters and pump run from: only in standby, never over a latched fault.
+bool WebUIPlugin::updateAllowed() const {
+#ifdef GM_COMPACT_STANDALONE
+    return controller->canUpdateStandalone();
+#else
+    return !controller->isActive();
+#endif
 }
 
 void WebUIPlugin::loop() {
     const auto pendingUpdate = updateComponent.load();
     if (pendingUpdate != UpdateComponent::None) {
         const bool updateController = pendingUpdate == UpdateComponent::Controller;
-        if (controller->isActive()) {
+        if (!updateAllowed()) {
             updateOTAProgress(PHASE_FAILED, 0);
         } else {
             String version, sha256;
@@ -92,10 +112,16 @@ void WebUIPlugin::loop() {
                 sha256 = updateSha256;
             }
             pluginManager->trigger("ota:update:start", "component", updateController ? "controller" : "display");
+#ifdef GM_COMPACT_STANDALONE
+            local_session::beginUpdate(); // every output off, and commands refused until the restart
+#endif
             if (pendingUpdate == UpdateComponent::VanillaDisplay)
                 ota->installVanillaDisplay(version);
             else
                 ota->update(updateController, controller->getClientController()->getOtaSender(), version, sha256);
+#ifdef GM_COMPACT_STANDALONE
+            local_session::endUpdate();
+#endif
             pluginManager->trigger("ota:update:end");
             // Still running, so the update failed or only the controller changed: check again, which also offers
             // the newer build that replaced an image during the update.
@@ -172,6 +198,13 @@ void WebUIPlugin::serveWebAsset(AsyncWebServerRequest *request) {
 }
 
 void WebUIPlugin::setupServer() {
+    // Sustained downloads take all of core 0: Wi-Fi, lwIP and this server's task outrank everything else there. A pause per
+    // request leaves time for the shot recorder, the settings and the idle task that the task watchdog supervises.
+    server.addMiddleware([](AsyncWebServerRequest *, ArMiddlewareNext next) {
+        lastWebRequestMs = millis();
+        vTaskDelay(pdMS_TO_TICKS(2));
+        next();
+    });
     server.on("/connecttest.txt", [](AsyncWebServerRequest *request) {
         request->redirect("http://logout.net");
     }); // windows 11 captive portal workaround
@@ -202,6 +235,9 @@ void WebUIPlugin::setupServer() {
     server.on("/api/scales/scan", [this](AsyncWebServerRequest *request) { handleBLEScaleScan(request); });
     server.on("/api/scales/info", [this](AsyncWebServerRequest *request) { handleBLEScaleInfo(request); });
     server.on("/api/scales/forget", [this](AsyncWebServerRequest *request) { handleBLEScaleForget(request); });
+#ifndef GM_COMPACT_STANDALONE // the controller is on the same board
+    server.on("/api/controller/forget", [this](AsyncWebServerRequest *request) { handleControllerForget(request); });
+#endif
     FS *fs = &LittleFS;
     if (controller->isSDCard()) {
         fs = &SD_MMC;
@@ -328,9 +364,14 @@ void WebUIPlugin::handleOTAStart(JsonDocument &request) {
     const String component = request["cp"].as<String>();
     const String version = request["version"] | "";
     const String sha256 = request["sha256"] | "";
+#ifdef GM_COMPACT_STANDALONE
+    constexpr bool updateController = false; // one image: an old client asking for the controller is refused below
+    constexpr bool vanilla = false;
+#else
     const bool updateController = component == "controller";
     const bool vanilla = component == "vanilla-display";
-    if ((!updateController && !vanilla && component != "display") || controller->isActive()) {
+#endif
+    if ((!updateController && !vanilla && component != "display") || !updateAllowed()) {
         if (updateComponent.load() == UpdateComponent::None)
             updateOTAProgress(PHASE_FAILED, 0);
         return;
@@ -385,6 +426,12 @@ void WebUIPlugin::handleMachineProfiles(AsyncWebServerRequest *request) {
         request->send(503, "application/json", "{\"error\":\"Update in progress\"}");
         return;
     }
+#ifdef GM_COMPACT_STANDALONE
+    if (request->method() != HTTP_GET && controller->isActive()) { // see writesFiles() in WebSocketHandler.cpp
+        request->send(409, "application/json", R"({"error":"compact_busy"})");
+        return;
+    }
+#endif
     JsonDocument doc(&psramAllocator);
     String error;
     bool ok = false;
@@ -429,6 +476,18 @@ void WebUIPlugin::handleMachineProfiles(AsyncWebServerRequest *request) {
 }
 
 void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
+#ifdef GM_COMPACT_STANDALONE
+    // The answer reports the settings as stored, and storing them writes the flash.
+    if (request->method() == HTTP_POST && controller->isActive()) {
+        request->send(409, "application/json", R"({"error":"compact_busy"})");
+        return;
+    }
+    // A settings restart would also reset the board driving the pump and heaters.
+    if (request->method() == HTTP_POST && request->hasArg("restart") && !controller->canRestartStandalone()) {
+        request->send(409, "application/json", R"({"error":"compact_standby_required"})");
+        return;
+    }
+#endif
     const uint32_t previousHardwareHash = machineHardwareHash(controller->getSettings().getMachineHardware());
     // Dual-boiler fields are only exposed when the POST validator will accept them back.
     const bool hardwareSupported =
@@ -788,6 +847,9 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
         doc["steamRefillPostClearSeconds"] = settings.getSteamRefillPostClearSeconds();
         writeMachineHardware(doc.as<JsonObject>(), settings.getMachineHardware());
     }
+#ifdef GM_COMPACT_STANDALONE
+    doc["compactStandalone"] = true;
+#endif
     doc["startupMode"] = settings.getStartupMode() == MODE_BREW ? "brew" : "standby";
     doc["startupProfile"] = settings.getStartupProfile();
     doc["targetSteamTemp"] = settings.getTargetSteamTemp();
@@ -900,10 +962,14 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
     doc["autowakeupSchedules"] = serializeAutoWakeupSchedules(settings.getAutoWakeupSchedules());
     AsyncResponseStream *response = request->beginResponseStream("application/json");
     serializeJson(doc, *response);
-    request->send(response);
-
+    // send() only queues the answer until this handler returns. Restarting here lost it, and the browser reported a timeout
+    // for settings that had been saved. The connection is closed with the last bytes still on their way, hence the delay.
     if (request->method() == HTTP_POST && request->hasArg("restart"))
-        ESP.restart();
+        request->onDisconnect([] {
+            delay(500);
+            ESP.restart();
+        });
+    request->send(response);
 }
 
 void WebUIPlugin::handleBLEScaleList(AsyncWebServerRequest *request) {
@@ -948,6 +1014,19 @@ void WebUIPlugin::handleBLEScaleConnect(AsyncWebServerRequest *request) {
     request->send(response);
 }
 
+void WebUIPlugin::handleControllerForget(AsyncWebServerRequest *request) {
+    if (request->method() != HTTP_POST) {
+        request->send(404);
+        return;
+    }
+    const ForgetBlocker blocker = controller->requestForgetController();
+    if (blocker != ForgetBlocker::None) {
+        request->send(409, "application/json", String("{\"error\":\"") + forgetBlockerKey(blocker) + "\"}");
+        return;
+    }
+    request->send(200, "application/json", "{\"success\":true}");
+}
+
 void WebUIPlugin::handleBLEScaleForget(AsyncWebServerRequest *request) {
     if (request->method() != HTTP_POST) {
         request->send(404);
@@ -989,6 +1068,7 @@ void WebUIPlugin::updateOTAStatus() {
     Settings const &settings = controller->getSettings();
     JsonDocument doc(&psramAllocator);
     doc["tp"] = "res:ota-settings";
+#ifndef GM_COMPACT_STANDALONE
     const auto displayRelease = ota->getRelease(false);
     const auto controllerRelease = ota->getRelease(true);
     doc["splitChannels"] = true;
@@ -1022,6 +1102,16 @@ void WebUIPlugin::updateOTAStatus() {
         }
         doc["controllerProtocol"] = gm_ota::controllerProtocol;
     }
+#else
+    const auto release = ota->getRelease(false);
+    doc["standalone"] = true;
+    doc["splitChannels"] = false;
+    doc["latestDisplayVersion"] = release.version;
+    doc["displayUpdateAvailable"] = release.available;
+    doc["controllerUpdateAvailable"] = false;
+    if (release.sha256.length())
+        doc["latestDisplaySha256"] = release.sha256;
+#endif
     doc["displayVersion"] = BUILD_GIT_VERSION;
     doc["controllerVersion"] = controller->getSystemInfo().version;
     doc["hardware"] = controller->getSystemInfo().hardware;
@@ -1051,6 +1141,11 @@ void WebUIPlugin::updateOTAStatus() {
         doc["heapFree"] = static_cast<uint32_t>(free);
         doc["heapLargest"] = static_cast<uint32_t>(largest);
         doc["heapTotal"] = static_cast<uint32_t>(total);
+#ifdef GM_COMPACT_STANDALONE
+        doc["internalMinFree"] = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+        doc["psramFree"] = ESP.getFreePsram();
+        doc["psramTotal"] = ESP.getPsramSize();
+#endif
     }
     doc["controllerTaskHealth"] = controller->isTaskHealthy();
 #ifndef GAGGIMATE_HEADLESS

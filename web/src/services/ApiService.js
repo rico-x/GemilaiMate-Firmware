@@ -1,5 +1,6 @@
 import { createContext } from 'preact';
 import { parseWarningStates } from '../utils/warnings.js';
+import { DEVICE_BUSY, noteDeviceBusy } from '../utils/deviceBusy.js';
 import { signal } from '@preact/signals';
 import uuidv4 from '../utils/uuid.js';
 import { isApp } from '../app/platform.js';
@@ -132,6 +133,7 @@ export default class ApiService {
     } catch {
       return; // Discard malformed messages to avoid crashing the WS handler.
     }
+    noteDeviceBusy(message.error);
     const listeners = Object.values(this.listeners[message.tp] || {});
     if (message.tp === 'evt:status') {
       this._onStatus(message);
@@ -170,7 +172,9 @@ export default class ApiService {
           // Clean up the listener and cancel the timeout to free the closure.
           clearTimeout(timeoutId);
           this.off(returnType, listenerId);
-          resolve(response);
+          // Nothing was written: callers that ignore `error` must not go on as if it had been.
+          if (response.error === DEVICE_BUSY) reject(new Error(response.error));
+          else resolve(response);
         }
       });
 
@@ -229,6 +233,11 @@ export default class ApiService {
     );
     map('tf', 'targetFlow', v => v || 0);
     map('m', 'mode');
+    map('restartAllowed', 'restartAllowed');
+    map('maxPingGapMs', 'maxPingGapMs');
+    map('cs', 'outputStop', v =>
+      v ? { reason: v.r, boardId: v.id, millivolts: v.mv, silentMs: v.ms } : null,
+    );
     map('p', 'selectedProfile');
     map('puid', 'selectedProfileId');
     map('bt', 'brewTarget', v => !!v);

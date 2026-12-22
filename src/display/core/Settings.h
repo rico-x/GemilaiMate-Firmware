@@ -13,6 +13,7 @@
 #include <display/core/constants.h>
 #include <display/core/utils.h>
 #include <esp_err.h>
+#include <functional>
 #include <mutex>
 #include <vector>
 
@@ -106,6 +107,8 @@ class Settings {
 
     void batchUpdate(const SettingsCallback &callback);
     bool save(bool noDelay = false);
+    // Compact Standalone: while `hold` returns true the periodic flush waits; changed settings stay in RAM. Set once.
+    void setWriteHold(std::function<bool()> hold) { writeHold.store(new std::function<bool()>(std::move(hold))); }
     String getSaveError() const;
 
     // Controller hardware settings (applied at controller startup).
@@ -667,6 +670,11 @@ class Settings {
     Property<float> minPumpPower{registry, "p_mnp", 0.0f}; // gear pump floor while it has a setpoint, 0..1
 
     bool doSave();
+    bool writesHeld() const {
+        const auto *hold = writeHold.load();
+        return hold != nullptr && (*hold)();
+    }
+    std::atomic<const std::function<bool()> *> writeHold{nullptr}; // the flush task runs before the Controller sets it
     xTaskHandle taskHandle;
     [[noreturn]] static void loopTask(void *arg);
 };

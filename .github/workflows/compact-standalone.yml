@@ -1,0 +1,39 @@
+name: Compact Standalone
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  compact-standalone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install PlatformIO Core
+        run: pip install --upgrade platformio
+      - name: Test the local link, fault retention and output gate
+        run: |
+          pio test -e native -f test_compact_standalone
+          pio test -e native -f test_power_output_gate
+      - name: Build the web UI and the combined firmware
+        run: |
+          bash scripts/build_webui.sh
+          pio run -e compact-standalone
+      - name: Check the image, its layout and components
+        run: python3 scripts/check_compact_standalone.py

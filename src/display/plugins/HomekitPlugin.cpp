@@ -81,6 +81,12 @@ void HomekitPlugin::setup(Controller *controller, PluginManager *pluginManager) 
     pluginManager->on("boiler:currentTemperature:change", [this](Event const &event) {
         if (accessory == nullptr)
             return;
+#ifdef GM_COMPACT_STANDALONE
+        // Local samples come every 100 ms; every setVal notifies HomeKit, so keep the rate of a two-board machine.
+        if (millis() - lastTemperatureAt < 250)
+            return;
+        lastTemperatureAt = millis();
+#endif
         accessory->setCurrentTemperature(event.getFloat("value"));
     });
 

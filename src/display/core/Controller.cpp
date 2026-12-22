@@ -36,7 +36,10 @@
 #include <display/plugins/mDNSPlugin.h>
 #endif
 #include <display/util/PsramAllocator.h>
-#if defined(GAGGIMATE_HEADLESS)
+#if defined(GM_COMPACT_STANDALONE)
+#include <LocalSession.h>
+#include <standalone/StandaloneDriver.h>
+#elif defined(GAGGIMATE_HEADLESS)
 #include <display/drivers/HeadlessDriver.h>
 #elif defined(GUITION_JC3636W518C)
 #include <display/drivers/GuitionDriver.h> // board fixed at build time, no detection
@@ -114,7 +117,9 @@ void Controller::setup() {
 #ifndef GAGGIMATE_SIM // WiFi watchdogs and BLE scales are device-only
     pluginManager->registerPlugin(new NetworkWatchdogPlugin());
     pluginManager->registerPlugin(new WifiStaWatchdogPlugin());
+#ifndef GM_COMPACT_STANDALONE
     pluginManager->registerPlugin(new ImprovPlugin());
+#endif
 #endif
     pluginManager->registerPlugin(&ShotHistory);
 #ifndef GAGGIMATE_SIM
@@ -146,8 +151,21 @@ void Controller::setup() {
 #endif
     this->onScreenReady();
 
+#ifdef GM_COMPACT_STANDALONE
+    // Heaters and pump stop when this task falls silent for 5 s: a slow web request (AsyncTCP, 10) must not hold it up.
+    constexpr UBaseType_t LOGIC_PRIORITY = 11;
+    settings.setWriteHold([this] { return isActive(); });
+#else
+    constexpr UBaseType_t LOGIC_PRIORITY = 3;
+#endif
     updateLastAction();
-    xTaskCreatePinnedToCore(loopLogicTask, "Controller::loopLogic", configMINIMAL_STACK_SIZE * 6, this, 3, &logicTaskHandle, 0);
+    if (xTaskCreatePinnedToCore(loopLogicTask, "Controller::loopLogic", configMINIMAL_STACK_SIZE * 6, this, LOGIC_PRIORITY,
+                                &logicTaskHandle, 0) != pdPASS) {
+        ESP_LOGE(LOG_TAG, "Cannot start process logic");
+#ifdef GM_COMPACT_STANDALONE
+        abort();
+#endif
+    }
 }
 
 void Controller::onScreenReady() { screenReady = true; }
@@ -157,17 +175,27 @@ void Controller::onTargetToggle() { settings.setVolumetricTarget(!settings.isVol
 void Controller::onTargetChange(ProcessTarget target) { settings.setVolumetricTarget(target == ProcessTarget::VOLUMETRIC); }
 
 void Controller::connect() {
+#ifndef GM_COMPACT_STANDALONE
     lastPing = millis();
+#endif
     connectStartTime = millis();
     pluginManager->trigger("controller:startup");
 
     setupWifi();
     setupBluetooth();
     pluginManager->on("ota:update:start", [this](Event const &) { this->updating = true; });
-    pluginManager->on("ota:update:end", [this](Event const &) { this->updating = false; });
+    pluginManager->on("ota:update:end", [this](Event const &) {
+        this->updating = false;
+#ifdef GM_COMPACT_STANDALONE
+        requestStateResend(); // the hardware half refused every command meanwhile
+#endif
+    });
 
     updateLastAction();
     initialized = true;
+#ifdef GM_COMPACT_STANDALONE
+    local_session::start(comms); // callbacks, including onSystemInfo, are all installed now
+#endif
 }
 
 #if !defined(GAGGIMATE_HEADLESS) && !defined(GAGGIMATE_SIM) && !defined(GUITION_JC3636W518C)
@@ -199,7 +227,10 @@ void Controller::seedSDCard() {
 }
 
 void Controller::setupPanel() {
-#if defined(GAGGIMATE_HEADLESS)
+#if defined(GM_COMPACT_STANDALONE)
+    static StandaloneDriver compact;
+    driver = &compact;
+#elif defined(GAGGIMATE_HEADLESS)
     driver = HeadlessDriver::getInstance(); // no panel, only the board's SD slot and controller UART
     driver->init();
 #elif defined(GUITION_JC3636W518C)
@@ -284,11 +315,13 @@ static void parseFloatCsv(const String &csv, float *out, size_t count, float def
 }
 
 void Controller::setupBluetooth() {
+#ifndef GM_COMPACT_STANDALONE
     // Boards plugged onto the controller PCB also offer a wired link; whichever link connects first is used.
     if (driver->supportsUART()) {
         const UartConf uart = driver->getUARTConf();
         comms.enableUart(uart.rxPin, uart.txPin);
     }
+#endif
     comms.init("GPBLC");
     comms.onSendFailed([this]() { requestStateResend(); });
     comms.onConnectionChanged([this](bool connected) {
@@ -491,10 +524,17 @@ void Controller::onSystemInfo(const char *hardware, const char *version, uint32_
 
     if (!loaded) {
         loaded = true;
-        if (!mismatch && settings.getStartupMode() == MODE_STANDBY)
+#ifdef GM_COMPACT_STANDALONE
+        // Two boards: a display restart is not a machine restart. Here every reset is one, so only a power-on may start
+        // heating by itself; after a crash, a watchdog, a brownout or a requested restart the user decides.
+        const int startupMode = esp_reset_reason() == ESP_RST_POWERON ? settings.getStartupMode() : MODE_STANDBY;
+#else
+        const int startupMode = settings.getStartupMode();
+#endif
+        if (!mismatch && startupMode == MODE_STANDBY)
             activateStandby();
         pluginManager->trigger("controller:ready");
-        setMode(settings.getStartupMode());
+        setMode(startupMode);
     }
     pluginManager->trigger("controller:bluetooth:connect");
 }
@@ -653,6 +693,9 @@ void Controller::loop() {
     }
 
     if (initialized) {
+        // Here and not in the web request: connecting runs on this task too. Checked again, a shot may have started since.
+        if (forgetControllerPending.exchange(false) && getForgetBlocker() == ForgetBlocker::None)
+            comms.clearBonds();
         comms.loop(); // drive the comms send pump + retransmit
         // Stop + tare go out on the fast interval; the switch back starts only once the link is quiet (or after a cap).
         if (relaxPending && (comms.isIdle() || millis() - relaxRequestedAt > RELAX_TIMEOUT_MS)) {
@@ -781,6 +824,7 @@ void Controller::loopLogic() {
 
 void Controller::loopControl() {
     if (initialized) {
+#ifndef GM_COMPACT_STANDALONE
         unsigned long now = millis();
 
         // Keepalive: updateControl() only sends control deltas now, so a steady-state
@@ -791,8 +835,12 @@ void Controller::loopControl() {
             comms.sendPing();
             lastPing = now;
         }
-
+#endif
         updateControl();
+#ifdef GM_COMPACT_STANDALONE
+        if (comms.isConnected() && !systemInfo.protocolMismatch)
+            local_session::heartbeat.progress(millis());
+#endif
     }
 }
 
@@ -801,6 +849,17 @@ bool Controller::isUpdating() const { return updating; }
 bool Controller::isAutotuning() const { return autotuning; }
 
 bool Controller::isReady() const { return !isUpdating() && !isErrorState() && !isAutotuning() && isMachineHardwareReady(); }
+
+ForgetBlocker Controller::getForgetBlocker() const {
+    return findForgetBlocker(isUpdating(), isAutotuning(), isActive(), getMode() == MODE_STEAM);
+}
+
+ForgetBlocker Controller::requestForgetController() {
+    const ForgetBlocker blocker = getForgetBlocker();
+    if (blocker == ForgetBlocker::None)
+        forgetControllerPending = true;
+    return blocker;
+}
 
 const char *systemStateKey(SystemState state) {
     static const char *const KEYS[] = {"starting", "waiting", "ready", "updating", "autotuning", "mismatch", "error"};
@@ -831,8 +890,18 @@ String Controller::getSystemStateMessage() const {
         return systemInfo.protocolVersion > gm_proto::PROTOCOL_VERSION ? "Version mismatch, update display"
                                                                        : "Version mismatch, update controller";
     case SYSTEM_ERROR:
+#ifdef GM_COMPACT_STANDALONE
+        if (error == ERROR_CODE_RUNAWAY)
+            return "Temperature error, disconnect power"; // kept across a restart (RetainedFault)
+#endif
         return error == ERROR_CODE_RUNAWAY ? "Temperature error, restart..." : "Unknown error";
     case SYSTEM_WAITING_CONTROLLER:
+#ifdef GM_COMPACT_STANDALONE
+        if (local_session::status.boardRejected())
+            return "Board not recognized, outputs off";
+        if (local_session::status.stop() == LocalStatus::Stop::Stalled)
+            return "Outputs switched off, restart...";
+#endif
         return "Waiting for controller...";
     case SYSTEM_STARTING:
         return "Starting...";

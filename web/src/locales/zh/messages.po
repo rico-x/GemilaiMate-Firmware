@@ -234,6 +234,10 @@ msgstr "已预装几条曲线，让你立即开始使用，从经典的 9 bar �
 msgid "A given alpha behaves faster in time at 80 SPS because it is applied more often. Tune the two alpha values independently for your installed sample rate. Changing sample rate resets both values to 0.80 at 10 SPS or 0.40 at 80 SPS as sensible starting points."
 msgstr "在 80 SPS 下，相同的 alpha 值在时间上响应更快，因为它被更频繁地应用。请根据实际安装的采样率分别调整两个 alpha 值。更改采样率会将两个值重置为合理的起始值：10 SPS 时为 0.80，80 SPS 时为 0.40。"
 
+#: src/components/DeviceNotices.jsx
+msgid "A restart does not clear it. Disconnect the machine and USB from power and check the temperature sensor and the heater relay before using it again."
+msgstr "A restart does not clear it. Disconnect the machine and USB from power and check the temperature sensor and the heater relay before using it again."
+
 #: src/components/SmartDoseControl.jsx
 msgid "Accept current scale weight as dose"
 msgstr ""
@@ -413,6 +417,10 @@ msgstr "全部萃取"
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Alt Relay / SSR2 Function"
 msgstr "备用继电器 / SSR2 功能"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "An update is running. Wait until it has finished."
+msgstr "An update is running. Wait until it has finished."
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Analysis complete."
@@ -929,6 +937,7 @@ msgstr "无法连接 {name}"
 #: src/app/MachineSetup.jsx
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/components/VisualizerUploadModal.jsx
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
 #: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/MachineStep.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
@@ -1124,6 +1133,10 @@ msgctxt "panel view"
 msgid "Compact"
 msgstr "紧凑"
 
+#: src/components/DeviceNotices.jsx
+msgid "Compact board not recognized, all outputs are off"
+msgstr "Compact board not recognized, all outputs are off"
+
 #: src/pages/DashboardSettings/index.jsx
 msgid "Compact mode is on — click to show the full panel"
 msgstr "紧凑模式已开启 — 点击显示完整面板"
@@ -1205,6 +1218,11 @@ msgstr "连接到你的 GemilaiMate"
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Connected"
 msgstr "已连接"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgctxt "controller state"
+msgid "Connected"
+msgstr "Connected"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgctxt "scale state"
@@ -2470,6 +2488,14 @@ msgstr "有关如何使用和配置 GemilaiMate 的更多信息，请查阅我�
 msgid "Forget"
 msgstr "忘记"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Forget controller"
+msgstr "Forget controller"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Forget controller…"
+msgstr "Forget controller…"
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Forgetting..."
 msgstr "正在忘记..."
@@ -2489,6 +2515,10 @@ msgstr "碎片："
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Free Memory (Heap)"
 msgstr "可用内存（堆）"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Free PSRAM"
+msgstr "Free PSRAM"
 
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
@@ -2545,6 +2575,7 @@ msgid "GemilaiMate can connect to your smart home, grinder and more. Enable what
 msgstr "GemilaiMate 可以连接你的智能家居、磨豆机等。现在启用你需要的功能，之后也可以随时在设置中更改。"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
 msgid "GemilaiMate didn't accept the request. Check the connection and try again."
 msgstr "GemilaiMate 未接受该请求。请检查连接后重试。"
 
@@ -3161,6 +3192,10 @@ msgstr "正在加载曲线"
 msgid "Loading shot data..."
 msgstr "正在加载萃取数据..."
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Local"
+msgstr "Local"
+
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Local Browser Storage (WEB)"
 msgstr "本地浏览器存储 (WEB)"
@@ -3233,6 +3268,10 @@ msgstr "咖啡机配置"
 #: src/pages/SetupWizard/index.jsx
 msgid "Machine configuration required"
 msgstr "需要配置咖啡机"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Machine controller"
+msgstr "Machine controller"
 
 #: src/app/notifications.js
 msgid "Machine error"
@@ -3376,6 +3415,10 @@ msgstr "最大流量"
 msgid "Maximum Flow (0 = Ignore)"
 msgstr "最大流量（0 = 忽略）"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Maximum ping interval"
+msgstr "Maximum ping interval"
+
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Maximum Pressure"
 msgstr "最大压力"
@@ -3447,6 +3490,10 @@ msgstr "最小亮度"
 msgctxt "column type"
 msgid "Min/Max"
 msgstr "最小/最大"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Minimum free internal RAM"
+msgstr "Minimum free internal RAM"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Minimum Pump Power (0 - 1)"
@@ -3824,6 +3871,11 @@ msgstr "Not configured"
 msgid "Not connected"
 msgstr "未连接"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgctxt "controller state"
+msgid "Not connected"
+msgstr "Not connected"
+
 #: src/components/PumpFlowCalibration/Footer.jsx
 msgid "Not connected to the machine"
 msgstr "未连接到咖啡机"
@@ -3835,6 +3887,10 @@ msgstr "未连接 Wi-Fi"
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Not detected"
 msgstr "未检测到"
+
+#: src/components/DeviceNotices.jsx
+msgid "Not done: Compact writes its memory only between processes. Try again when the current one has finished."
+msgstr "Not done: Compact writes its memory only between processes. Try again when the current one has finished."
 
 #: src/utils/pumpFlowCalibration.js
 msgid "Not enough samples for tp={targetPressure} bar (Measure phase). Was the valve closed enough to reach {targetPressure} bar?"
@@ -4205,6 +4261,10 @@ msgstr "实体按钮"
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "PID Autotune"
 msgstr "PID 自动整定"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "PID autotuning is running. Wait until it has finished."
+msgstr "PID autotuning is running. Wait until it has finished."
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "PID Values"
@@ -4761,6 +4821,10 @@ msgstr "泵压力模式（PRO 功能）"
 msgid "Pump Slip Coefficients"
 msgstr "泵滑移系数"
 
+#: src/components/DeviceNotices.jsx
+msgid "Pump, valves and heaters were switched off"
+msgstr "Pump, valves and heaters were switched off"
+
 #: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMetricCards.jsx
@@ -5108,6 +5172,7 @@ msgstr "Reset counters"
 msgid "Reset Defaults"
 msgstr "恢复默认"
 
+#: src/components/DeviceNotices.jsx
 #: src/pages/SetupWizard/index.jsx
 msgid "Restart"
 msgstr "重启"
@@ -5593,6 +5658,10 @@ msgstr "设置已保存。检测到温度故障。请检查冲煮和蒸汽 NTC �
 #: src/utils/machineProfiles.js
 msgid "Settings saved. Temperature fault detected. Check the temperature sensor and its connection. Restart the controller and retry Apply Preset."
 msgstr "设置已保存。检测到温度故障。请检查温度传感器及其连接。重启控制器后重新尝试“应用预设”。"
+
+#: src/pages/Settings/index.jsx
+msgid "Settings were not saved. Put Compact in standby before restarting or choose Save."
+msgstr "Settings were not saved. Put Compact in standby before restarting or choose Save."
 
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Share"
@@ -6519,6 +6588,10 @@ msgstr "温度 (℃)"
 msgid "Temperature (0 = Default)"
 msgstr "温度（0 = 默认）"
 
+#: src/components/DeviceNotices.jsx
+msgid "Temperature fault, all outputs are off"
+msgstr "Temperature fault, all outputs are off"
+
 #: src/components/ExtendedProfileChart.jsx
 msgid "Temperature History"
 msgstr "温度历史"
@@ -6621,6 +6694,18 @@ msgstr "工具曲线不显示图表"
 msgid "The configured or inferred scale delay is unusually high. Review the scale-delay setting before relying on predictive weight stops."
 msgstr "已配置或推算的秤延迟异常偏高。在依赖预测重量停止之前，请检查秤延迟设置。"
 
+#: src/components/DeviceNotices.jsx
+msgid "The control logic did not respond for {seconds} s. The outputs stay off until a restart."
+msgstr "The control logic did not respond for {seconds} s. The outputs stay off until a restart."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The controller is connected by cable, the Bluetooth pairing is not in use."
+msgstr "The controller is connected by cable, the Bluetooth pairing is not in use."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The controller is forgotten. The display is looking for another one that is open for pairing. To return to the previous controller, restart the display."
+msgstr "The controller is forgotten. The display is looking for another one that is open for pairing. To return to the previous controller, restart the display."
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The controller is not connected yet."
 msgstr "控制器尚未连接。"
@@ -6640,6 +6725,14 @@ msgstr "The display has lost its connection to the controller. Temperature and p
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "The display has stopped sending readings. Readings are out of date."
 msgstr "The display has stopped sending readings. Readings are out of date."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The display is paired with another controller."
+msgstr "The display is paired with another controller."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The display works with one controller and remembers it. Forget it to pair the display with another one, for example after replacing the board."
+msgstr "The display works with one controller and remembers it. Forget it to pair the display with another one, for example after replacing the board."
 
 #: src/pages/Settings/index.jsx
 msgid "The file contains no known settings."
@@ -6665,6 +6758,10 @@ msgstr "磨豆机通过此地址访问 GemilaiMate，因此两者需处于同一
 msgid "The heater runs at full power for up to 10 seconds. The test passes as soon as the boiler temperature has risen by a few degrees, which can take up to 30 more seconds on a larger boiler."
 msgstr "加热器将以全功率运行最多 10 秒。锅炉温度上升几度后即通过测试，较大的锅炉可能还需要最多 30 秒。"
 
+#: src/components/DeviceNotices.jsx
+msgid "The ID divider reads {millivolts} mV (ID {boardId}), ID 4 is expected. Disconnect power and check resistors R7 and R8 and the firmware variant."
+msgstr "The ID divider reads {millivolts} mV (ID {boardId}), ID 4 is expected. Disconnect power and check resistors R7 and R8 and the firmware variant."
+
 #: src/app/appSettings.js
 msgid "The machine has been in steam mode for 5 minutes."
 msgstr "咖啡机已处于蒸汽模式 5 分钟。"
@@ -6677,6 +6774,14 @@ msgstr "咖啡机正忙，请稍后重试。"
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "咖啡机正忙。请停止正在运行的过程后重试。"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine is busy. Stop the shot, steam, water or grinding first."
+msgstr "The machine is busy. Stop the shot, steam, water or grinding first."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine is in steam mode. Switch to another mode first."
+msgstr "The machine is in steam mode. Switch to another mode first."
+
 #. placeholder {0}: selected.id
 #: src/utils/machineProfiles.js
 msgid "The machine profile {0} is not in this display's library. Import the profile file first."
@@ -6685,6 +6790,10 @@ msgstr "The machine profile {0} is not in this display's library. Import the pro
 #: src/pages/SetupWizard/index.jsx
 msgid "The machine restarts and connects to your network. Connect this device to {ssid} as well, then open <0>http://{host}</0> or scan the QR code on the machine's display."
 msgstr "咖啡机将重启并连接到你的网络。请将此设备也连接到 {ssid}，然后打开 <0>http://{host}</0> 或扫描咖啡机屏幕上的二维码。"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
+msgstr "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The panel was used within the last minute: a stock cycle may be running."
@@ -6717,6 +6826,10 @@ msgstr "泵将在三通阀关闭的状态下运行，直到压力不再上升。
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The relay contacts are not read back. With the JP1 jumper off or a failed relay the stock board keeps the loads even when the command is on: listen for the relay click."
 msgstr "The relay contacts are not read back. With the JP1 jumper off or a failed relay the stock board keeps the loads even when the command is on: listen for the relay click."
+
+#: src/components/DeviceNotices.jsx
+msgid "The restart was refused. Put Compact in standby and try again."
+msgstr "The restart was refused. Put Compact in standby and try again."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "The scale was found, but the Bluetooth connection failed. Try again or restart the scale."
@@ -7111,6 +7224,10 @@ msgid "Update failed"
 msgstr "更新失败"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Update firmware"
+msgstr "Update firmware"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Update Headless"
 msgstr "更新 Headless"
 
@@ -7121,6 +7238,10 @@ msgstr "Updated every 2 s. Reset the counters, tap one button 100 times and comp
 #: src/app/AppSettings.jsx
 msgid "Updates"
 msgstr "更新"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Updates install only in standby, with all outputs off. If the new version does not start properly, a restart returns the previous one."
+msgstr "Updates install only in standby, with all outputs off. If the new version does not start properly, a restart returns the previous one."
 
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Updating"
@@ -7623,6 +7744,10 @@ msgstr "出液量："
 #: src/pages/SetupWizard/index.jsx
 msgid "You can run this wizard again any time from Settings → System."
 msgstr "你可以随时在“设置 → 系统”中再次运行此向导。"
+
+#: src/pages/Settings/StickyFormFooter.jsx
+msgid "You can save now. Put Compact in standby to restart."
+msgstr "You can save now. Put Compact in standby to restart."
 
 #: src/utils/machineProfiles.js
 msgid "Your {currentBoard} board is not compatible with the {profileName} dual boiler machine. You will need a GaggiMate Max board."

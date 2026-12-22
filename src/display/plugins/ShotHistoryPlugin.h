@@ -3,6 +3,9 @@
 
 #include <ArduinoJson.h>
 #include <LittleFS.h>
+#ifdef GM_COMPACT_STANDALONE
+#include <standalone/DeferredShot.h>
+#endif
 #include <atomic>
 #include <display/core/Plugin.h>
 #include <display/core/utils.h>
@@ -75,10 +78,21 @@ class ShotHistoryPlugin : public Plugin {
     FS *fs = &LittleFS;
     String currentId = "";
     bool isFileOpen = false;
+#ifdef GM_COMPACT_STANDALONE
+    // 4096 samples at 4 Hz, including the post-shot weighing window.
+    static constexpr size_t SHOT_CAPACITY = SHOT_LOG_HEADER_SIZE + 4096 * SHOT_LOG_SAMPLE_SIZE;
+    uint8_t *shotStorage = nullptr;
+    DeferredShot currentFile;
+#else
     File currentFile;
+#endif
     ShotLogHeader header{};
     uint32_t sampleCount = 0;
+#ifdef GM_COMPACT_STANDALONE
+    uint8_t ioBuffer[256]; // currentFile is already a PSRAM buffer
+#else
     uint8_t ioBuffer[4096];
+#endif
     size_t ioBufferPos = 0; // bytes used
 
     bool recording = false;
@@ -116,10 +130,15 @@ class ShotHistoryPlugin : public Plugin {
     // Async rebuild state
     bool rebuildInProgress = false;
     std::atomic<bool> deleteAllInProgress{false};
+    bool logWaiting = false; // Compact Standalone: a complete log is held in RAM until the current process ends
+#ifdef GM_COMPACT_STANDALONE
+    std::atomic<bool> recordRunning{false};
+#endif
 
     xTaskHandle taskHandle;
     void flushBuffer();
     static void loopTask(void *arg);
+    void waitForIdle() const;
 };
 
 extern ShotHistoryPlugin ShotHistory;
