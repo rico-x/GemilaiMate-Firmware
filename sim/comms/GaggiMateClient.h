@@ -82,7 +82,7 @@ class GaggiMateClient {
     bool connectToServer();
     void setLinkAvailable(bool available);
     // Sim only: the link drops and "another controller" answers a few seconds later.
-    void clearBonds();
+    void clearBonds(bool skip = true);
     bool isLinkAvailable() const { return _linkAvailable; }
     bool isConnected() const { return _connected; }
     void disconnect() { _connected = false; }
@@ -161,6 +161,11 @@ class GaggiMateClient {
     void clearControlLog() { _controlLog.clear(); }
 
     void onIncompatibleController(IncompatibleCallback cb) { _incompatibleCb = std::move(cb); }
+    // Sim only: the controller reports its error state, as it does on a fault and after every connection.
+    void reportError(int code) {
+        if (_errorCb)
+            _errorCb(code);
+    }
     void onConnectionChanged(ConnectionCallback cb) { _connCb = std::move(cb); }
     void onSendFailed(std::function<void()> cb) { _sendFailedCb = std::move(cb); }
     // Sim only: a reliable frame ran out of retries on a live link.

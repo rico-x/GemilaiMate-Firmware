@@ -334,8 +334,8 @@ void action_on_screen_load(lv_event_t *e) {
     applyClickArea(objects.select_profile_1, 30);
     applyClickArea(objects.previous_profile_1, 30);
     applyClickArea(objects.next_profile_1, 30);
-    applyClickArea(objects.obj47, 20); // profile image/details toggle
-    applyClickArea(objects.obj48, 20);
+    applyClickArea(objects.obj48, 20); // profile image/details toggle
+    applyClickArea(objects.obj49, 20);
     applyClickArea(objects.btn_brew_1, 15);
     applyClickArea(objects.btn_steam_1, 15);
     applyClickArea(objects.btn_water_1, 15);
@@ -344,6 +344,7 @@ void action_on_screen_load(lv_event_t *e) {
     applyClickArea(objects.info_btn, 15);
     applyClickArea(objects.new_menu_dials__standby_icon, 20);
     applyClickArea(objects.standby_btn, 20);
+    applyClickArea(objects.forget_controller_button, 20); // 36 px tall: 27 px on the GUITION panel
     applyClickArea(objects.brew_dials__menu_icon, 20);
     applyClickArea(objects.status_dials__menu_icon, 20);
     applyClickArea(objects.steam_dials__menu_icon, 20);
@@ -413,3 +414,8 @@ void action_on_warning_ignore(lv_event_t *e) {
 }
 
 void action_on_set_dose(lv_event_t *) { SmartDose.setDose(); }
+
+void action_on_forget_controller(lv_event_t *) {
+    if (controller.getSystemState() == SYSTEM_WAITING_CONTROLLER)
+        controller.pairNextController();
+}
