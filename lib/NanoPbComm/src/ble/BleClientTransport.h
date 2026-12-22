@@ -19,7 +19,8 @@ class BleClientTransport : public Transport, public NimBLEAdvertisedDeviceCallba
     bool isReadyForConnection() const { return _readyForConnection; }
     void disconnect();
 
-    // Forget the paired controller so the display can pair to a different one.
+    // Forget the paired controller so the display can pair to a different one. The forgotten one still holds the pairing and
+    // keeps calling this display, so it is skipped until another controller is paired or the display restarts.
     void clearBonds();
 
     // Off = no scanning and no new connection; used while another link carries the session.
@@ -47,6 +48,9 @@ class BleClientTransport : public Transport, public NimBLEAdvertisedDeviceCallba
     // Paired controller identity from our own NVS; the scale-shared, evicting NimBLE bond store can't be the source of truth.
     NimBLEAddress _pairedPeer{};
     bool _havePairedPeer = false;
+    // Controller dropped by clearBonds(), in RAM only.
+    NimBLEAddress _forgottenPeer{};
+    volatile bool _haveForgottenPeer = false;
     NimBLERemoteCharacteristic *_writeChar = nullptr;  // to server (RX_CHAR_UUID)
     NimBLERemoteCharacteristic *_notifyChar = nullptr; // from server (TX_CHAR_UUID)
     bool _readyForConnection = false;
@@ -60,6 +64,7 @@ class BleClientTransport : public Transport, public NimBLEAdvertisedDeviceCallba
     void logOtherLinks() const;
     // True link-layer encryption state; secureConnection()'s rc lies when it loses an initiation race.
     bool isEncrypted() const;
+    bool isForgotten(const NimBLEAddress &address) const { return _haveForgottenPeer && address == _forgottenPeer; }
     void loadPairedPeer();
     void savePairedPeer(const NimBLEAddress &address);
     bool isLockedToOther(NimBLEAdvertisedDevice *advertisedDevice) const;

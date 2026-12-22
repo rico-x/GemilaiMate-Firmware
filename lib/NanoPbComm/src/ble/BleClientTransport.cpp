@@ -73,6 +73,10 @@ void BleClientTransport::maintain() {
 bool BleClientTransport::connectToServer() {
     if (!_haveServerAddress || !_searchEnabled)
         return false;
+    if (isForgotten(_serverAddress)) { // found by a scan result that was already under way in clearBonds()
+        scan();
+        return false;
+    }
 
     ESP_LOGI(LOG_TAG, "Connecting to advertised device");
     unsigned int tries = 0;
@@ -227,22 +231,26 @@ void BleClientTransport::savePairedPeer(const NimBLEAddress &address) {
     prefs.end();
     _pairedPeer = address;
     _havePairedPeer = true;
+    _haveForgottenPeer = false;
     ESP_LOGI(LOG_TAG, "Locked to controller %s", address.toString().c_str());
 }
 
 void BleClientTransport::clearBonds() {
-    // Only forget the controller; bonds a BLE scale may hold stay intact.
-    if (_havePairedPeer)
-        NimBLEDevice::deleteBond(_pairedPeer);
+    // Set before the link goes down: onDisconnect() restarts the scan at once, on the BLE task.
+    if (_havePairedPeer || (_client && _client->isConnected())) {
+        _forgottenPeer = _havePairedPeer ? _pairedPeer : _serverAddress;
+        _haveForgottenPeer = true;
+        _havePairedPeer = false;
+        // Only forget the controller; bonds a BLE scale may hold stay intact.
+        NimBLEDevice::deleteBond(_forgottenPeer);
+    }
     Preferences prefs;
     if (prefs.begin(NVS_NAMESPACE, false)) {
         prefs.remove(NVS_PEER_KEY);
         prefs.end();
     }
-    _havePairedPeer = false;
     ESP_LOGW(LOG_TAG, "Pairing cleared, will pair with the next controller found");
-    if (_client && _client->isConnected())
-        disconnect(); // onDisconnect restarts the (now unfiltered) scan
+    disconnect(); // onDisconnect(), or maintain() without a link, restarts the scan
 }
 
 void BleClientTransport::disconnect() {
@@ -329,6 +337,8 @@ void BleClientTransport::onResult(NimBLEAdvertisedDevice *advertisedDevice) {
         if (advertisedDevice->getAddress() != _pairedPeer)
             return;
     } else {
+        if (isForgotten(advertisedDevice->getAddress()))
+            return;
         const bool gmService =
             advertisedDevice->haveServiceUUID() && advertisedDevice->isAdvertisingService(NimBLEUUID(gm_proto::SERVICE_UUID));
         // A directed advert reaching us is addressed to us: our old controller still holds the pairing (we lost NVS).

@@ -425,6 +425,10 @@ msgstr "Todas as extrações"
 msgid "Alt Relay / SSR2 Function"
 msgstr "Função do relé alternativo / SSR2"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "An update is running. Wait until it has finished."
+msgstr "An update is running. Wait until it has finished."
+
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Analysis complete."
 msgstr "Análise concluída."
@@ -940,6 +944,7 @@ msgstr "Não foi possível acessar {name}"
 #: src/app/MachineSetup.jsx
 #: src/components/PumpFlowCalibration/Footer.jsx
 #: src/components/VisualizerUploadModal.jsx
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
 #: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/MachineStep.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
@@ -1220,6 +1225,11 @@ msgstr "Conecte-se ao seu GemilaiMate"
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Connected"
 msgstr "Conectado"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgctxt "controller state"
+msgid "Connected"
+msgstr "Connected"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgctxt "scale state"
@@ -2485,6 +2495,14 @@ msgstr "Para mais informações sobre como usar e configurar o GemilaiMate, cons
 msgid "Forget"
 msgstr "Esquecer"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Forget controller"
+msgstr "Forget controller"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Forget controller…"
+msgstr "Forget controller…"
+
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Forgetting..."
 msgstr "Esquecendo..."
@@ -2564,6 +2582,7 @@ msgid "GemilaiMate can connect to your smart home, grinder and more. Enable what
 msgstr "O GemilaiMate pode se conectar à sua casa inteligente, ao moedor e muito mais. Ative o que você precisa agora; é possível mudar isso depois nas configurações."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
 msgid "GemilaiMate didn't accept the request. Check the connection and try again."
 msgstr "O GemilaiMate não aceitou a solicitação. Verifique a conexão e tente novamente."
 
@@ -3257,6 +3276,10 @@ msgstr "Configuração da máquina"
 msgid "Machine configuration required"
 msgstr "Configuração da máquina necessária"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "Machine controller"
+msgstr "Machine controller"
+
 #: src/app/notifications.js
 msgid "Machine error"
 msgstr "Erro da máquina"
@@ -3855,6 +3878,11 @@ msgstr "Not configured"
 msgid "Not connected"
 msgstr "Não conectado"
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgctxt "controller state"
+msgid "Not connected"
+msgstr "Not connected"
+
 #: src/components/PumpFlowCalibration/Footer.jsx
 msgid "Not connected to the machine"
 msgstr "Não conectado à máquina"
@@ -4240,6 +4268,10 @@ msgstr "Botões físicos"
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "PID Autotune"
 msgstr "Autoajuste do PID"
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "PID autotuning is running. Wait until it has finished."
+msgstr "PID autotuning is running. Wait until it has finished."
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "PID Values"
@@ -6673,6 +6705,14 @@ msgstr "O atraso da balança configurado ou inferido está excepcionalmente alto
 msgid "The control logic did not respond for {seconds} s. The outputs stay off until a restart."
 msgstr "The control logic did not respond for {seconds} s. The outputs stay off until a restart."
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The controller is connected by cable, the Bluetooth pairing is not in use."
+msgstr "The controller is connected by cable, the Bluetooth pairing is not in use."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The controller is forgotten. The display is looking for another one that is open for pairing. To return to the previous controller, restart the display."
+msgstr "The controller is forgotten. The display is looking for another one that is open for pairing. To return to the previous controller, restart the display."
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The controller is not connected yet."
 msgstr "O controlador ainda não está conectado."
@@ -6692,6 +6732,14 @@ msgstr "The display has lost its connection to the controller. Temperature and p
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "The display has stopped sending readings. Readings are out of date."
 msgstr "The display has stopped sending readings. Readings are out of date."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The display is paired with another controller."
+msgstr "The display is paired with another controller."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The display works with one controller and remembers it. Forget it to pair the display with another one, for example after replacing the board."
+msgstr "The display works with one controller and remembers it. Forget it to pair the display with another one, for example after replacing the board."
 
 #: src/pages/Settings/index.jsx
 msgid "The file contains no known settings."
@@ -6733,6 +6781,14 @@ msgstr "A máquina está ocupada, tente novamente em instantes."
 msgid "The machine is busy. Stop the running process and try again."
 msgstr "A máquina está ocupada. Pare o processo em andamento e tente novamente."
 
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine is busy. Stop the shot, steam, water or grinding first."
+msgstr "The machine is busy. Stop the shot, steam, water or grinding first."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine is in steam mode. Switch to another mode first."
+msgstr "The machine is in steam mode. Switch to another mode first."
+
 #. placeholder {0}: selected.id
 #: src/utils/machineProfiles.js
 msgid "The machine profile {0} is not in this display's library. Import the profile file first."
@@ -6741,6 +6797,10 @@ msgstr "The machine profile {0} is not in this display's library. Import the pro
 #: src/pages/SetupWizard/index.jsx
 msgid "The machine restarts and connects to your network. Connect this device to {ssid} as well, then open <0>http://{host}</0> or scan the QR code on the machine's display."
 msgstr "A máquina reinicia e se conecta à sua rede. Conecte também este dispositivo a {ssid} e abra <0>http://{host}</0> ou escaneie o código QR na tela da máquina."
+
+#: src/pages/Settings/tabs/ControllerPairingSection.jsx
+msgid "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
+msgstr "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The panel was used within the last minute: a stock cycle may be running."

@@ -81,6 +81,8 @@ class GaggiMateClient {
     bool isReadyForConnection() const { return _initialized; }
     bool connectToServer();
     void setLinkAvailable(bool available);
+    // Sim only: the link drops and "another controller" answers a few seconds later.
+    void clearBonds();
     bool isLinkAvailable() const { return _linkAvailable; }
     bool isConnected() const { return _connected; }
     void disconnect() { _connected = false; }
@@ -201,6 +203,7 @@ class GaggiMateClient {
     bool _connected = false;
     bool _linkAvailable = true;
     bool _pendingConnect = false;
+    uint32_t _newControllerAtMs = 0; // 0 = nothing forgotten
     uint32_t _session = 0;
     bool _flapOnPumpBuild = false;
     mutable bool _flapOnSessionRead = false;

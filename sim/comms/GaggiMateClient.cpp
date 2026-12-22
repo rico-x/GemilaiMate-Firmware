@@ -32,6 +32,11 @@ void GaggiMateClient::setLinkAvailable(bool available) {
     }
 }
 
+void GaggiMateClient::clearBonds() {
+    setLinkAvailable(false);
+    _newControllerAtMs = millis() + 5000;
+}
+
 void GaggiMateClient::flapLink() {
     if (!_connected)
         return;
@@ -60,6 +65,10 @@ bool GaggiMateClient::connectToServer() {
 }
 
 void GaggiMateClient::loop() {
+    if (_newControllerAtMs != 0 && millis() >= _newControllerAtMs) {
+        _newControllerAtMs = 0;
+        _linkAvailable = true;
+    }
     if (_pendingConnect) {
         _pendingConnect = false;
         if (_connCb)
