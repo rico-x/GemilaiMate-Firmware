@@ -470,6 +470,15 @@ export function SystemTab() {
   const [rebuilt, setRebuilt] = useState(false);
   const [rebuildProgress, setRebuildProgress] = useState({ total: 0, current: 0, status: '' });
 
+  useEffect(() => {
+    const listenerId = apiService.on('res:history:rebuild', response => {
+      if (response.error) setRebuilding(false); // refused: no progress events follow
+    });
+    return () => {
+      apiService.off('res:history:rebuild', listenerId);
+    };
+  }, [apiService]);
+
   const onHistoryRebuild = useCallback(async () => {
     setRebuilt(false);
     setRebuilding(true);
@@ -503,7 +512,56 @@ export function SystemTab() {
     </>
   );
 
+  const channelForm = (
+    <form ref={formRef} onSubmit={onSubmit} className='space-y-4'>
+      <div className='form-control max-w-md'>
+        <label htmlFor='channel' className='mb-2 block text-sm font-medium'>
+          <Trans>Update Channel</Trans>
+        </label>
+        <div className='mb-2 flex w-full flex-wrap items-center gap-2'>
+          <select id='channel' name='channel' className='select select-bordered min-w-32 flex-1'>
+            <option value='latest' selected={formData.channel === 'latest'}>
+              {t({ message: 'Stable', context: 'update channel' })}
+            </option>
+            <option value='nightly' selected={formData.channel === 'nightly'}>
+              {t({ message: 'Nightly', context: 'update channel' })}
+            </option>
+          </select>
+          <button
+            type='submit'
+            className='btn btn-secondary h-auto min-h-10 grow py-2 whitespace-normal sm:grow-0'
+            disabled={submitting}
+          >
+            <Trans>Save Channel & Refresh</Trans>
+          </button>
+        </div>
+        {splitChannels && (
+          <p className='text-base-content/60 text-xs'>
+            <Trans>
+              One channel for both: the display updates from GemilaiMate, the controller from
+              GaggiMate builds whose Bluetooth protocol is verified for this display.
+            </Trans>
+          </p>
+        )}
+      </div>
+    </form>
+  );
+
+  const offerChangedNotice = offerChanged && (
+    <div role='alert' className='alert alert-warning md:col-span-2'>
+      <span>
+        <Trans>
+          The update on offer changed before it started, so nothing was installed. Check the version
+          shown now and start the update again.
+        </Trans>
+      </span>
+    </div>
+  );
+
   if (formData.standalone) {
+    // The update replaces the program that controls the machine: the device takes it only in standby and without an
+    // error (Controller::canUpdateStandalone).
+    const updateReady = status.restartAllowed === true && status.system?.state !== 'error';
     return (
       <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
         <Section title='Compact Standalone' className='h-full'>
@@ -533,9 +591,50 @@ export function SystemTab() {
                 <Trans>Access point: {apAddress}</Trans>
               </div>
             )}
-            <div>
-              <Trans>Update Channel</Trans> · USB
+          </div>
+        </Section>
+        <Section title={t`System Version & Updates`} className='h-full'>
+          <div className='space-y-4'>
+            {channelForm}
+            <div className='flex flex-wrap items-center gap-2'>
+              <span className='font-semibold break-all'>{formData.displayVersion}</span>
+              {formData.displayUpdateAvailable && (
+                <>
+                  <FontAwesomeIcon icon={faCaretRight} className='text-primary' />
+                  <span className='text-primary text-sm font-bold'>
+                    {formData.latestDisplayVersion}
+                  </span>
+                </>
+              )}
             </div>
+            {offerChangedNotice}
+            <div className='flex flex-wrap items-center gap-3'>
+              <PatchNotes
+                channel={formData.channel}
+                components={[
+                  {
+                    id: 'display',
+                    label: 'Compact Standalone',
+                    installedVersion: formData.displayVersion,
+                    latestVersion: formData.latestDisplayVersion,
+                  },
+                ]}
+              />
+              <button
+                type='button'
+                className='btn btn-secondary btn-sm'
+                disabled={!formData.displayUpdateAvailable || !updateReady || submitting}
+                onClick={() => onUpdate('display')}
+              >
+                <Trans>Update firmware</Trans>
+              </button>
+            </div>
+            <p className='text-base-content/60 text-xs'>
+              <Trans>
+                Updates install only in standby, with all outputs off. If the new version does not
+                start properly, a restart returns the previous one.
+              </Trans>
+            </p>
           </div>
         </Section>
         {diagnostics}
@@ -547,42 +646,7 @@ export function SystemTab() {
     <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
       {/* Firmware updates channel */}
       <Section title={t`System Version & Updates`} className='h-full'>
-        <form ref={formRef} onSubmit={onSubmit} className='space-y-4'>
-          <div className='form-control max-w-md'>
-            <label htmlFor='channel' className='mb-2 block text-sm font-medium'>
-              <Trans>Update Channel</Trans>
-            </label>
-            <div className='mb-2 flex w-full flex-wrap items-center gap-2'>
-              <select
-                id='channel'
-                name='channel'
-                className='select select-bordered min-w-32 flex-1'
-              >
-                <option value='latest' selected={formData.channel === 'latest'}>
-                  {t({ message: 'Stable', context: 'update channel' })}
-                </option>
-                <option value='nightly' selected={formData.channel === 'nightly'}>
-                  {t({ message: 'Nightly', context: 'update channel' })}
-                </option>
-              </select>
-              <button
-                type='submit'
-                className='btn btn-secondary h-auto min-h-10 grow py-2 whitespace-normal sm:grow-0'
-                disabled={submitting}
-              >
-                <Trans>Save Channel & Refresh</Trans>
-              </button>
-            </div>
-            {splitChannels && (
-              <p className='text-base-content/60 text-xs'>
-                <Trans>
-                  One channel for both: the display updates from GemilaiMate, the controller from
-                  GaggiMate builds whose Bluetooth protocol is verified for this display.
-                </Trans>
-              </p>
-            )}
-          </div>
-        </form>
+        {channelForm}
 
         <div className='border-base-content/5 mt-6 grid grid-cols-1 gap-6 border-t pt-6 md:grid-cols-2'>
           <div className='flex flex-col space-y-1'>
@@ -673,16 +737,7 @@ export function SystemTab() {
               )}
             </div>
           </div>
-          {offerChanged && (
-            <div role='alert' className='alert alert-warning md:col-span-2'>
-              <span>
-                <Trans>
-                  The update on offer changed before it started, so nothing was installed. Check the
-                  version shown now and start the update again.
-                </Trans>
-              </span>
-            </div>
-          )}
+          {offerChangedNotice}
           {/* Own grid row, so the update buttons below stay on one line */}
           <div className='flex flex-wrap items-center gap-3 md:col-span-2'>
             <PatchNotes

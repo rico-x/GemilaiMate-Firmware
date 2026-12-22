@@ -74,7 +74,12 @@ class Controller {
     bool isUpdating() const;
     bool isAutotuning() const;
 #ifdef GM_COMPACT_STANDALONE
-    bool canRestartStandalone() const { return getMode() == MODE_STANDBY && !isActive() && !isAutotuning(); }
+    // Without the local link the outputs are off for good, so an autotune that was running then no longer counts.
+    bool canRestartStandalone() const {
+        return getMode() == MODE_STANDBY && !isActive() && (!isAutotuning() || !comms.isConnected());
+    }
+    // A latched thermal fault lives at an RTC address of the running image; another image would start without it.
+    bool canUpdateStandalone() const { return canRestartStandalone() && !isErrorState(); }
 #endif
     bool isReady() const;
     bool isVolumetricAvailable() const;

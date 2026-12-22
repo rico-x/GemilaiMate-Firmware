@@ -24,9 +24,10 @@ README = """GemilaiMate {name}: first install over USB
 
 STANDALONE_README = """GemilaiMate Compact Standalone (experimental, bench only)
 Compact 0.3.1, ESP32-S3-WROOM-1-N16R8, ID 4. No display or power loads.
-For a future USB installation, save the full 16 MiB flash first. The partition layout differs
+For the first USB installation, save the full 16 MiB flash first. The partition layout differs
 from controller and the old filesystem is not migrated. Keep the four images together.
-Do not install an application-only image, controller or display OTA. See docs/compact-standalone.md.
+Later updates install from the WebUI in standby: Settings, System & Updates. Controller and display
+images are refused there; never write them over USB either. See docs/compact-standalone.md.
 """
 
 

@@ -286,7 +286,8 @@ void ShotHistoryPlugin::record() {
             }
         }
     }
-    if (!recording && !extendedRecording && isFileOpen) {
+    const bool shotEnded = !recording && !extendedRecording && isFileOpen;
+    if (shotEnded && !logWaiting) {
         flushBuffer();
         // Patch header with sampleCount and duration
         header.sampleCount = sampleCount;
@@ -299,6 +300,17 @@ void ShotHistoryPlugin::record() {
         currentFile.write(reinterpret_cast<const uint8_t *>(&header), sizeof(header));
         currentFile.close();
 #else
+        pluginManager->trigger("history:shot:recorded"); // final weight and pumped water are taken
+#endif
+    }
+#ifdef GM_COMPACT_STANDALONE
+    // Steam, a flush or a grind started right after the shot: the complete log waits in PSRAM for its end.
+    logWaiting = shotEnded && controller->isActive();
+    if (logWaiting)
+        return;
+#endif
+    if (shotEnded) {
+#ifdef GM_COMPACT_STANDALONE
         // The controller and WebUI now share the flash chip. No .slog file I/O while sampling.
         auto storeLog = [this](const uint8_t *data, size_t length) {
             if (header.durationMs <= 7500)
@@ -318,8 +330,9 @@ void ShotHistoryPlugin::record() {
         const bool saved = currentFile.finish(reinterpret_cast<const uint8_t *>(&header), sizeof(header), storeLog);
 #endif
         isFileOpen = false;
+#ifndef GM_COMPACT_STANDALONE
         pluginManager->trigger("history:shot:recorded"); // final weight and pumped water are written
-#ifdef GM_COMPACT_STANDALONE
+#else
         if (!saved) {
             ESP_LOGE("ShotHistoryPlugin", "Shot buffer overflow or write failed, skipping index");
             return;
@@ -733,7 +746,13 @@ void ShotHistoryPlugin::loopTask(void *arg) {
     TickType_t lastWakeTime = xTaskGetTickCount();
     const TickType_t interval = pdMS_TO_TICKS(SHOT_LOG_SAMPLE_INTERVAL_MS);
     while (true) {
+#ifdef GM_COMPACT_STANDALONE
+        plugin->recordRunning = true;
         plugin->record();
+        plugin->recordRunning = false;
+#else
+        plugin->record();
+#endif
 
         // If record() ran past the next deadline, the measurements that should
         // have occurred during that gap cannot be recovered. Rebase the cadence
@@ -955,6 +974,7 @@ bool ShotHistoryPlugin::deleteAllHistory(size_t &deleted) {
 
     size_t failed = 0;
     for (const String &path : shotFiles) {
+        waitForIdle();
         if (fs->remove(path)) {
             deleted++;
         } else {
@@ -998,6 +1018,16 @@ const char *ShotHistoryPlugin::startAsyncDeleteAll() {
         return "Delete failed";
     }
     return nullptr;
+}
+
+// Between the files of a rebuild or a delete-all: with heaters and pump on this chip a flash erase stalls their loops,
+// so a job that was running when a process started waits until the process and its recording are over.
+// recordRunning is read last: record() clears isFileOpen before it adds the shot to the same index.
+void ShotHistoryPlugin::waitForIdle() const {
+#ifdef GM_COMPACT_STANDALONE
+    while (controller->isActive() || recording || extendedRecording || isFileOpen || recordRunning)
+        vTaskDelay(pdMS_TO_TICKS(50));
+#endif
 }
 
 void ShotHistoryPlugin::runDeleteAll() {
@@ -1160,6 +1190,7 @@ void ShotHistoryPlugin::rebuildIndex() {
     int currentIndex = 0;
     uint32_t maxId = controller->getSettings().getHistoryIndex();
     for (const String &fileName : slogFiles) {
+        waitForIdle();
         currentIndex++;
         File shotFile = fs->open("/h/" + fileName, "r");
         if (!shotFile) {

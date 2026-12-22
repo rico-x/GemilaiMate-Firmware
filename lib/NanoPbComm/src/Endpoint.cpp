@@ -26,15 +26,15 @@ Endpoint::~Endpoint() {
         vSemaphoreDelete(_mutex);
 }
 
-void Endpoint::begin() {
+void Endpoint::begin(UBaseType_t dispatchPriority, BaseType_t dispatchCore) {
     if (_mutex == nullptr || _rxQueue == nullptr) {
         ESP_LOGE(ENDPOINT_TAG, "Endpoint resources missing; not starting (comms disabled)");
         return;
     }
     _transport.onData([this](const uint8_t *data, size_t length) { handleData(data, length); });
     _transport.onConnectionChange([this](bool connected) { handleConnection(connected); });
-    if (_dispatchTask == nullptr &&
-        xTaskCreate(dispatchTaskFn, "GmDispatch", DISPATCH_STACK, this, 1, &_dispatchTask) != pdPASS) {
+    if (_dispatchTask == nullptr && xTaskCreatePinnedToCore(dispatchTaskFn, "GmDispatch", DISPATCH_STACK, this, dispatchPriority,
+                                                            &_dispatchTask, dispatchCore) != pdPASS) {
         _dispatchTask = nullptr;
         ESP_LOGE(ENDPOINT_TAG, "Failed to create dispatch task; inbound messages will not be processed");
     }

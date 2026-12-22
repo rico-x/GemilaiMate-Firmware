@@ -234,6 +234,10 @@ msgstr "Quelques profils sont préinstallés pour que vous puissiez commencer to
 msgid "A given alpha behaves faster in time at 80 SPS because it is applied more often. Tune the two alpha values independently for your installed sample rate. Changing sample rate resets both values to 0.80 at 10 SPS or 0.40 at 80 SPS as sensible starting points."
 msgstr "Un alpha donné réagit plus vite dans le temps à 80 SPS car il est appliqué plus souvent. Réglez les deux valeurs d'alpha indépendamment pour la fréquence d'échantillonnage installée. Changer la fréquence d'échantillonnage remet les deux valeurs à 0,80 à 10 SPS ou 0,40 à 80 SPS comme points de départ raisonnables."
 
+#: src/components/DeviceNotices.jsx
+msgid "A restart does not clear it. Disconnect the machine and USB from power and check the temperature sensor and the heater relay before using it again."
+msgstr "A restart does not clear it. Disconnect the machine and USB from power and check the temperature sensor and the heater relay before using it again."
+
 #: src/components/SmartDoseControl.jsx
 msgid "Accept current scale weight as dose"
 msgstr ""
@@ -1123,6 +1127,10 @@ msgstr "Gain de commutation"
 msgctxt "panel view"
 msgid "Compact"
 msgstr "Compact"
+
+#: src/components/DeviceNotices.jsx
+msgid "Compact board not recognized, all outputs are off"
+msgstr "Compact board not recognized, all outputs are off"
 
 #: src/pages/DashboardSettings/index.jsx
 msgid "Compact mode is on — click to show the full panel"
@@ -2492,7 +2500,7 @@ msgstr "Mémoire libre (heap)"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Free PSRAM"
-msgstr ""
+msgstr "Free PSRAM"
 
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
@@ -3167,7 +3175,7 @@ msgstr "Chargement des données du shot..."
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Local"
-msgstr ""
+msgstr "Local"
 
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Local Browser Storage (WEB)"
@@ -3386,7 +3394,7 @@ msgstr "Débit maximal (0 = ignorer)"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Maximum ping interval"
-msgstr ""
+msgstr "Maximum ping interval"
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgid "Maximum Pressure"
@@ -3462,7 +3470,7 @@ msgstr "Min/Max"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Minimum free internal RAM"
-msgstr ""
+msgstr "Minimum free internal RAM"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Minimum Pump Power (0 - 1)"
@@ -3851,6 +3859,10 @@ msgstr "Non connecté au Wi-Fi"
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Not detected"
 msgstr "Non détecté"
+
+#: src/components/DeviceNotices.jsx
+msgid "Not done: Compact writes its memory only between processes. Try again when the current one has finished."
+msgstr "Not done: Compact writes its memory only between processes. Try again when the current one has finished."
 
 #: src/utils/pumpFlowCalibration.js
 msgid "Not enough samples for tp={targetPressure} bar (Measure phase). Was the valve closed enough to reach {targetPressure} bar?"
@@ -4777,6 +4789,10 @@ msgstr "Mode pression de la pompe (fonction PRO)"
 msgid "Pump Slip Coefficients"
 msgstr "Coefficients de glissement de la pompe"
 
+#: src/components/DeviceNotices.jsx
+msgid "Pump, valves and heaters were switched off"
+msgstr "Pump, valves and heaters were switched off"
+
 #: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
 #: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMetricCards.jsx
@@ -5124,6 +5140,7 @@ msgstr "Reset counters"
 msgid "Reset Defaults"
 msgstr "Rétablir les valeurs par défaut"
 
+#: src/components/DeviceNotices.jsx
 #: src/pages/SetupWizard/index.jsx
 msgid "Restart"
 msgstr "Redémarrer"
@@ -5612,7 +5629,7 @@ msgstr "Réglages enregistrés. Défaut de température détecté. Vérifiez la 
 
 #: src/pages/Settings/index.jsx
 msgid "Settings were not saved. Put Compact in standby before restarting or choose Save."
-msgstr ""
+msgstr "Settings were not saved. Put Compact in standby before restarting or choose Save."
 
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Share"
@@ -6539,6 +6556,10 @@ msgstr "Température (℃)"
 msgid "Temperature (0 = Default)"
 msgstr "Température (0 = par défaut)"
 
+#: src/components/DeviceNotices.jsx
+msgid "Temperature fault, all outputs are off"
+msgstr "Temperature fault, all outputs are off"
+
 #: src/components/ExtendedProfileChart.jsx
 msgid "Temperature History"
 msgstr "Historique de température"
@@ -6641,6 +6662,10 @@ msgstr "Le graphique ne s’affiche pas pour les profils utilitaires"
 msgid "The configured or inferred scale delay is unusually high. Review the scale-delay setting before relying on predictive weight stops."
 msgstr "Le délai de balance configuré ou déduit est anormalement élevé. Vérifiez le réglage du délai de balance avant de vous fier aux arrêts prédictifs au poids."
 
+#: src/components/DeviceNotices.jsx
+msgid "The control logic did not respond for {seconds} s. The outputs stay off until a restart."
+msgstr "The control logic did not respond for {seconds} s. The outputs stay off until a restart."
+
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The controller is not connected yet."
 msgstr "Le contrôleur n'est pas encore connecté."
@@ -6684,6 +6709,10 @@ msgstr "Le moulin joint GemilaiMate à cette adresse : les deux doivent donc êt
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The heater runs at full power for up to 10 seconds. The test passes as soon as the boiler temperature has risen by a few degrees, which can take up to 30 more seconds on a larger boiler."
 msgstr "La résistance chauffe à pleine puissance pendant 10 secondes au maximum. Le test est réussi dès que la température de la chaudière a augmenté de quelques degrés, ce qui peut prendre jusqu'à 30 secondes de plus avec une grande chaudière."
+
+#: src/components/DeviceNotices.jsx
+msgid "The ID divider reads {millivolts} mV (ID {boardId}), ID 4 is expected. Disconnect power and check resistors R7 and R8 and the firmware variant."
+msgstr "The ID divider reads {millivolts} mV (ID {boardId}), ID 4 is expected. Disconnect power and check resistors R7 and R8 and the firmware variant."
 
 #: src/app/appSettings.js
 msgid "The machine has been in steam mode for 5 minutes."
@@ -6737,6 +6766,10 @@ msgstr "La pompe tourne avec l'électrovanne 3 voies fermée jusqu'à ce que la 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The relay contacts are not read back. With the JP1 jumper off or a failed relay the stock board keeps the loads even when the command is on: listen for the relay click."
 msgstr "The relay contacts are not read back. With the JP1 jumper off or a failed relay the stock board keeps the loads even when the command is on: listen for the relay click."
+
+#: src/components/DeviceNotices.jsx
+msgid "The restart was refused. Put Compact in standby and try again."
+msgstr "The restart was refused. Put Compact in standby and try again."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "The scale was found, but the Bluetooth connection failed. Try again or restart the scale."
@@ -7131,6 +7164,10 @@ msgid "Update failed"
 msgstr "Échec de la mise à jour"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Update firmware"
+msgstr "Update firmware"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Update Headless"
 msgstr "Mettre à jour Headless"
 
@@ -7141,6 +7178,10 @@ msgstr "Updated every 2 s. Reset the counters, tap one button 100 times and comp
 #: src/app/AppSettings.jsx
 msgid "Updates"
 msgstr "Mises à jour"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Updates install only in standby, with all outputs off. If the new version does not start properly, a restart returns the previous one."
+msgstr "Updates install only in standby, with all outputs off. If the new version does not start properly, a restart returns the previous one."
 
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Updating"
@@ -7646,7 +7687,7 @@ msgstr "Vous pouvez relancer cet assistant à tout moment depuis Réglages → S
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "You can save now. Put Compact in standby to restart."
-msgstr ""
+msgstr "You can save now. Put Compact in standby to restart."
 
 #: src/utils/machineProfiles.js
 msgid "Your {currentBoard} board is not compatible with the {profileName} dual boiler machine. You will need a GaggiMate Max board."

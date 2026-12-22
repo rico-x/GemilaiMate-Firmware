@@ -246,22 +246,30 @@ void vanilla_rollback_reads_every_page() {
     TEST_ASSERT_EQUAL(5, calls);
 }
 
-// Image target descriptor (DisplayImageTarget.h): GUITION and the other display boards never take each other's images.
+// Image target descriptor (DisplayImageTarget.h): marked boards and the others never take each other's images.
 void display_image_target_blocks_cross_installs() {
     uint8_t unmarked[gm_ota::IMAGE_TARGET_SIZE] = {}; // LilyGo/AMOLED/Waveshare, headless, official GaggiMate
     uint8_t guition[gm_ota::IMAGE_TARGET_SIZE] = {};
     std::memcpy(guition, gm_ota::GUITION_JC3636W518C_TARGET, sizeof(gm_ota::GUITION_JC3636W518C_TARGET));
-    TEST_ASSERT_TRUE(gm_ota::imageFitsDevice(unmarked, sizeof(unmarked), false));
-    TEST_ASSERT_FALSE(gm_ota::imageFitsDevice(unmarked, sizeof(unmarked), true));
-    TEST_ASSERT_TRUE(gm_ota::imageFitsDevice(guition, sizeof(guition), true));
-    TEST_ASSERT_FALSE(gm_ota::imageFitsDevice(guition, sizeof(guition), false));
-    // Whatever an unmarked image has at that offset (its own rodata) is no GUITION marker, and a near miss is none.
+    uint8_t compact[gm_ota::IMAGE_TARGET_SIZE] = {};
+    std::memcpy(compact, gm_ota::COMPACT_STANDALONE_TARGET, sizeof(gm_ota::COMPACT_STANDALONE_TARGET));
+    const char *const devices[] = {nullptr, gm_ota::GUITION_JC3636W518C_TARGET, gm_ota::COMPACT_STANDALONE_TARGET};
+    const uint8_t *const images[] = {unmarked, guition, compact};
+    for (size_t device = 0; device < 3; ++device)
+        for (size_t image = 0; image < 3; ++image)
+            TEST_ASSERT_EQUAL(device == image, gm_ota::imageFitsDevice(images[image], gm_ota::IMAGE_TARGET_SIZE, devices[device]));
+    TEST_ASSERT_NULL(gm_ota::DEVICE_TARGET); // this build is unmarked
+    // Whatever an unmarked image has at that offset (its own rodata) is no marker of a marked board.
     uint8_t other[gm_ota::IMAGE_TARGET_SIZE];
     std::memset(other, 0xA5, sizeof(other));
-    TEST_ASSERT_FALSE(gm_ota::imageFitsDevice(other, sizeof(other), true));
-    guition[sizeof(gm_ota::GUITION_JC3636W518C_TARGET) - 2] = '2'; // another descriptor version
-    TEST_ASSERT_FALSE(gm_ota::imageFitsDevice(guition, sizeof(guition), true));
-    TEST_ASSERT_FALSE(gm_ota::isGuitionImage(guition, 4)); // short read
+    TEST_ASSERT_TRUE(gm_ota::imageFitsDevice(other, sizeof(other), nullptr));
+    TEST_ASSERT_FALSE(gm_ota::imageFitsDevice(other, sizeof(other), gm_ota::GUITION_JC3636W518C_TARGET));
+    guition[sizeof(gm_ota::GUITION_JC3636W518C_TARGET) - 2] = '2'; // another descriptor version: refused by every board
+    for (const char *device : devices)
+        TEST_ASSERT_FALSE(gm_ota::imageFitsDevice(guition, sizeof(guition), device));
+    compact[sizeof(gm_ota::COMPACT_STANDALONE_TARGET) - 1] = 'x'; // a longer name that starts with ours
+    TEST_ASSERT_FALSE(gm_ota::imageFitsDevice(compact, sizeof(compact), gm_ota::COMPACT_STANDALONE_TARGET));
+    TEST_ASSERT_FALSE(gm_ota::imageFitsDevice(guition, 4, gm_ota::GUITION_JC3636W518C_TARGET)); // short read
 }
 
 // Each board finds only its own asset in a manifest that lists all of them.

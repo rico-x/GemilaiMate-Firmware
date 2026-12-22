@@ -113,7 +113,9 @@ export function ProfileEdit() {
     async data => {
       setSaving(true);
       console.log(data);
-      const response = await apiService.request({ tp: 'req:profiles:save', profile: data });
+      const response = await apiService
+        .request({ tp: 'req:profiles:save', profile: data })
+        .catch(error => ({ error: error.message }));
       if (response?.error) {
         // Rejected by the machine: keep the form as the user left it and stay on the page
         setSaving(false);

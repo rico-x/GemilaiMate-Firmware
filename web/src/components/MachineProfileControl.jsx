@@ -4,6 +4,7 @@ import { faFileExport } from '@fortawesome/free-solid-svg-icons/faFileExport';
 import { faRotateRight } from '@fortawesome/free-solid-svg-icons/faRotateRight';
 import { faTrashCan } from '@fortawesome/free-solid-svg-icons/faTrashCan';
 import { requestSettings, requestJson } from '../utils/settingsRequest.js';
+import { DEVICE_BUSY } from '../utils/deviceBusy.js';
 import { Fragment } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -191,7 +192,7 @@ export function MachineProfileControl({
         ...(profile ? profileToForm(profile) : { machineProfileSelection: '' }),
       });
     } catch (err) {
-      setError(err.message);
+      setError(err.message === DEVICE_BUSY ? '' : err.message);
     } finally {
       setBusy(false);
     }
@@ -221,7 +222,7 @@ export function MachineProfileControl({
       if (selection?.id !== profile.id) setFields(profileToForm(profile));
       setError('');
     } catch (err) {
-      setError(err.message);
+      setError(err.message === DEVICE_BUSY ? '' : err.message);
     } finally {
       setBusy(false);
     }
@@ -259,7 +260,7 @@ export function MachineProfileControl({
       downloadJson(profile, `${id}.json`);
       setError('');
     } catch (err) {
-      setError(err.message);
+      setError(err.message === DEVICE_BUSY ? '' : err.message);
     }
   };
   const canDelete =
@@ -279,7 +280,7 @@ export function MachineProfileControl({
       setFields({ machineProfileSelection: '' });
       setError('');
     } catch (err) {
-      setError(err.message);
+      setError(err.message === DEVICE_BUSY ? '' : err.message);
     } finally {
       setBusy(false);
     }

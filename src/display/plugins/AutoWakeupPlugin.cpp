@@ -1,6 +1,9 @@
 #include "AutoWakeupPlugin.h"
 #include <display/core/constants.h>
 #include <esp_log.h>
+#ifdef GM_COMPACT_STANDALONE
+#include <esp_system.h>
+#endif
 
 const String LOG_TAG = F("AutoWakeupPlugin");
 
@@ -59,6 +62,14 @@ void AutoWakeupPlugin::checkAutoWakeup() {
     if (lastCheckedTime == currentTime) {
         return;
     }
+#ifdef GM_COMPACT_STANDALONE
+    // The crash also took the heaters down: a schedule of the minute it happened in must not switch them on again.
+    const esp_reset_reason_t reset = esp_reset_reason();
+    if (lastCheckedTime.isEmpty() && reset != ESP_RST_POWERON && reset != ESP_RST_SW) {
+        lastCheckedTime = currentTime;
+        return;
+    }
+#endif
     lastCheckedTime = currentTime;
 
     // An off time switches the machine off once it was idle for two minutes (see loop)

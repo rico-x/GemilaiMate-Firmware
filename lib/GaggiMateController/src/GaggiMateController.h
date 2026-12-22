@@ -33,6 +33,7 @@ constexpr double PING_TIMEOUT_SECONDS = 20.0;
 #endif
 constexpr unsigned long LED_HEALTH_CHECK_INTERVAL_MS = 5000;
 constexpr unsigned long TANK_LEVEL_SEND_INTERVAL_MS = 5000;
+constexpr unsigned long ERROR_STATE_LOG_INTERVAL_MS = 5000;
 
 constexpr int DETECT_EN_PIN = 40;
 constexpr int DETECT_VALUE_PIN = 11;
@@ -40,14 +41,15 @@ constexpr int DETECT_VALUE_PIN = 11;
 class GaggiMateController {
   public:
     explicit GaggiMateController(String version);
-    void setup(void);
+    // Compact Standalone: false when the board ID stayed unknown; nothing is configured then and loop() must not run.
+    bool setup(void);
     void loop(void);
 
     void registerBoardConfig(ControllerConfig config);
 
   private:
     void clearRetainedOutputDemands();
-    void detectBoard();
+    bool detectBoard();
     void detectStockBoard();
     void restoreRetainedFault();
     void detectStockNtcTap();
@@ -132,6 +134,7 @@ class GaggiMateController {
     String _version;
     unsigned long lastLedHealthCheck = 0;
     unsigned long lastTankLevelSend = 0;
+    unsigned long lastErrorStateLog = 0;
     // Error state, ping watchdog and every power output write from the different tasks (see PowerOutputGate).
     PowerOutputGate gate{static_cast<uint32_t>(PING_TIMEOUT_SECONDS * 1000.0)};
 

@@ -3,6 +3,7 @@
 
 import { parseBinaryIndex } from '../../pages/ShotHistory/parseBinaryIndex.js';
 import { parseBinaryShot } from '../../pages/ShotHistory/parseBinaryShot.js';
+import { noteBusyResponse } from '../../utils/deviceBusy.js';
 import { SLOG_FETCH_DELAY_MS, SLOG_FETCH_RETRIES } from './constants.js';
 import { t } from '@lingui/core/macro';
 
@@ -65,6 +66,9 @@ export async function postCoefficients(coeffs) {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body,
   });
-  if (!r.ok) throw new Error(`POST /api/settings ${r.status}`);
+  if (!r.ok) {
+    await noteBusyResponse(r);
+    throw new Error(`POST /api/settings ${r.status}`);
+  }
   return r.json();
 }

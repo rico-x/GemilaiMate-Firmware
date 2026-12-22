@@ -500,14 +500,16 @@ bool Settings::doSave() {
 [[noreturn]] void Settings::loopTask(void *arg) {
     auto *settings = static_cast<Settings *>(arg);
     while (true) {
-        settings->doSave();
+        // An NVS page erase stalls both cores. With heaters and pump on this chip it waits for the end of the process.
+        if (!settings->writesHeld())
+            settings->doSave();
         vTaskDelay(5000 / portTICK_PERIOD_MS);
     }
 }
 
 void Settings::setPersistentSteamState(bool enabled) {
     persistentSteamState.set(enabled);
-    save(true);
+    save(!writesHeld());
 }
 
 gm::MachineHardwareSettings Settings::getMachineHardware() const {

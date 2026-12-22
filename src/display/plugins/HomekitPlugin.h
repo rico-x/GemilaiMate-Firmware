@@ -43,6 +43,9 @@ class HomekitPlugin : public Plugin {
     Characteristic::Identify *identify;
     HomekitAccessory *accessory;
     bool actionRequired = false;
+#ifdef GM_COMPACT_STANDALONE
+    unsigned long lastTemperatureAt = 0;
+#endif
     Controller *controller;
 };
 

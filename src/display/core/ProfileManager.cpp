@@ -172,16 +172,13 @@ std::vector<String> ProfileManager::listProfiles() {
     }
 
     std::vector<String> backups;
-    File file = root.openNextFile();
-    while (file) {
-        String name = file.name();
+    // Names only: openNextFile() would also open every file.
+    for (String name = root.getNextFileName(); !name.isEmpty(); name = root.getNextFileName()) {
         if ((name.endsWith(".json") || name.endsWith(".bak")) && !fs_util::isHiddenPath(name)) {
             int start = name.lastIndexOf('/') + 1;
             int end = name.lastIndexOf('.');
             (name.endsWith(".json") ? uuids : backups).push_back(name.substring(start, end));
         }
-        file.close();
-        file = root.openNextFile();
     }
     // SPIFFS has a small open-file table; failing to close the directory
     // handle here exhausts it within ~30 list calls and causes subsequent
@@ -213,8 +210,12 @@ std::vector<String> ProfileManager::listProfiles() {
 }
 
 bool ProfileManager::loadProfile(const String &uuid, Profile &outProfile) {
-    recoverProfileBackup(uuid);
     File file = _fs->open(profilePath(uuid), "r");
+    if (!file) {
+        // Checked only now: every exists() opens the file too, and a list loads all profiles.
+        recoverProfileBackup(uuid);
+        file = _fs->open(profilePath(uuid), "r");
+    }
     if (!file)
         return false;
 
