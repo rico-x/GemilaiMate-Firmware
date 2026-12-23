@@ -11,7 +11,7 @@
 
 ## Что скачать
 
-Файлы лежат в [релизах GemilaiMate Firmware](https://github.com/rico-x/GemilaiMate-Firmware/releases). Последний пре-релиз — [v1.10.1](https://github.com/rico-x/GemilaiMate-Firmware/releases/tag/gemilaimate-v1.10.1).
+Файлы лежат в [релизах GemilaiMate Firmware](https://github.com/rico-x/GemilaiMate-Firmware/releases). Команда ниже берёт последний стабильный.
 
 | Экран | USB-набор | Флеш |
 |---|---|---|
@@ -22,7 +22,7 @@
 Для XIAO 8 МБ официальной сборки GaggiMate нет, поэтому переход с ванили касается двух первых вариантов.
 
 ```bash
-curl -LO https://github.com/rico-x/GemilaiMate-Firmware/releases/download/gemilaimate-v1.10.1/gemilaimate-display-usb.zip
+curl -LO https://github.com/rico-x/GemilaiMate-Firmware/releases/latest/download/gemilaimate-display-usb.zip
 ```
 
 Контрольные суммы — в `SHA256SUMS` того же релиза.
@@ -59,7 +59,7 @@ python3 -m esptool --chip esp32s3 write_flash @flash_args
 ## После прошивки
 
 - Экран перезагружается, подключается к той же сети и к тому же контроллеру; веб-интерфейс открывается по прежнему адресу.
-- В «Система и обновления» версия дисплея — `v1.10.1`, контроллер — `v1.10.0`.
+- В «Система и обновления» версия дисплея — номер установленного релиза, контроллер — `v1.10.0`.
 - Русский язык: кнопка «Русский» на экране информации о кофеварке, в веб-интерфейсе — «Settings → General» («Настройки → Общие»).
 - Для Compact 0.3.1 в «Настройки → Кофеварка» можно выбрать профиль «Gemilai 3007Z · Compact 0.3.1». Он доступен, только если контроллер определяется как GaggiMate Pro Rev 1.1; проверить плату можно в «Настройки → Диагностика».
 - Дальнейшие обновления приходят из веб-интерфейса: Nightly — после каждой сборки, Stable — после перевода релиза в стабильные.
