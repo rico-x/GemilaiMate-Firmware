@@ -41,8 +41,8 @@ extern void runHeadless(void *);
 
 void setup() {
     Serial.begin(115200);
-    if (ESP.getFlashChipSize() != 16u * 1024 * 1024 || !psramFound()) {
-        ESP_LOGE("Compact", "Expected 16 MiB flash and PSRAM, refusing to start");
+    if (ESP.getFlashChipSize() < 8u * 1024 * 1024 || !psramFound()) {
+        ESP_LOGE("Compact", "Expected at least 8 MiB flash and PSRAM, refusing to start");
         abort();
     }
     // Samples GPIO11 (ADC2) and prepares the output gate before Wi-Fi. An unknown board leaves every output pin alone;

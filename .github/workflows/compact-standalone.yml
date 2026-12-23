@@ -34,6 +34,6 @@ jobs:
       - name: Build the web UI and the combined firmware
         run: |
           bash scripts/build_webui.sh
-          pio run -e compact-standalone
+          pio run -e compact-standalone -e compact-standalone-8m
       - name: Check the image, its layout and components
         run: python3 scripts/check_compact_standalone.py
