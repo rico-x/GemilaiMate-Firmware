@@ -43,7 +43,7 @@ jobs:
         run: |
           pip install platformio
           bash scripts/build_webui.sh
-          pio run -e display -e display-headless -e display-headless-8m -e display-guition-jc3636w518c -e compact-standalone -e controller
+          pio run -e display -e display-headless -e display-headless-8m -e display-guition-jc3636w518c -e compact-standalone -e compact-standalone-8m -e controller
           python3 scripts/check_compact_standalone.py
           mkdir release
           cp .pio/build/display/firmware.bin release/gemilaimate-display-firmware.bin

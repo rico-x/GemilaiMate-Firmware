@@ -235,7 +235,7 @@ export function DiagnosticsTab() {
             {linkUp === null
               ? '—'
               : linkUp && status.controllerLink === 'local'
-                ? 'Compact Standalone'
+                ? 'Standalone'
                 : linkUp
                   ? `${String(status.controllerLink).toUpperCase()} · ${status.rssi} dBm · ${formatUnit(status.lat, 'ms')}`
                   : t`No connection`}

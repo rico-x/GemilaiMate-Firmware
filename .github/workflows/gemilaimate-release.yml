@@ -44,7 +44,7 @@ jobs:
         run: |
           pip install platformio
           bash scripts/build_webui.sh
-          pio run -e display -e display-headless -e display-headless-8m -e display-guition-jc3636w518c -e compact-standalone -e controller
+          pio run -e display -e display-headless -e display-headless-8m -e display-guition-jc3636w518c -e compact-standalone -e compact-standalone-8m -e controller
           python3 scripts/check_compact_standalone.py
           mkdir release
           cp .pio/build/display/firmware.bin release/gemilaimate-display-firmware.bin
@@ -59,7 +59,8 @@ jobs:
           python3 scripts/package_usb_install.py release display=gemilaimate-display \
             display-headless=gemilaimate-headless display-headless-8m=gemilaimate-headless-8m \
             display-guition-jc3636w518c=gemilaimate-guition-jc3636w518c \
-            compact-standalone=gemilaimate-compact-standalone
+            compact-standalone=gemilaimate-compact-standalone \
+            compact-standalone-8m=gemilaimate-compact-standalone-8m
           cp "docs/releases/$GITHUB_REF_NAME.md" release/release-notes.md
           (cd release && sha256sum ./*.bin ./*.zip manifest.txt controller-manifest.txt > SHA256SUMS)
       - uses: actions/upload-artifact@v7

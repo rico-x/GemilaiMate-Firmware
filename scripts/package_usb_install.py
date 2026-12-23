@@ -23,12 +23,24 @@ README = """GemilaiMate {name}: first install over USB
 
 
 STANDALONE_README = """GemilaiMate Compact Standalone (experimental, bench only)
-Compact 0.3.1, ESP32-S3-WROOM-1-N16R8, ID 4. No display or power loads.
-For the first USB installation, save the full 16 MiB flash first. The partition layout differs
+{board} No display or power loads.
+For the first USB installation, save the full {flash} MiB flash first. The partition layout differs
 from controller and the old filesystem is not migrated. Keep the four images together.
 Later updates install from the WebUI in standby: Settings, System & Updates. Controller and display
 images are refused there; never write them over USB either. See docs/compact-standalone.md.
 """
+STANDALONE_BOARDS = {
+    "compact-standalone": ("Compact 0.3.1, ESP32-S3-WROOM-1-N16R8 (16 MB of flash), ID 4.", 16),
+    "compact-standalone-8m": ("Pro Lego (Shield, Carrier) with an ESP32-S3 N8R8 module (8 MB of flash), ID 3.\n"
+                              "Remove jumper JP1 before connecting USB.", 8),
+}
+
+
+def readme(env, name):
+    if env not in STANDALONE_BOARDS:
+        return README.format(name=name)
+    board, flash = STANDALONE_BOARDS[env]
+    return STANDALONE_README.format(board=board, flash=flash)
 
 
 def flash_parts(env):
@@ -65,7 +77,7 @@ def main():
                 archive.write(path, f"{name}/{path.name}")
             texts = {
                 "flash_args": "".join(f"{offset:#x} {path.name}\n" for offset, path in parts),
-                "README.txt": STANDALONE_README if env == "compact-standalone" else README.format(name=name),
+                "README.txt": readme(env, name),
             }
             for file_name, text in texts.items():
                 info = zipfile.ZipInfo(f"{name}/{file_name}", date_time=(2026, 1, 1, 0, 0, 0))

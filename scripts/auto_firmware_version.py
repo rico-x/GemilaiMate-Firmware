@@ -7,7 +7,7 @@ Import("env")
 
 def get_firmware_specifier_build_flag():
     # Released images follow the gemilaimate-v* tags: the update check compares this version with the manifest.
-    released = env["PIOENV"].startswith("display") or env["PIOENV"] in ("compact-standalone", "controller")
+    released = env["PIOENV"].startswith("display") or env["PIOENV"] in ("compact-standalone", "compact-standalone-8m", "controller")
     patterns = ["gemilaimate-v*", "v*"] if released else ["v*"]
     build_version = ""
     for pattern in patterns:
