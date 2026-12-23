@@ -318,6 +318,17 @@ class Settings {
     String getHomeAssistantPassword() const { return homeAssistantPassword.get(); }
     int getHomeAssistantPort() const { return homeAssistantPort.get(); }
     String getHomeAssistantTopic() const { return homeAssistantTopic.get(); }
+#ifdef GM_VOICE_SATELLITE
+    bool isVoiceEnabled() const { return voiceEnabled.get(); }
+    String getVoiceServerIp() const { return voiceServerIp.get(); }
+    int getVoiceServerPort() const { return voiceServerPort.get(); }
+    int getVoiceDeviceId() const { return voiceDeviceId.get(); }
+    String getVoiceRoom() const { return voiceRoom.get(); }
+    float getVoiceGain() const { return voiceGain.get(); }
+    bool isVoicePauseBrew() const { return voicePauseBrew.get(); }
+    bool isVoicePauseGrind() const { return voicePauseGrind.get(); }
+    bool isVoiceMicOn() const { return voiceMicOn.get(); }
+#endif
     bool isMomentaryButtons() const { return momentaryButtons.get(); }
     // GemilaiMate NTC tap: the controller drives pump, brew valve and heater through the changeover relays.
     bool isStockChangeover() const { return stockChangeover.get(); }
@@ -443,6 +454,17 @@ class Settings {
     void setHomeAssistantIP(const String &homeAssistantIP);
     void setHomeAssistantPort(int homeAssistantPort);
     void setHomeAssistantTopic(const String &homeAssistantTopic);
+#ifdef GM_VOICE_SATELLITE
+    void setVoiceEnabled(bool value) { voiceEnabled.set(value); }
+    void setVoiceServerIp(const String &ip); // anything but an IPv4 address is ignored
+    void setVoiceServerPort(int port);
+    void setVoiceDeviceId(int id);
+    void setVoiceRoom(const String &room) { voiceRoom.set(room); }
+    void setVoiceGain(float gain);
+    void setVoicePauseBrew(bool value) { voicePauseBrew.set(value); }
+    void setVoicePauseGrind(bool value) { voicePauseGrind.set(value); }
+    void setVoiceMicOn(bool value) { voiceMicOn.set(value); }
+#endif
     void setMomentaryButtons(bool momentary_buttons);
     void setStockChangeover(bool value) { stockChangeover.set(value); }
     void setFlushDuration(int seconds);
@@ -593,6 +615,17 @@ class Settings {
     Property<String> homeAssistantIP{registry, "ha_i", ""};
     Property<int> homeAssistantPort{registry, "ha_p", 1883};
     Property<String> homeAssistantTopic{registry, "ha_t", DEFAULT_HOME_ASSISTANT_TOPIC};
+#ifdef GM_VOICE_SATELLITE
+    Property<bool> voiceEnabled{registry, "vs_on", false};
+    Property<String> voiceServerIp{registry, "vs_ip", ""}; // nothing is sent until the user enters an address
+    Property<int> voiceServerPort{registry, "vs_port", 10700};
+    Property<int> voiceDeviceId{registry, "vs_id", 1};
+    Property<String> voiceRoom{registry, "vs_room", ""}; // a note for the user, the server maps the ID to its room
+    Property<float> voiceGain{registry, "vs_gain", 1.0f};
+    Property<bool> voicePauseBrew{registry, "vs_pb", true};
+    Property<bool> voicePauseGrind{registry, "vs_pg", true};
+    Property<bool> voiceMicOn{registry, "vs_mic", true}; // the button on the display; survives a restart, so muted stays muted
+#endif
     Property<bool> momentaryButtons{registry, "mb", false};
     Property<bool> stockChangeover{registry, "sco", false};
     Property<int> flushDuration{registry, "fl_dur", DEFAULT_FLUSH_DURATION_S};

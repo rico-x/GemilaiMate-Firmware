@@ -318,6 +318,29 @@ void Settings::setHomeAssistantPassword(const String &homeAssistantPassword) {
     this->homeAssistantPassword.set(homeAssistantPassword);
 }
 
+#ifdef GM_VOICE_SATELLITE
+void Settings::setVoiceServerIp(const String &ip) {
+    IPAddress address;
+    if (address.fromString(ip))
+        voiceServerIp.set(ip);
+}
+
+void Settings::setVoiceServerPort(int port) {
+    if (port > 0 && port <= 65535)
+        voiceServerPort.set(port);
+}
+
+void Settings::setVoiceDeviceId(int id) {
+    if (id > 0)
+        voiceDeviceId.set(id);
+}
+
+void Settings::setVoiceGain(float gain) {
+    if (std::isfinite(gain))
+        voiceGain.set(std::clamp(gain, 0.1f, 4.0f));
+}
+#endif
+
 void Settings::setMomentaryButtons(bool momentary_buttons) { momentaryButtons.set(momentary_buttons); }
 
 void Settings::setFlushDuration(int seconds) { flushDuration.set(std::clamp(seconds, 0, MAX_FLUSH_DURATION_S)); }
