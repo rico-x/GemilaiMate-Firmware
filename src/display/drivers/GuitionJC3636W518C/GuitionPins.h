@@ -34,9 +34,14 @@ constexpr int8_t SD_D1 = 1;
 constexpr int8_t SD_D2 = 6;
 constexpr int8_t SD_D3 = 5;
 
+// Microphone. The schematic shows an I2S MSM261S4030H0R with its clock on 42, but the unit measured in December 2026 has a
+// PDM one: clock on MIC_WS, data on MIC_SD, right channel. In I2S mode it reads all zeros. Demo V2.0 has no MIC_SCK either.
+constexpr int8_t MIC_SCK = 42; // I2S mode only
+constexpr int8_t MIC_WS = 45;
+constexpr int8_t MIC_SD = 46;
+
 // Not used by GemilaiMate, listed so nothing else claims them:
 // I2S DAC PCM5100A: MCK 21, BCK 18, LRCK 16, DIN 17, XSMT (mute, low = mute) 48
-// I2S microphone MSM261S4030H0R: WS 45, SD 46, SCK 42
 // USB D-/D+ 19/20, BOOT button 0, connector CN2: 5V, GPIO39, GPIO38, GND
 
 } // namespace guition
