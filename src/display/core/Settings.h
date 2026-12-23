@@ -617,10 +617,10 @@ class Settings {
     Property<String> homeAssistantTopic{registry, "ha_t", DEFAULT_HOME_ASSISTANT_TOPIC};
 #ifdef GM_VOICE_SATELLITE
     Property<bool> voiceEnabled{registry, "vs_on", false};
-    Property<String> voiceServerIp{registry, "vs_ip", "192.168.88.200"};
+    Property<String> voiceServerIp{registry, "vs_ip", ""}; // nothing is sent until the user enters an address
     Property<int> voiceServerPort{registry, "vs_port", 10700};
     Property<int> voiceDeviceId{registry, "vs_id", 1};
-    Property<String> voiceRoom{registry, "vs_room", "Кухня"}; // a note for the user, the server maps the ID to its room
+    Property<String> voiceRoom{registry, "vs_room", ""}; // a note for the user, the server maps the ID to its room
     Property<float> voiceGain{registry, "vs_gain", 1.0f};
     Property<bool> voicePauseBrew{registry, "vs_pb", true};
     Property<bool> voicePauseGrind{registry, "vs_pg", true};
