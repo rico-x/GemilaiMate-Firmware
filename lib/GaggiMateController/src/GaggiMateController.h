@@ -47,6 +47,9 @@ class GaggiMateController {
 
     void registerBoardConfig(ControllerConfig config);
 
+    // A display is connected and pinging, and neither the pump nor the brew valve is on. A fault does not matter here.
+    bool idleWithDisplay() const;
+
   private:
     void clearRetainedOutputDemands();
     bool detectBoard();

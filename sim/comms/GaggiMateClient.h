@@ -20,6 +20,7 @@ using std::vector;
 // "protocol mismatch" path in the simulator.
 namespace gm_proto {
 static constexpr uint32_t PROTOCOL_VERSION = 9;
+static constexpr uint32_t ADDON_GEMILAIMATE_BUILD = 102;
 }
 
 // Stand-in for the nanopb gm::Payload: a tagged command the build*() helpers
