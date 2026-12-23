@@ -467,6 +467,10 @@ msgstr "Application et attente du contrôleur…"
 msgid "Are you sure you want to delete \"{itemName}\"?"
 msgstr "Voulez-vous vraiment supprimer « {itemName} » ?"
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Assistant IP address"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "At how many bars should the pump assist stop. This makes it so the pump will only run when steam is flowing."
 msgstr "À combien de bars l'assistance de la pompe doit s'arrêter. Ainsi, la pompe ne fonctionne que lorsque la vapeur s'écoule."
@@ -973,6 +977,10 @@ msgstr "L'export du canvas n'est pas pris en charge dans cet environnement."
 
 #: src/components/SmartDoseControl.jsx
 msgid "Captures on removal"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Capturing sound"
 msgstr ""
 
 #: src/pages/SetupWizard/TestStep.jsx
@@ -2081,6 +2089,10 @@ msgstr "Activer Smart Grind"
 msgid "Enable standby display"
 msgstr "Activer l'écran de veille"
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Enable voice assistant"
+msgstr ""
+
 #: src/components/MachineProfileControl.jsx
 msgid "Enabled"
 msgstr "Activé"
@@ -2521,8 +2533,13 @@ msgid "Free Memory (Heap)"
 msgstr "Mémoire libre (heap)"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
 msgid "Free PSRAM"
 msgstr "Free PSRAM"
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Free task stack"
+msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
@@ -2565,6 +2582,10 @@ msgstr "GaggiMate {version} n’est pas proposé : son protocole Bluetooth n’e
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "GaggiMate {version} is not offered: this display supports the {series} series."
 msgstr "GaggiMate {version} n’est pas proposé : cet écran prend en charge la série {series}."
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Gain"
+msgstr ""
 
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Gear pump add-on"
@@ -3003,6 +3024,10 @@ msgstr "Interface touch poll"
 msgid "Internal error: ApiService unavailable."
 msgstr "Erreur interne : ApiService indisponible."
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Internal memory: free / minimum / largest block"
+msgstr ""
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Interrupt watchdog"
 msgstr "Interrupt watchdog"
@@ -3129,6 +3154,10 @@ msgstr "Vérifions que tout est correctement câblé. Assurez-vous que le réser
 #: src/pages/Settings/PluginCard.jsx
 msgid "Lets an E64 WS start shots with its knob and dial in its grind from the shot time and weight. A grind selects the profile mapped to its recipe, and the grinder's target weight overrides that profile's weight target. Save and restart to apply."
 msgstr "Permet à un E64 WS de lancer des shots avec son bouton et d'ajuster sa mouture d'après le temps et le poids du shot. Une mouture sélectionne le profil associé à sa recette, et le poids cible du moulin remplace la cible de poids de ce profil. Enregistrez et redémarrez pour appliquer."
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Level / peak"
+msgstr ""
 
 #: src/app/AppSettings.jsx
 #: src/pages/Settings/tabs/GeneralTab.jsx
@@ -3484,6 +3513,22 @@ msgstr "Métriques - dernière extraction"
 msgid "Metrics Columns"
 msgstr "Colonnes de métriques"
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Microphone"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Microphone errors / overflows"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Microphone ID"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Microphone level"
+msgstr ""
+
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "milliliter per second"
 msgstr "millilitre par seconde"
@@ -3774,6 +3819,10 @@ msgstr "No link to the display."
 msgid "No more types available"
 msgstr "Plus aucun type disponible"
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "No network socket available"
+msgstr ""
+
 #: src/pages/Settings/PatchNotes.jsx
 msgid "No new commits since the installed version"
 msgstr "Aucun nouveau commit depuis la version installée"
@@ -3924,6 +3973,10 @@ msgstr "Non détecté"
 msgid "Not done: the board writes its memory only between processes. Try again when the current one has finished."
 msgstr "Not done: the board writes its memory only between processes. Try again when the current one has finished."
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Not enough free memory: the machine needs it first"
+msgstr ""
+
 #: src/utils/pumpFlowCalibration.js
 msgid "Not enough samples for tp={targetPressure} bar (Measure phase). Was the valve closed enough to reach {targetPressure} bar?"
 msgstr "Pas assez d'échantillons pour tp={targetPressure} bar (phase de mesure). La vanne était-elle assez fermée pour atteindre {targetPressure} bar ?"
@@ -3955,6 +4008,10 @@ msgstr "Non enregistré"
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "Not reported yet"
 msgstr "Not reported yet"
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Not running"
+msgstr ""
 
 #: src/components/MachineProfileControl.jsx
 msgid "Not set by this profile and kept as saved: {keptCalibration}. Calibrate them separately after setup in Settings → Machine. Pump flow can also be measured in Settings → Calibration."
@@ -3997,6 +4054,10 @@ msgstr "Extraction en cours"
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "off"
 msgstr "off"
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Off"
+msgstr ""
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
@@ -4157,6 +4218,14 @@ msgstr "Out of range"
 msgid "Pack to top"
 msgstr "Regrouper en haut"
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Packets dropped by the display"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Packets sent"
+msgstr ""
+
 #: src/pages/_404.jsx
 msgid "Page not found"
 msgstr "Page introuvable"
@@ -4190,6 +4259,26 @@ msgstr "Pause"
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Pause replay"
 msgstr "Mettre la relecture en pause"
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Pause while brewing"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Pause while grinding"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Paused: brewing"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Paused: firmware update"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Paused: grinding"
+msgstr ""
 
 #: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMetricCards.jsx
@@ -4606,6 +4695,10 @@ msgstr "Contrôles du processus d'abord"
 msgid "Processing shot history files ({current}/{total})"
 msgstr "Traitement des fichiers de l'historique des shots ({current}/{total})"
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Processor"
+msgstr ""
+
 #: src/pages/Statistics/components/toolbar/subcomponents.jsx
 msgid "profile"
 msgstr "profil"
@@ -4994,6 +5087,10 @@ msgstr ""
 msgid "Ready to steam, open wand"
 msgstr "Prête pour la vapeur, ouvrez la buse"
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Reason"
+msgstr ""
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Rebuild Shot History"
 msgstr "Reconstruire l'historique des shots"
@@ -5266,6 +5363,10 @@ msgstr "Revenir à GaggiMate…"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Roll the controller back to GaggiMate…"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Room (note, not sent)"
 msgstr ""
 
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
@@ -6179,6 +6280,10 @@ msgstr "Mode au démarrage"
 msgid "Startup Profile"
 msgstr "Profil au démarrage"
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "State"
+msgstr ""
+
 #: src/components/Navigation.jsx
 #: src/pages/ProfileList/index.jsx
 #: src/pages/Statistics/components/statisticsView/StatisticsDetailSection.jsx
@@ -6297,6 +6402,10 @@ msgstr "Arrêter la relecture et restaurer le graphique"
 msgid "Stop when"
 msgstr "Arrêter quand"
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Stopped, will try again"
+msgstr ""
+
 #: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
 msgid "Stopped: Manually"
 msgstr "Arrêté : manuellement"
@@ -6328,6 +6437,10 @@ msgstr "Stockage et mémoire"
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Stores imported external shots and profiles locally in this browser on this device. They are not automatically available in other browsers or on other devices."
 msgstr "Stocke localement les shots et profils externes importés dans ce navigateur sur cet appareil. Ils ne sont pas automatiquement disponibles dans d'autres navigateurs ou sur d'autres appareils."
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Streaming"
+msgstr ""
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Strong"
@@ -6782,6 +6895,10 @@ msgstr "The display is paired with another controller."
 msgid "The display works with one controller and remembers it. Forget it to pair the display with another one, for example after replacing the board."
 msgstr "The display works with one controller and remembers it. Forget it to pair the display with another one, for example after replacing the board."
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "The display's microphone streams all sound in the room, unencrypted, to the assistant in your home network. Changes apply when saved, without a restart."
+msgstr ""
+
 #: src/pages/Settings/index.jsx
 msgid "The file contains no known settings."
 msgstr "Le fichier ne contient aucun réglage connu."
@@ -6842,6 +6959,18 @@ msgstr "La machine redémarre et se connecte à votre réseau. Connectez aussi c
 #: src/pages/Settings/tabs/ControllerPairingSection.jsx
 msgid "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
 msgstr "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "The microphone could not be started"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "The microphone sends a constant signal"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "The microphone sends no data"
+msgstr ""
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "The official firmware does not know the stock NTC tap: the changeover relays stay off, the stock board runs the machine, and the coffee temperature is missing without a separate thermocouple."
@@ -7133,9 +7262,29 @@ msgstr ""
 msgid "Turn on at start, off at target"
 msgstr "Allumer au démarrage, éteindre à la cible"
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Turn the microphone off"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Turn the microphone on"
+msgstr ""
+
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "UART (Roundtrip: {lat} ms, Resends: {rtx})"
 msgstr "UART (aller-retour : {lat} ms, renvois : {rtx})"
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "UDP errors"
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "UDP is not acknowledged: whether the assistant receives the sound is shown only on the assistant."
+msgstr ""
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "UDP port"
+msgstr ""
 
 #: src/components/SmartDoseMeasurement.jsx
 msgid "Unavailable"
@@ -7512,6 +7661,10 @@ msgstr "Visibles"
 msgid "Visualizer.coffee Username"
 msgstr "Nom d'utilisateur Visualizer.coffee"
 
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Voice assistant"
+msgstr ""
+
 #: src/pages/ShotAnalyzer/utils/columns.js
 msgid "Volumetric Avail."
 msgstr "Volumétrique dispo."
@@ -7770,6 +7923,10 @@ msgstr "Mot de passe Wi-Fi"
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Wi-Fi passwords have at least {WPA_MIN_PASSWORD} characters."
 msgstr "Les mots de passe Wi-Fi comportent au moins {WPA_MIN_PASSWORD} caractères."
+
+#: src/pages/Settings/VoiceSatelliteSettings.jsx
+msgid "Wi-Fi signal"
+msgstr ""
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Wi-Fi SSID"

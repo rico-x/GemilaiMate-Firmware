@@ -17,6 +17,7 @@
 #include <cmath>
 #include <display/main.h>
 #include <display/plugins/SmartDosePlugin.h>
+#include <display/plugins/VoiceSatellitePlugin.h>
 #include <display/ui/utils/effects.h>
 #include <esp32-hal-psram.h>
 #include <utility>
@@ -30,6 +31,9 @@
 #define GM_UI_LOOP_MS 25
 #endif
 #include <display/ui/default/eez/ui.h>
+#ifdef GM_VOICE_SATELLITE
+#include <display/ui/default/VoiceIcon.h>
+#endif
 
 static EffectManager effect_mgr;
 
@@ -369,6 +373,11 @@ void DefaultUI::loop() {
         rerender = true;
     }
 
+#ifdef GM_VOICE_SATELLITE
+    updateVoiceIndicator();
+    updateVoiceButtons();
+#endif
+
     if (rerender) {
         rerender = false;
         lastRender = now;
@@ -597,8 +606,9 @@ static bool isLogo(lv_obj_t *obj) {
 static constexpr lv_coord_t FLIP_BUTTON_SIZE = 84;
 static constexpr lv_coord_t FLIP_ARC_SIZE = 69;
 static constexpr lv_coord_t FLIP_STROKE = 4;
+static constexpr lv_coord_t FLIP_BUTTON_Y = -80;
 
-void DefaultUI::addFlipButton(lv_obj_t *screen, lv_coord_t x, lv_coord_t y) {
+lv_obj_t *DefaultUI::addFlipButton(lv_obj_t *screen, lv_coord_t x, lv_coord_t y) {
     lv_obj_t *button = lv_btn_create(screen);
     lv_obj_set_size(button, FLIP_BUTTON_SIZE, FLIP_BUTTON_SIZE);
     lv_obj_align(button, LV_ALIGN_CENTER, x, y);
@@ -636,6 +646,7 @@ void DefaultUI::addFlipButton(lv_obj_t *screen, lv_coord_t x, lv_coord_t y) {
     lv_obj_set_style_text_color(label, lv_color_white(), LV_PART_MAIN);
     lv_obj_set_style_text_font(label, &lv_font_montserrat_20, LV_PART_MAIN);
     lv_obj_center(label);
+    return button;
 }
 
 void DefaultUI::onFlipButton(lv_event_t *e) {
@@ -646,6 +657,94 @@ void DefaultUI::onFlipButton(lv_event_t *e) {
     ui->panelDriver->setFlipped(flipped);
     ESP_LOGI("DefaultUI", "display %s", flipped ? "flipped 180 degrees" : "upright");
 }
+
+#ifdef GM_VOICE_SATELLITE
+// Whoever stands at the machine must see that the microphone is on: green while it streams, grey while paused, red on a fault.
+void DefaultUI::updateVoiceIndicator() {
+    const auto state = VoiceSatellite.getState();
+    // Below the status row; these two have none there and start with their title.
+    const bool titleOnTop = currentScreen == SCREEN_ID_NEW_PROFILE_SCREEN || currentScreen == SCREEN_ID_INFO_SCREEN;
+    const lv_coord_t y = titleOnTop ? 8 : 45;
+    if (state == voiceShown && y == voiceShownY)
+        return;
+    voiceShown = state;
+    voiceShownY = y;
+    if (voiceIcon == nullptr) {
+        voiceIcon = lv_img_create(lv_layer_top());
+        lv_img_set_src(voiceIcon, &VOICE_ICON);
+        lv_obj_set_style_img_recolor_opa(voiceIcon, LV_OPA_COVER, LV_PART_MAIN);
+    }
+    lv_obj_align(voiceIcon, LV_ALIGN_TOP_MID, 0, y);
+    const uint32_t color = state == gm_voice::State::Streaming ? 0x1FE59B : state == gm_voice::State::Fault ? 0xFF3B30 : 0x8A8F91;
+    lv_obj_set_style_img_recolor(voiceIcon, lv_color_hex(color), LV_PART_MAIN);
+    if (state == gm_voice::State::Off)
+        lv_obj_add_flag(voiceIcon, LV_OBJ_FLAG_HIDDEN);
+    else
+        lv_obj_clear_flag(voiceIcon, LV_OBJ_FLAG_HIDDEN);
+}
+
+// Switches the microphone, in the colours of the flip button: green while it is on, grey and crossed out while off.
+void DefaultUI::addVoiceButton(VoiceButton &out, lv_obj_t *screen, lv_coord_t x, lv_coord_t y, bool large) {
+    const lv_coord_t size = large ? FLIP_BUTTON_SIZE : 52;
+    out.button = lv_btn_create(screen);
+    lv_obj_set_size(out.button, size, size);
+    lv_obj_align(out.button, LV_ALIGN_CENTER, x, y);
+    lv_obj_set_style_bg_color(out.button, lv_color_hex(0x303638), LV_PART_MAIN);
+    lv_obj_set_style_radius(out.button, LV_RADIUS_CIRCLE, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(out.button, 0, LV_PART_MAIN);
+    lv_obj_set_ext_click_area(out.button, large ? 5 : 15); // the large one has the flip button next to it
+    lv_obj_add_event_cb(out.button, onVoiceButton, LV_EVENT_CLICKED, this);
+    lv_obj_add_event_cb(
+        out.button, [](lv_event_t *e) { *static_cast<VoiceButton *>(lv_event_get_user_data(e)) = {}; }, LV_EVENT_DELETE, &out);
+    out.icon = lv_img_create(out.button);
+    lv_img_set_src(out.icon, large ? &VOICE_ICON_LARGE : &VOICE_ICON);
+    lv_obj_set_style_img_recolor_opa(out.icon, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_center(out.icon);
+    static const lv_point_t largeSlash[] = {{0, 0}, {40, 40}};
+    static const lv_point_t smallSlash[] = {{0, 0}, {24, 24}};
+    out.slash = lv_line_create(out.button);
+    lv_line_set_points(out.slash, large ? largeSlash : smallSlash, 2);
+    lv_obj_set_style_line_width(out.slash, large ? 5 : 3, LV_PART_MAIN);
+    lv_obj_set_style_line_color(out.slash, lv_color_hex(0xFF3B30), LV_PART_MAIN);
+    lv_obj_set_style_line_rounded(out.slash, true, LV_PART_MAIN);
+    lv_obj_center(out.slash);
+}
+
+void DefaultUI::updateVoiceButtons() {
+    const bool enabled = VoiceSatellite.isEnabled();
+    const bool on = VoiceSatellite.isMicrophoneOn();
+    bool added = false;
+    if (enabled && voiceButtons[0].button == nullptr && objects.standby_screen != nullptr) {
+        addVoiceButton(voiceButtons[0], objects.standby_screen, FLIP_BUTTON_SIZE / 2 + 6, FLIP_BUTTON_Y, true);
+        added = true;
+    }
+    if (enabled && voiceButtons[1].button == nullptr && objects.info_screen != nullptr) {
+        addVoiceButton(voiceButtons[1], objects.info_screen, -137, 67, false); // the language button is on the other side
+        added = true;
+    }
+    const int shown = enabled ? 1 + on : 0;
+    if (shown == voiceButtonsShown && !added)
+        return;
+    voiceButtonsShown = shown;
+    if (standbyFlipButton != nullptr)
+        lv_obj_set_x(standbyFlipButton, enabled ? -(FLIP_BUTTON_SIZE / 2 + 6) : 0);
+    const auto show = [](lv_obj_t *obj, bool visible) {
+        if (visible)
+            lv_obj_clear_flag(obj, LV_OBJ_FLAG_HIDDEN);
+        else
+            lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
+    };
+    for (const auto &item : voiceButtons) {
+        if (item.button == nullptr)
+            continue;
+        show(item.button, enabled);
+        show(item.slash, !on);
+        lv_obj_set_style_img_recolor(item.icon, lv_color_hex(on ? 0x1FE59B : 0x8A8F91), LV_PART_MAIN);
+    }
+}
+
+void DefaultUI::onVoiceButton(lv_event_t *) { VoiceSatellite.setMicrophoneOn(!VoiceSatellite.isMicrophoneOn()); }
+#endif
 
 void DefaultUI::setupPanel() {
     gm_display_init_locale(controller->getSettings());
@@ -673,7 +772,10 @@ void DefaultUI::setupPanel() {
     }
     if (panelDriver != nullptr && panelDriver->supportsFlip()) {
         panelDriver->setFlipped(controller->getSettings().isDisplayFlipped());
-        addFlipButton(objects.standby_screen, 0, -80);   // under the clock
+        [[maybe_unused]] lv_obj_t *standbyFlip = addFlipButton(objects.standby_screen, 0, FLIP_BUTTON_Y); // under the clock
+#ifdef GM_VOICE_SATELLITE
+        standbyFlipButton = standbyFlip;
+#endif
         addFlipButton(objects.welcome_screen, -140, 84); // left of the QR code, clear of the setup hint
     }
     gaugeSetpointsInside = controller->areGaugeSetpointsInside();

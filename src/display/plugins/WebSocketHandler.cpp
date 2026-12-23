@@ -11,6 +11,7 @@
 #include <display/models/profile.h>
 #include <display/plugins/BLEScalePlugin.h>
 #include <display/plugins/ShotHistoryPlugin.h>
+#include <display/plugins/VoiceSatellitePlugin.h>
 #include <display/util/PsramStlAllocator.h>
 #include <display/util/PsramWsBuffer.h>
 #include <display/util/mathutils.h>
@@ -286,6 +287,16 @@ void WebSocketHandler::handleWebSocketData(AsyncWebSocket *server, AsyncWebSocke
                         otaSettingsHandler(doc);
                 } else if (msgType == "req:diagnostics") {
                     handleDiagnosticsRequest(client->id(), doc);
+#ifdef GM_VOICE_SATELLITE
+                } else if (msgType == "req:voice:status" || msgType == "req:voice:mic") {
+                    if (msgType == "req:voice:mic" && doc["on"].is<bool>())
+                        VoiceSatellite.setMicrophoneOn(doc["on"].as<bool>());
+                    JsonDocument response(&psramAllocator);
+                    response["tp"] = "res:voice:status";
+                    response["rid"] = doc["rid"].as<String>();
+                    VoiceSatellite.writeStatus(response["voice"].to<JsonObject>());
+                    sendJson(client->id(), response);
+#endif
                 } else if (msgType == "req:ota-start") {
                     if (otaStartHandler)
                         otaStartHandler(doc);
