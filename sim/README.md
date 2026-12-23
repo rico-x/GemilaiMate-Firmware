@@ -84,6 +84,8 @@ IDE (CLion/VSCode) it shows up under the `display-sim` environment as the
 - **AP mode**: `--ap` clears the Wi-Fi credentials, so the display falls back to
   its access point like a fresh device (setup wizard Wi-Fi step). The next run
   without it seeds the sim network again.
+- **Late network**: `GM_SIM_WIFI_AFTER=45` lets the home network appear 45 s after the start. The display falls back
+  to its access point, then finds the network and closes the access point by itself.
 - **State** (settings, profiles, shot history) persists under `sim_data/`
   (git-ignored). Delete it to start fresh.
 
