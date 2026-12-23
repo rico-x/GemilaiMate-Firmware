@@ -92,7 +92,7 @@ class WebUIPlugin : public Plugin {
     unsigned long lastUpdateCheck = 0;
     std::atomic<bool> otaRefreshRequested{false};
     long lastDns = 0;
-    enum class UpdateComponent { None, Display, Controller, VanillaDisplay };
+    enum class UpdateComponent { None, Display, Controller, ControllerSwitch, VanillaDisplay };
     std::atomic<UpdateComponent> updateComponent{UpdateComponent::None};
     // The offer the user chose (req:ota-start, AsyncTCP task), installed by loop(): set and read under updateMutex.
     std::mutex updateMutex;

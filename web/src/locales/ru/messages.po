@@ -1274,6 +1274,10 @@ msgid "Controller (GaggiMate)"
 msgstr "Контроллер (GaggiMate)"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Controller (GemilaiMate)"
+msgstr "Контроллер (GemilaiMate)"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Controller Connection"
 msgstr "Подключение контроллера"
 
@@ -2570,6 +2574,10 @@ msgstr "Модуль шестерёнчатого насоса"
 msgid "GemilaiMate (GM)"
 msgstr "GemilaiMate (GM)"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GemilaiMate {version} is not offered for the controller: it uses another Bluetooth protocol. Update the display first."
+msgstr "GemilaiMate {version} не предлагается для контроллера: у неё другой Bluetooth-протокол. Сначала обновите дисплей."
+
 #: src/pages/SetupWizard/PluginsStep.jsx
 msgid "GemilaiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
 msgstr "GemilaiMate может подключаться к вашему умному дому, кофемолке и многому другому. Включите то, что вам нужно сейчас; вы всегда можете изменить это позже в настройках."
@@ -2959,8 +2967,24 @@ msgid "Install GaggiMate {version}"
 msgstr "Установить GaggiMate {version}"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Install GaggiMate {version} on the controller"
+msgstr "Установить GaggiMate {version} на контроллер"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Install GemilaiMate {version} on the controller"
+msgstr "Установить GemilaiMate {version} на контроллер"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Installs GemilaiMate {version} on the controller through this display, no USB needed. It supports the stock NTC tap and the changeover relays, and the controller then updates from GemilaiMate. If the new version does not start or does not find the display, a power cycle brings the previous one back."
+msgstr "На контроллер через этот дисплей, без USB, будет установлена GemilaiMate {version}. Она поддерживает отвод штатного NTC и реле «штатная плата / GemilaiMate», а контроллер дальше обновляется из GemilaiMate. Если новая версия не запустится или не найдёт дисплей, выключите и включите питание: вернётся прежняя."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Installs the official GaggiMate {version} display firmware. Settings and profiles stay; the Russian display language and GemilaiMate updates go away. Coming back to GemilaiMate takes a USB flash."
 msgstr "Дисплей будет прошит официальной прошивкой GaggiMate {version}. Настройки и профили сохранятся, а русский язык на экране дисплея и обновления GemilaiMate пропадут. Вернуться на GemilaiMate можно будет только прошивкой по USB."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Installs the official GaggiMate {version} on the controller through this display, no USB needed. You can come back to GemilaiMate the same way."
+msgstr "На контроллер через этот дисплей, без USB, будет установлена официальная GaggiMate {version}. Вернуться на GemilaiMate можно так же."
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgctxt "ramp style"
@@ -3566,6 +3590,14 @@ msgstr "Переместить {label} вниз"
 msgid "Move {label} to top"
 msgstr "Переместить {label} наверх"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Move the controller to GemilaiMate"
+msgstr "Перевести контроллер на GemilaiMate"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Move the controller to GemilaiMate…"
+msgstr "Перевести контроллер на GemilaiMate…"
+
 #: src/pages/ProfileList/index.jsx
 msgid "Move to bottom"
 msgstr "Перейти вниз"
@@ -4012,6 +4044,10 @@ msgstr "В этой сети"
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "on: hand the loads to GemilaiMate"
 msgstr "включить: нагрузки у GemilaiMate"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "One channel for both: the display and the controller update from GemilaiMate."
+msgstr "Один канал для обоих: дисплей и контроллер обновляются из GemilaiMate."
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate builds whose Bluetooth protocol is verified for this display."
@@ -5201,6 +5237,14 @@ msgid "Retry automatic profile search"
 msgstr "Повторить автоматический поиск профиля."
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Return the controller to GaggiMate first: the official display cannot do it."
+msgstr "Сначала верните на GaggiMate контроллер: с официального дисплея это сделать нельзя."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Return the controller to the official GaggiMate"
+msgstr "Вернуть контроллер на официальный GaggiMate"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Return to the official GaggiMate"
 msgstr "Вернуться на официальный GaggiMate"
 
@@ -5219,6 +5263,10 @@ msgstr "Переделано с <0>{randomIcon}</0> в России — <1>Gemil
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Roll back to GaggiMate…"
 msgstr "Откатиться на GaggiMate…"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Roll the controller back to GaggiMate…"
+msgstr "Откатить контроллер на GaggiMate…"
 
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "Rules are separated with <0>;</0>. Visual filters and DSL are combined with AND."
@@ -6794,6 +6842,10 @@ msgstr "Кофеварка перезапустится и подключитс�
 #: src/pages/Settings/tabs/ControllerPairingSection.jsx
 msgid "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
 msgstr "Кофеварка перестанет отвечать экрану, пока он не найдёт другой контроллер. Новый контроллер открыт для привязки, пока к нему не подключится первый экран. Прежний продолжит помнить этот экран: чтобы привязать к нему другой, включите кофеварку с включённым паром."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "The official firmware does not know the stock NTC tap: the changeover relays stay off, the stock board runs the machine, and the coffee temperature is missing without a separate thermocouple."
+msgstr "Официальная прошивка не знает отвод штатного NTC: реле останутся выключенными, машиной будет управлять штатная плата, а без отдельной термопары не будет температуры кофе."
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The panel was used within the last minute: a stock cycle may be running."

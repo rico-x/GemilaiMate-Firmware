@@ -1,4 +1,5 @@
 #include "GitHubOTA.h"
+#include "ChunkReader.h"
 #include "DisplayImageTarget.h"
 #include "EspHttpTransport.h"
 #include "GitHubReleaseList.h"
@@ -42,7 +43,7 @@ bool newerRelease(const String &candidate, const String &installed) {
 // available: a newer verified image; blocked: a newer image this display must not install (see Release::check).
 void evaluateController(GitHubOTA::Release &release, const String &installed) {
     const bool newer = newerRelease(release.version, installed);
-    const bool compatible = gm_ota::compatibleController(release.version.c_str());
+    const bool compatible = release.check == static_cast<uint8_t>(gm_ota::ControllerCheck::Compatible);
     if (newer && !compatible)
         ESP_LOGI("GitHubOTA", "Controller %s is not installable: check %u", release.version.c_str(),
                  static_cast<unsigned>(release.check));
@@ -69,16 +70,10 @@ void GitHubOTA::init() {
     _controller_ota.init([this](int progress) { _progress_callback(PHASE_CONTROLLER_FW, progress); });
 }
 
-GitHubOTA::Release GitHubOTA::checkRelease(bool controller, bool nightly) {
+GitHubOTA::Release GitHubOTA::locateRelease(bool controller, bool nightly) {
     Release release;
     if (nightly) {
         release.directory = gm_ota::nightlyDirectory(controller).c_str();
-        if (controller) {
-            const String version = get_updated_version_via_txt_file(_wifi_client, release.directory);
-            if (!version.startsWith("v"))
-                return {};
-            release.version = version.substring(1);
-        }
     } else {
         String url = String((controller ? gm_ota::controllerReleases : gm_ota::displayReleases).data()) + "latest";
         const String redirect = get_redirect_location(_wifi_client, url);
@@ -88,15 +83,48 @@ GitHubOTA::Release GitHubOTA::checkRelease(bool controller, bool nightly) {
         release.version = stable->version.c_str();
         release.directory = stable->directory.c_str();
     }
+    return release;
+}
 
-    if (controller) {
-        // The version alone does not pin the image: only listed images, checked against their SHA-256, are installed.
-        release.check = static_cast<uint8_t>(gm_ota::checkController(release.version.c_str()));
-        if (const auto *verified = gm_ota::findVerifiedController(release.version.c_str()))
-            release.sha256 = String(verified->sha256.data(), verified->sha256.size());
-        return release;
+GitHubOTA::Release GitHubOTA::checkOfficialController(Release release, bool nightly) {
+    if (release.directory.isEmpty())
+        return {};
+    if (nightly) {
+        const String version = get_updated_version_via_txt_file(_wifi_client, release.directory);
+        if (!version.startsWith("v"))
+            return {};
+        release.version = version.substring(1);
     }
+    release.asset = gm_ota::officialControllerAsset.data();
+    // The version alone does not pin the image: only listed images, checked against their SHA-256, are installed.
+    release.check = static_cast<uint8_t>(gm_ota::checkController(release.version.c_str()));
+    if (const auto *verified = gm_ota::findVerifiedController(release.version.c_str())) {
+        release.sha256 = String(verified->sha256.data(), verified->sha256.size());
+        release.protocol = verified->protocol;
+    }
+    return release;
+}
 
+// The GemilaiMate controller build of the same release as the display's. Releases up to v1.10.3 have none.
+GitHubOTA::Release GitHubOTA::checkOwnController(Release release, bool nightly) {
+    if (release.directory.isEmpty())
+        return {};
+    const String manifest = get_text_file(_wifi_client, release.directory + gm_ota::ownControllerManifest.data());
+    const auto entry = gm_ota::ownControllerOffer(manifest.c_str(), nightly, release.version.c_str());
+    if (!entry)
+        return {};
+    release.version = entry->version.c_str();
+    release.sha256 = entry->sha256.c_str();
+    release.asset = gm_ota::ownControllerAsset.data();
+    release.protocol = *entry->protocol;
+    release.check = static_cast<uint8_t>(release.protocol == gm_ota::controllerProtocol ? gm_ota::ControllerCheck::Compatible
+                                                                                        : gm_ota::ControllerCheck::OtherProtocol);
+    return release;
+}
+
+GitHubOTA::Release GitHubOTA::checkDisplay(Release release, bool nightly) {
+    if (release.directory.isEmpty())
+        return {};
     // The display manifest names the build and the SHA-256 of each image, so the install later gets the build shown
     // now or fails. Every channel needs it: until it is read and checked there is no display update on offer.
     const String manifest = get_text_file(_wifi_client, release.directory + "manifest.txt");
@@ -114,7 +142,7 @@ GitHubOTA::Release GitHubOTA::checkRelease(bool controller, bool nightly) {
 bool GitHubOTA::checkVanillaRelease(Release &release) {
     const auto fetchPage = [this](const std::string &url) -> std::optional<gm_ota::ReleasePage> {
         HTTPClient https;
-        https.useHTTP10(true); // no chunked encoding, so the JSON streams straight into the parser
+        https.useHTTP10(true); // no chunked encoding, so the body is plain JSON
         https.setUserAgent("GemilaiMate");
         if (!https.begin(_wifi_client, url.c_str()))
             return std::nullopt;
@@ -127,7 +155,8 @@ bool GitHubOTA::checkVanillaRelease(Release &release) {
             https.end();
             return std::nullopt;
         }
-        auto releases = gm_ota::parseReleaseList(https.getStream());
+        gm_ota::ChunkReader body(https.getStream(), [] { vTaskDelay(1); });
+        auto releases = gm_ota::parseReleaseList(body);
         const String link = https.header("Link");
         https.end();
         if (!releases)
@@ -149,8 +178,13 @@ void GitHubOTA::checkForUpdates() {
         std::lock_guard<std::mutex> lock(releaseMutex);
         channel = nightly;
     }
-    auto display = checkRelease(false, channel);
-    auto controller = separateController ? checkRelease(true, channel) : Release{};
+    const auto own = locateRelease(false, channel);
+    auto display = checkDisplay(own, channel);
+    Release ownBuild, officialBuild;
+    if (separateController) {
+        ownBuild = checkOwnController(own, channel);
+        officialBuild = checkOfficialController(locateRelease(true, channel), channel);
+    }
     Release vanilla;
     // The release list is ~240 KB, so it is read once after start and then every few hours. Without it the previous
     // target stays: the base release after a restart, or what was found before.
@@ -166,13 +200,40 @@ void GitHubOTA::checkForUpdates() {
         return; // the channel changed during the check; the next check uses the new one
     display.available = newerRelease(display.version, displayVersion) && display.sha256.length();
     displayRelease = std::move(display);
-    evaluateController(controller, controllerVersion);
-    controllerRelease = std::move(controller);
+    ownControllerRelease = std::move(ownBuild);
+    officialControllerRelease = std::move(officialBuild);
+    evaluateControllers();
+}
+
+void GitHubOTA::evaluateControllers() {
+    controllerRelease = ownController ? ownControllerRelease : officialControllerRelease;
+    evaluateController(controllerRelease, controllerVersion);
+    controllerSwitch = {};
+    if (controllerVersion.isEmpty())
+        return; // which build it runs is not known yet
+    if (!ownController) {
+        controllerSwitch = ownControllerRelease;
+    } else if (const auto *official = gm_ota::officialControllerRelease()) {
+        controllerSwitch.version = String(official->version.data(), official->version.size());
+        controllerSwitch.directory = gm_ota::releaseDirectory(true, official->version).c_str();
+        controllerSwitch.sha256 = String(official->sha256.data(), official->sha256.size());
+        controllerSwitch.asset = gm_ota::officialControllerAsset.data();
+        controllerSwitch.protocol = official->protocol;
+        controllerSwitch.check = static_cast<uint8_t>(gm_ota::ControllerCheck::Compatible);
+    }
+    const bool compatible = controllerSwitch.check == static_cast<uint8_t>(gm_ota::ControllerCheck::Compatible);
+    controllerSwitch.available = compatible && controllerSwitch.sha256.length();
+    controllerSwitch.blocked = !compatible;
 }
 
 GitHubOTA::Release GitHubOTA::getRelease(bool controller) const {
     std::lock_guard<std::mutex> lock(releaseMutex);
     return controller ? controllerRelease : displayRelease;
+}
+
+GitHubOTA::Release GitHubOTA::getControllerSwitch() const {
+    std::lock_guard<std::mutex> lock(releaseMutex);
+    return controllerSwitch;
 }
 
 bool GitHubOTA::isUpdateAvailable(bool controller) const {
@@ -184,7 +245,15 @@ void GitHubOTA::setPhase(uint8_t phase) { _phase_callback(phase); }
 
 void GitHubOTA::update(bool controller, OtaSender *controllerLink, const String &version, const String &sha256) {
     // A copy: a check during the install cannot swap the image, and the install never takes another one.
-    const auto release = getRelease(controller);
+    install(getRelease(controller), controller, controllerLink, version, sha256);
+}
+
+void GitHubOTA::switchController(OtaSender *controllerLink, const String &version, const String &sha256) {
+    install(getControllerSwitch(), true, controllerLink, version, sha256);
+}
+
+void GitHubOTA::install(const Release &release, bool controller, OtaSender *controllerLink, const String &version,
+                        const String &sha256) {
     if (!release.available || !gm_ota::sameOffer(release.version.c_str(), release.sha256.c_str(), version.c_str(), sha256.c_str())) {
         ESP_LOGW("GitHubOTA", "%s %s was chosen, %s is on offer: not installed", controller ? "Controller" : "Display",
                  version.c_str(), release.available ? release.version.c_str() : "nothing");
@@ -205,7 +274,7 @@ void GitHubOTA::update(bool controller, OtaSender *controllerLink, const String 
     setPhase(controller ? PHASE_CONTROLLER_FW : PHASE_DISPLAY_FW);
     imageChanged = false;
     const bool ok =
-        controller ? _controller_ota.update(controllerLink, release.directory + "board-firmware.bin", release.sha256)
+        controller ? _controller_ota.update(controllerLink, release.directory + release.asset, release.sha256)
                    : flashDisplayFirmware(release.directory + displayAsset, release.sha256);
     if (!ok && (controller ? _controller_ota.imageChanged() : imageChanged)) {
         // Another build replaced the chosen one: nothing was booted; the next check offers what is there now.
@@ -218,7 +287,13 @@ void GitHubOTA::update(bool controller, OtaSender *controllerLink, const String 
 
 void GitHubOTA::forgetRelease(bool controller) {
     std::lock_guard<std::mutex> lock(releaseMutex);
-    (controller ? controllerRelease : displayRelease) = {};
+    if (controller) {
+        ownControllerRelease = {};
+        officialControllerRelease = {};
+        evaluateControllers();
+    } else {
+        displayRelease = {};
+    }
 }
 
 GitHubOTA::Release GitHubOTA::getVanillaRelease() const {
@@ -256,7 +331,9 @@ void GitHubOTA::setNightly(bool enabled) {
     if (enabled != nightly) {
         nightly = enabled;
         displayRelease = {};
-        controllerRelease = {};
+        ownControllerRelease = {};
+        officialControllerRelease = {};
+        evaluateControllers();
     }
 }
 
@@ -357,8 +434,9 @@ bool GitHubOTA::flashDisplayFirmware(const String &url, const String &sha256) {
     return true;
 }
 
-void GitHubOTA::setControllerVersion(const String &version) {
+void GitHubOTA::setControllerVersion(const String &version, bool ownBuild) {
     std::lock_guard<std::mutex> lock(releaseMutex);
     controllerVersion = version;
-    evaluateController(controllerRelease, controllerVersion);
+    ownController = ownBuild;
+    evaluateControllers();
 }

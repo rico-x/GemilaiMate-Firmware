@@ -210,6 +210,18 @@ components:
           type: boolean
         controllerUpdateAvailable:
           type: boolean
+        controllerBuild:
+          type: string
+          enum: [gaggimate, gemilaimate]
+          description: Whose build the controller runs, and so where its updates come from; absent until a controller connected.
+        controllerSwitchVersion:
+          type: string
+          description: Build of the other source that req:ota-start with cp controller-switch installs; absent when there is none.
+        controllerSwitchSha256:
+          type: string
+        controllerSwitchBlocked:
+          type: string
+          description: GemilaiMate controller build that is not offered because it uses another BLE protocol.
         channel:
           type: string
         updating:
@@ -225,8 +237,9 @@ components:
           type: integer
           description: >-
             0 idle, 1 display firmware, 2 display filesystem (unused), 3 controller firmware,
-            4 finished, 5 failed (download or flashing gave up; the device keeps its current firmware)
-          enum: [0, 1, 2, 3, 4, 5]
+            4 finished, 5 failed (download or flashing gave up; the device keeps its current firmware),
+            6 stale (the offer changed since the page showed it; nothing was installed)
+          enum: [0, 1, 2, 3, 4, 5, 6]
         progress:
           type: integer
           description: Percent of the current phase. Downloads retry and resume on connection loss, so it never goes backwards within a phase.
@@ -368,12 +381,13 @@ components:
             enum: ['req:ota-start']
           cp:
             type: string
+            description: display, controller, vanilla-display (display back to GaggiMate) or controller-switch (controller to the other source).
           version:
             type: string
             description: Version on offer when the user started the update; a different offer answers with phase 6 and installs nothing.
           sha256:
             type: string
-            description: SHA-256 of that offer (latestDisplaySha256 or latestControllerSha256 in res:ota-settings); empty for the vanilla display rollback.
+            description: SHA-256 of that offer (latestDisplaySha256, latestControllerSha256 or controllerSwitchSha256 in res:ota-settings); empty for the vanilla display rollback.
         required: [tp]
     AutotuneStartRequest:
       payload:

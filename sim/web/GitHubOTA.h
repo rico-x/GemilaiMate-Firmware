@@ -22,6 +22,8 @@ class GitHubOTA {
         String sha256;
         uint8_t check = 0;
         bool blocked = false;
+        String asset;
+        uint32_t protocol = 0;
     };
 
     GitHubOTA(const String &, bool, const String &, const String &, phase_callback_t, progress_callback_t, bool = true) {}
@@ -34,5 +36,7 @@ class GitHubOTA {
     void setNightly(bool) {}
     Release getVanillaRelease() const { return {}; }
     void installVanillaDisplay(const String &) {}
-    void setControllerVersion(const String &) {}
+    void setControllerVersion(const String &, bool) {}
+    Release getControllerSwitch() const { return {}; }
+    void switchController(OtaSender *, const String &, const String &) {}
 };

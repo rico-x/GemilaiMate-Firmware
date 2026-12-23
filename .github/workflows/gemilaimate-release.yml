@@ -40,11 +40,11 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - name: Build display firmware
+      - name: Build firmware
         run: |
           pip install platformio
           bash scripts/build_webui.sh
-          pio run -e display -e display-headless -e display-headless-8m -e display-guition-jc3636w518c -e compact-standalone
+          pio run -e display -e display-headless -e display-headless-8m -e display-guition-jc3636w518c -e compact-standalone -e controller
           python3 scripts/check_compact_standalone.py
           mkdir release
           cp .pio/build/display/firmware.bin release/gemilaimate-display-firmware.bin
@@ -52,6 +52,7 @@ jobs:
           cp .pio/build/display-headless-8m/firmware.bin release/gemilaimate-headless-8m-firmware.bin
           cp .pio/build/display-guition-jc3636w518c/firmware.bin release/gemilaimate-guition-jc3636w518c-firmware.bin
           cp .pio/build/compact-standalone/firmware.bin release/gemilaimate-compact-standalone-firmware.bin
+          cp .pio/build/controller/firmware.bin release/gemilaimate-controller-firmware.bin
           bash scripts/write_release_manifest.sh release
           # Displays reject a stable manifest whose version differs from the release tag.
           [[ "$(cat release/version.txt)" == "v${GITHUB_REF_NAME#gemilaimate-v}" ]]
@@ -60,7 +61,7 @@ jobs:
             display-guition-jc3636w518c=gemilaimate-guition-jc3636w518c \
             compact-standalone=gemilaimate-compact-standalone
           cp "docs/releases/$GITHUB_REF_NAME.md" release/release-notes.md
-          (cd release && sha256sum ./*.bin ./*.zip manifest.txt > SHA256SUMS)
+          (cd release && sha256sum ./*.bin ./*.zip manifest.txt controller-manifest.txt > SHA256SUMS)
       - uses: actions/upload-artifact@v7
         with:
           name: gemilaimate-display-release
@@ -68,6 +69,7 @@ jobs:
             release/*.bin
             release/*.zip
             release/manifest.txt
+            release/controller-manifest.txt
             release/SHA256SUMS
             release/release-notes.md
           if-no-files-found: error
@@ -88,4 +90,4 @@ jobs:
         run: |
           gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" --verify-tag --prerelease --latest=false \
             --title "GemilaiMate v${GITHUB_REF_NAME#gemilaimate-v}" --notes-file release-notes.md \
-            ./*.bin ./*.zip manifest.txt SHA256SUMS
+            ./*.bin ./*.zip manifest.txt controller-manifest.txt SHA256SUMS
