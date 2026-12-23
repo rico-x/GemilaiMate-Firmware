@@ -224,11 +224,11 @@ msgstr "Защёлкнута авария: реле остаются как ес
 
 #: src/pages/SetupWizard/index.jsx
 msgid "A few brew profiles come pre-installed for use after configuring your machine:"
-msgstr "После настройки кофемашины доступны несколько предустановленных профилей пролива:"
+msgstr "После настройки кофеварки можно пользоваться готовыми профилями пролива:"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "A few profiles come pre-installed so you can start right away, from a classic 9 bar shot to lever-style pressure curves:"
-msgstr "Несколько профилей предварительно установлены, поэтому вы можете сразу начать: от классической пролива при давлении 9 бар до кривых давления в виде рычага:"
+msgstr "Несколько профилей уже установлены, начинать можно сразу: от классического пролива при 9 бар до кривых давления, как у рычажных кофеварок:"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "A given alpha behaves faster in time at 80 SPS because it is applied more often. Tune the two alpha values independently for your installed sample rate. Changing sample rate resets both values to 0.80 at 10 SPS or 0.40 at 80 SPS as sensible starting points."
@@ -364,7 +364,7 @@ msgstr "После перезапуска снова подключитесь к
 
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Alba add-on"
-msgstr "Дополнение к Альбе"
+msgstr "Модуль Alba"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Alba Settings"
@@ -461,7 +461,7 @@ msgstr "Применить предустановку"
 
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Applying and waiting for controller…"
-msgstr "Подача заявки и ожидание контроллера…"
+msgstr "Применение настроек, ожидание контроллера…"
 
 #: src/pages/ShotAnalyzer/components/library/LibraryPanel.jsx
 msgid "Are you sure you want to delete \"{itemName}\"?"
@@ -995,7 +995,7 @@ msgstr "Сначала график"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "Check the connection to your machine and try again."
-msgstr "Проверьте соединение с вашим устройством и повторите попытку."
+msgstr "Проверьте соединение с кофеваркой и повторите попытку."
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "Checking the SW wire after the stop."
@@ -2287,7 +2287,7 @@ msgstr "Экспортировать профиль"
 
 #: src/components/MachineProfileControl.jsx
 msgid "Export saved configuration"
-msgstr "Экспортировать сохраненную конфигурацию"
+msgstr "Экспортировать сохранённую конфигурацию"
 
 #: src/pages/Settings/index.jsx
 msgid "Export settings"
@@ -2375,7 +2375,7 @@ msgstr "Экспорт файла не удался."
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Fill the water tank and close the steam knob."
-msgstr "Наполните резервуар для воды и закройте ручку подачи пара."
+msgstr "Наполните бак водой и закройте ручку пара."
 
 #: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
 msgid "Filter library source"
@@ -2486,7 +2486,7 @@ msgstr "Для машин с напряжением 120 В координаци�
 
 #: src/pages/SetupWizard/index.jsx
 msgid "For further information on how to use and configure GemilaiMate please consult our documentation and guides!"
-msgstr "Для получения дополнительной информации о том, как использовать и настраивать GemilaiMate, обратитесь к нашей документации и руководствам!"
+msgstr "Подробнее о настройке и использовании GemilaiMate читайте в документации и руководствах."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Forget"
@@ -2580,7 +2580,7 @@ msgstr "GemilaiMate {version} не предлагается для контро�
 
 #: src/pages/SetupWizard/PluginsStep.jsx
 msgid "GemilaiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
-msgstr "GemilaiMate может подключаться к вашему умному дому, кофемолке и многому другому. Включите то, что вам нужно сейчас; вы всегда можете изменить это позже в настройках."
+msgstr "GemilaiMate подключается к умному дому, кофемолке и другим устройствам. Включите то, что нужно сейчас, остальное можно изменить позже в настройках."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 #: src/pages/Settings/tabs/ControllerPairingSection.jsx
@@ -2597,7 +2597,7 @@ msgstr "Экспорт GemilaiMate"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "GemilaiMate is joining {ssid}"
-msgstr "GemilaiMate присоединяется к {ssid}"
+msgstr "GemilaiMate подключается к сети {ssid}"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "GemilaiMate is not affiliated with, endorsed by or supported by Mahlkönig or its parent company, the Hemro Group. Mahlkönig, E64 WS, Grind-by-Sync and Xenia are trademarks of their respective owners."
@@ -2605,7 +2605,7 @@ msgstr "GemilaiMate не является аффилированным лицо�
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "GemilaiMate is running its own Wi-Fi network. Pick your home network so you can reach GemilaiMate from any device. It connects when it restarts at the end of the setup."
-msgstr "GemilaiMate использует собственную сеть Wi-Fi. Выберите свою домашнюю сеть, чтобы вы могли связаться с GemilaiMate с любого устройства. Он подключается при перезапуске в конце установки."
+msgstr "Сейчас GemilaiMate работает в собственной сети Wi-Fi. Выберите домашнюю сеть, чтобы открывать GemilaiMate с любого устройства. Подключение произойдёт при перезапуске в конце настройки."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "GemilaiMate reconnects automatically once the scale is switched on and in range."
@@ -2861,7 +2861,7 @@ msgstr "Частота опроса HX711"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "I have read this and the machine is ready"
-msgstr "Я прочитал это и машина готова"
+msgstr "Я прочитал это, кофеварка готова"
 
 #: src/pages/Settings/tabs/DiagnosticsTab.jsx
 msgid "I²C errors"
@@ -2885,7 +2885,7 @@ msgstr "Коэффициент фильтра в покое"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "If it can't connect, GemilaiMate opens its own network again so you can correct the password in the settings."
-msgstr "Если он не может подключиться, GemilaiMate снова открывает свою собственную сеть, чтобы вы могли исправить пароль в настройках."
+msgstr "Если подключиться не удастся, GemilaiMate снова откроет собственную сеть, и пароль можно будет исправить в настройках."
 
 #: src/utils/warnings.js
 msgctxt "warning level"
@@ -3206,7 +3206,7 @@ msgstr "загрузка кандидатов"
 
 #: src/pages/SetupWizard/PluginsStep.jsx
 msgid "Loading plugin settings…"
-msgstr "Загрузка настроек плагина…"
+msgstr "Загрузка настроек плагинов…"
 
 #: src/pages/ProfileList/index.jsx
 msgid "Loading profiles"
@@ -3291,7 +3291,7 @@ msgstr "Конфигурация кофеварки"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "Machine configuration required"
-msgstr "Требуется конфигурация машины"
+msgstr "Нужно настроить кофеварку"
 
 #: src/pages/Settings/tabs/ControllerPairingSection.jsx
 msgid "Machine controller"
@@ -3311,7 +3311,7 @@ msgstr "Кофеварка готова, выведите её из режима
 
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Machine not listed? Continue setup and configure it later."
-msgstr "Машины нет в списке? Продолжите настройку и настройте ее позже."
+msgstr "Кофеварки нет в списке? Продолжите, её можно настроить позже."
 
 #: src/app/appSettings.js
 msgid "Machine preheated"
@@ -3348,7 +3348,7 @@ msgstr "Обслуживание и поддержка"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Make sure the drip tray is in place."
-msgstr "Убедитесь, что поддон для сбора капель находится на месте."
+msgstr "Проверьте, что поддон для капель на месте."
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Make sure to backup your profiles from the profiles screen before updating the display."
@@ -3813,7 +3813,7 @@ msgstr "Датчик давления не обнаружен."
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "No pressure was measured. Check that the water tank is full, prime the pump and check the pressure sensor wiring."
-msgstr "Давление не измерялось. Убедитесь, что резервуар для воды полон, заправьте насос и проверьте проводку датчика давления."
+msgstr "Давление не измерено. Проверьте, что бак полон, прокачайте насос и проверьте подключение датчика давления."
 
 #: src/pages/ShotAnalyzer/components/library/libraryDisplay.js
 msgid "No Profile Loaded"
@@ -4200,12 +4200,12 @@ msgstr "Пиковое давление"
 #. placeholder {1}: Number(status.residualPressure).toFixed(1)
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Peak pressure: {0} bar, after release: {1} bar"
-msgstr "Пиковое давление: {0} бар, после выпуска: {1} бар."
+msgstr "Пиковое давление: {0} бар, после сброса: {1} бар"
 
 #. placeholder {0}: Number(status.maxPressure).toFixed(1)
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Peak: {0} bar"
-msgstr "Пик: бар {0}"
+msgstr "Пик: {0} бар"
 
 #: src/pages/ShotAnalyzer/components/shotChart/controls/compareControls.jsx
 msgid "Per Shot"
@@ -4340,7 +4340,7 @@ msgstr "Построить статистику"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Please confirm the safety notice first."
-msgstr "Пожалуйста, сначала подтвердите уведомление о безопасности."
+msgstr "Сначала подтвердите предупреждение о безопасности."
 
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Please ensure the boiler temperature is below 50°C before starting the autotune process."
@@ -4516,7 +4516,7 @@ msgstr "Контроль давления"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Pressure did not drop after opening the 3-way valve. Check the valve and its wiring."
-msgstr "Давление не упало после открытия трехходового клапана. Проверьте клапан и его проводку."
+msgstr "Давление не упало после открытия трёхходового клапана. Проверьте клапан и его подключение."
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
@@ -4537,7 +4537,7 @@ msgstr "Смещение давления"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Pressure peaked above 12.5 bar. That works, but you may want to adjust the OPV to around 10–11 bar."
-msgstr "Давление достигло пика выше 12,5 бар. Это работает, но вы можете отрегулировать OPV примерно до 10–11 бар."
+msgstr "Давление поднялось выше 12,5 бар. Так можно работать, но OPV лучше настроить примерно на 10–11 бар."
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure polynomial (a,b,c,d) for vane-/gear-pump internal leakage. Leave at 0,0,0,0 if uncalibrated."
@@ -4553,7 +4553,7 @@ msgstr "Диапазон датчика давления"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Pressure stayed below 10 bar. Prime the pump and check for leaks and the OPV setting."
-msgstr "Давление оставалось ниже 10 бар. Заправьте насос и проверьте наличие утечек и настройку OPV."
+msgstr "Давление не поднялось до 10 бар. Прокачайте насос, проверьте утечки и настройку OPV."
 
 #: src/pages/ShotAnalyzer/utils/formatting.js
 msgid "Pressure Stop"
@@ -4647,7 +4647,7 @@ msgstr "Подробности профиля {label}"
 
 #: src/components/MachineProfileControl.jsx
 msgid "Profile has been updated - please reload."
-msgstr "Профиль обновлен - пожалуйста, перезагрузите."
+msgstr "Профиль обновлён, загрузите его заново."
 
 #: src/pages/ShotAnalyzer/services/LibraryService.js
 msgid "Profile ID missing for export"
@@ -5073,7 +5073,7 @@ msgstr "Отпущена"
 
 #: src/components/MachineProfileControl.jsx
 msgid "Reload updated profile"
-msgstr "Перезагрузить обновленный профиль"
+msgstr "Загрузить обновлённый профиль"
 
 #: src/components/VisualizerUploadModal.jsx
 msgid "Remember credentials"
@@ -5135,7 +5135,7 @@ msgstr "Заменить изображение"
 #: src/pages/SetupWizard/MachineStep.jsx
 #: src/utils/machineProfiles.js
 msgid "Replace these machine settings?"
-msgstr "Заменить эти настройки машины?"
+msgstr "Заменить эти настройки кофеварки?"
 
 #: src/components/MachineProfileControl.jsx
 msgid "Replace this imported profile?"
@@ -5274,7 +5274,7 @@ msgstr "Правила разделяются символами <0>;</0>. Ви�
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Run again"
-msgstr "Беги снова"
+msgstr "Повторить тест"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Run Setup Wizard"
@@ -5500,11 +5500,11 @@ msgstr "Найдите поблизости весы Bluetooth, чтобы по�
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Scanning failed."
-msgstr "Сканирование не удалось."
+msgstr "Не удалось выполнить поиск сетей."
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Scanning only works while GemilaiMate runs its own Wi-Fi network."
-msgstr "Сканирование работает только тогда, когда GemilaiMate использует собственную сеть Wi-Fi."
+msgstr "Поиск сетей работает, только пока GemilaiMate держит собственную сеть Wi-Fi."
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Scanning shot history files..."
@@ -5540,7 +5540,7 @@ msgstr "Искать {labelLower}…"
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Search again"
-msgstr "Искать еще раз"
+msgstr "Искать снова"
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Search failed"
@@ -5632,7 +5632,7 @@ msgstr "Выберите тип фазы эспрессо"
 
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Select your machine and apply recommended defaults."
-msgstr "Выберите свой компьютер и примените рекомендуемые настройки по умолчанию."
+msgstr "Выберите кофеварку и примените рекомендуемые настройки."
 
 #: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
 msgid "Select..."
@@ -5689,7 +5689,7 @@ msgstr "Настройки"
 
 #: src/components/MachineProfileControl.jsx
 msgid "Settings differ from this profile. Reload to restore profile defaults."
-msgstr "Настройки отличаются от этого профиля. Перезагрузите, чтобы восстановить настройки профиля по умолчанию."
+msgstr "Настройки отличаются от профиля. Чтобы вернуть значения профиля, загрузите его заново."
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Settings for this phone, like the theme and notifications, are in <0>App Settings</0>. The dashboard layout is in the dashboard's customize view."
@@ -5986,7 +5986,7 @@ msgstr "Пропустить настройку"
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Skip this to keep using the GemilaiMate network. You can add your Wi-Fi later in the settings."
-msgstr "Пропустите это, чтобы продолжать использовать сеть GemilaiMate. Вы можете добавить свой Wi-Fi позже в настройках."
+msgstr "Пропустите этот шаг, чтобы остаться в сети GemilaiMate. Домашний Wi-Fi можно добавить позже в настройках."
 
 #: src/components/PumpFlowCalibration/api.js
 msgid "slog not ready, waiting for flush... ({attempt})"
@@ -6448,7 +6448,7 @@ msgstr "В"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "Tap a profile to select it."
-msgstr "Коснитесь профиля, чтобы выбрать его."
+msgstr "Нажмите на профиль, чтобы выбрать его."
 
 #: src/components/SmartDoseControl.jsx
 msgid "Tap to accept · Captures on removal"
@@ -6664,7 +6664,7 @@ msgstr "Температурное смещение (°C)"
 #. placeholder {1}: targetRise.toFixed(1)
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Temperature rise: {0} of {1} °C"
-msgstr "Повышение температуры: {0} {1} °C"
+msgstr "Температура выросла на {0} из {1} °C"
 
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
 msgid "Temporary View (VIEW)"
@@ -6680,7 +6680,7 @@ msgstr "Тест не пройден"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Test not started"
-msgstr "Тест не начался"
+msgstr "Тест не запущен"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Test passed"
@@ -6696,11 +6696,11 @@ msgstr "Тестирование"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "Thank you for installing GemilaiMate!"
-msgstr "Благодарим вас за установку GemilaiMate!"
+msgstr "Спасибо, что установили GemilaiMate!"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "Thank you for installing GemilaiMate! Your machine is ready for its first shot."
-msgstr "Благодарим вас за установку GemilaiMate! Ваша машина готова к первой пролива."
+msgstr "Спасибо, что установили GemilaiMate! Кофеварка готова к первому проливу."
 
 #: src/utils/machineProfiles.js
 msgid "The {profileName} profile is not supported by your current board or firmware."
@@ -6712,7 +6712,7 @@ msgstr "Приложение забывает {host}. На машине ниче
 
 #: src/components/MachineProfileControl.jsx
 msgid "The applied profile is unavailable. Your saved machine settings are unchanged."
-msgstr "Примененный профиль недоступен. Сохраненные настройки машины не изменились."
+msgstr "Применённый профиль недоступен. Сохранённые настройки кофеварки не изменились."
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "The BLDC pump addon was detected in your system. You can change the pump control characteristics using the values below."
@@ -6720,7 +6720,7 @@ msgstr "В вашей системе обнаружен дополнительн
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The boiler is already hot, so the heater works."
-msgstr "Котел уже горячий, значит обогреватель работает."
+msgstr "Бойлер уже горячий, значит, нагреватель работает."
 
 #: src/app/appSettings.js
 msgid "The boiler reached brew temperature."
@@ -6756,7 +6756,7 @@ msgstr "Контроллер забыт. Экран ищет другой, от�
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The controller is not connected yet."
-msgstr "Контроллер еще не подключен."
+msgstr "Контроллер ещё не подключён."
 
 #: src/app/notifications.js
 msgid "The controller reported an error."
@@ -6804,7 +6804,7 @@ msgstr "Измельчитель достигает GemilaiMate по этому 
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The heater runs at full power for up to 10 seconds. The test passes as soon as the boiler temperature has risen by a few degrees, which can take up to 30 more seconds on a larger boiler."
-msgstr "Нагреватель работает на полной мощности до 10 секунд. Тест считается успешным, как только температура котла поднимется на несколько градусов, что может занять до 30 секунд на более крупном котле."
+msgstr "Нагреватель работает на полной мощности до 10 секунд. Тест пройден, как только температура бойлера поднимется на несколько градусов. С большим бойлером это может занять ещё до 30 секунд."
 
 #: src/components/DeviceNotices.jsx
 msgid "The ID divider reads {millivolts} mV (ID {boardId}), ID 3 (Pro Lego) or ID 4 (Compact) is expected. Disconnect power and check the ID resistors: R1 and R2 on the Shield, R7 and R8 on Compact."
@@ -6816,11 +6816,11 @@ msgstr "Машина находилась в режиме пара в течен
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "The machine is busy, try again in a moment."
-msgstr "Машина занята, повторите попытку через минуту."
+msgstr "Кофеварка занята, повторите попытку чуть позже."
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The machine is busy. Stop the running process and try again."
-msgstr "Машина занята. Остановите запущенный процесс и повторите попытку."
+msgstr "Кофеварка занята. Остановите запущенный процесс и повторите попытку."
 
 #: src/pages/Settings/tabs/ControllerPairingSection.jsx
 msgid "The machine is busy. Stop the shot, steam, water or grinding first."
@@ -6857,7 +6857,7 @@ msgstr "Физический датчик резервуара имеет при
 
 #: src/pages/SetupWizard/index.jsx
 msgid "The plugins you enabled start the next time the machine is switched on."
-msgstr "Плагины, которые вы включили, запустятся при следующем включении машины."
+msgstr "Включённые плагины запустятся при следующем включении кофеварки."
 
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "The profile was probably updated since this shot was recorded. You can select the matching profile manually in the profile picker. Tip: For larger profile changes, duplicate the profile and add a version number to its name."
@@ -6873,7 +6873,7 @@ msgstr "Пока задано давление или расход выше ну
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The pump runs with the 3-way valve closed until pressure stops rising. Then the pump stops and the valve opens, which should release the pressure to about 0 bar."
-msgstr "Насос работает с закрытым трехходовым клапаном до тех пор, пока давление не перестанет расти. Затем насос останавливается и открывается клапан, который должен сбросить давление примерно до 0 бар."
+msgstr "Насос работает при закрытом трёхходовом клапане, пока давление не перестанет расти. Затем насос останавливается, клапан открывается, и давление должно упасть примерно до 0 бар."
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The relay contacts are not read back. With the JP1 jumper off or a failed relay the stock board keeps the loads even when the command is on: listen for the relay click."
@@ -6917,11 +6917,11 @@ msgstr "Температура не выросла. Проверьте подк�
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The temperature sensor returned an invalid reading. Check the thermocouple and its wiring."
-msgstr "Датчик температуры выдал неверные показания. Проверьте термопару и ее проводку."
+msgstr "Датчик температуры вернул неверные показания. Проверьте термопару и её подключение."
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The test was stopped before it finished."
-msgstr "Испытание было остановлено до его завершения."
+msgstr "Тест остановлен до завершения."
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "The update could not be completed and the device kept its current firmware. Check the network connection and start the update again."
@@ -7367,7 +7367,7 @@ msgstr "Использовать 24-часовой формат"
 
 #: src/components/MachineProfileControl.jsx
 msgid "Use a different ID for a customized built-in profile."
-msgstr "Используйте другой идентификатор для индивидуального встроенного профиля."
+msgstr "Для изменённого встроенного профиля укажите другой ID."
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Use Alba reservoir level to interlock steam refill"
@@ -7443,7 +7443,7 @@ msgstr "Клапан открыт"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Valve open, releasing pressure…"
-msgstr "Клапан открыт, сбрасывая давление…"
+msgstr "Клапан открыт, давление сбрасывается…"
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 #: src/pages/ProfileEdit/StandardProfileForm.jsx
@@ -7536,7 +7536,7 @@ msgstr "С"
 
 #: src/components/MachineProfileControl.jsx
 msgid "Wait for the controller to confirm the applied configuration before exporting."
-msgstr "Перед экспортом подождите, пока контроллер подтвердит примененную конфигурацию."
+msgstr "Перед экспортом дождитесь, пока контроллер подтвердит применённую конфигурацию."
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "Waiting"
@@ -7769,7 +7769,7 @@ msgstr "Пароль Wi-Fi"
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Wi-Fi passwords have at least {WPA_MIN_PASSWORD} characters."
-msgstr "Пароли Wi-Fi содержат как минимум символы {WPA_MIN_PASSWORD}."
+msgstr "Пароль Wi-Fi должен быть не короче {WPA_MIN_PASSWORD} символов."
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Wi-Fi SSID"
@@ -7795,7 +7795,7 @@ msgstr "Выход:"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "You can run this wizard again any time from Settings → System."
-msgstr "Вы можете запустить этот мастер снова в любое время из «Настройки» → «Система»."
+msgstr "Мастер можно запустить снова в любое время: «Настройки → Система и обновления»."
 
 #: src/pages/Settings/StickyFormFooter.jsx
 msgid "You can save now. Put the machine in standby to restart."
