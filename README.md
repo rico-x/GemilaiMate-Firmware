@@ -8,6 +8,7 @@
 - [Разработка и сборка](docs/development.md) · [Прошивка и проверенные конфигурации](docs/flashing.md)
 - [Экран и веб-интерфейс](docs/screens.md)
 - [Compact Standalone на одном ESP32-S3 для Compact и Shield, экспериментальная сборка](docs/compact-standalone.md)
+- [Как прошить Shield или Carrier самостоятельно: macOS, Windows, Linux](docs/flash-shield-carrier.md)
 - [Круглый экран GUITION JC3636W518C 1,8″: прошивка и настройка](docs/displays/guition-jc3636w518c.md)
 - [Штатная плата Gemilai 3007](https://github.com/rico-x/GemilaiMate/blob/main/docs/gemilai-3007-stock-board.md) и [схема подключения Compact](https://rico-x.github.io/GemilaiMate/compact-wiring.html)
 

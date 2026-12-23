@@ -61,6 +61,8 @@ unzip -t out/gemilaimate-compact-standalone-8m-usb.zip
 
 ### Первая установка
 
+Для Shield и Carrier есть [пошаговая инструкция для macOS, Windows и Linux](flash-shield-carrier.md). Ниже — кратко, для обеих плат.
+
 Нужны Python 3, `esptool` 4.x (`python3 -m pip install "esptool<5"`) и набор под свою плату из [релиза](https://github.com/rico-x/GemilaiMate-Firmware/releases), начиная с v1.10.4. Силовые линии не подключены, на Shield и Carrier снята JP1. Новую ESP32-S3 можно прошить и отдельно от платы. `<порт>` — например, `/dev/cu.usbmodem1101` на macOS или `/dev/ttyACM0` на Linux.
 
 1. Проверьте модуль: в ответе должны быть `Detected flash size` 8MB или 16MB и `Embedded PSRAM 8MB`. Если порт не отвечает, удерживая BOOT, коротко нажмите RESET и отпустите BOOT.
