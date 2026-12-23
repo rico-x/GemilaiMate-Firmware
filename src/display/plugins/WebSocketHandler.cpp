@@ -577,7 +577,9 @@ void WebSocketHandler::publishTelemetry() {
         statusDoc["tofa"] = controller->getTofAgeMs();
     statusDoc["lat"] = -1; // BLE round-trip latency (ms); -1 = not yet measured
     statusDoc["pw"] = controller->getCurrentPumpPower();
-    statusDoc["hp"] = round_to(controller->getCurrentHeaterPower(), 3);
+    // The controller keeps reporting its last duty cycle after the heater goes off, so pass it on only while heat is wanted.
+    const bool heating = controller->getTargetTemp() > 0.0f || controller->isAutotuning();
+    statusDoc["hp"] = heating ? round_to(controller->getCurrentHeaterPower(), 3) : 0.0f;
     // Link carrying the controller session; rssi only means something on BLE.
     const LinkType link = controller->getClientController()->getLinkType();
     statusDoc["lnk"] = link == LinkType::Local  ? "local"
