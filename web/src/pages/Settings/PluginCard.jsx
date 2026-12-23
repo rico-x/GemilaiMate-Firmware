@@ -1,4 +1,5 @@
 import SmartDoseSettings from './SmartDoseSettings.jsx';
+import { VoiceSatelliteSettings } from './VoiceSatelliteSettings.jsx';
 import { faTrashCan } from '@fortawesome/free-solid-svg-icons/faTrashCan';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import homekitImage from '../../assets/homekit.png';
@@ -550,6 +551,8 @@ export function PluginCard({
           </div>
         )}
       </div>
+
+      <VoiceSatelliteSettings formData={formData} onChange={onChange} />
     </div>
   );
 }

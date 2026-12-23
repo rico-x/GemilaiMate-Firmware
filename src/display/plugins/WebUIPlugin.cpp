@@ -717,6 +717,24 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
                 settings->setHomeAssistantPort(request->arg("haPort").toInt());
             if (request->hasArg("haTopic"))
                 settings->setHomeAssistantTopic(request->arg("haTopic"));
+#ifdef GM_VOICE_SATELLITE
+            if (request->hasArg("voiceEnabled"))
+                settings->setVoiceEnabled(parseBoolArg(request->arg("voiceEnabled")));
+            if (request->hasArg("voiceServerIp"))
+                settings->setVoiceServerIp(request->arg("voiceServerIp"));
+            if (request->hasArg("voiceServerPort"))
+                settings->setVoiceServerPort(request->arg("voiceServerPort").toInt());
+            if (request->hasArg("voiceDeviceId"))
+                settings->setVoiceDeviceId(request->arg("voiceDeviceId").toInt());
+            if (request->hasArg("voiceRoom"))
+                settings->setVoiceRoom(request->arg("voiceRoom"));
+            if (request->hasArg("voiceGain"))
+                settings->setVoiceGain(request->arg("voiceGain").toFloat());
+            if (request->hasArg("voicePauseBrew"))
+                settings->setVoicePauseBrew(parseBoolArg(request->arg("voicePauseBrew")));
+            if (request->hasArg("voicePauseGrind"))
+                settings->setVoicePauseGrind(parseBoolArg(request->arg("voicePauseGrind")));
+#endif
             if (request->hasArg("momentaryButtons"))
                 settings->setMomentaryButtons(parseBoolArg(request->arg("momentaryButtons")));
             if (request->hasArg("stockChangeover"))
@@ -880,6 +898,16 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
     doc["haIP"] = settings.getHomeAssistantIP();
     doc["haPort"] = settings.getHomeAssistantPort();
     doc["haTopic"] = settings.getHomeAssistantTopic();
+#ifdef GM_VOICE_SATELLITE
+    doc["voiceEnabled"] = settings.isVoiceEnabled(); // the page shows the section only when this is present
+    doc["voiceServerIp"] = settings.getVoiceServerIp();
+    doc["voiceServerPort"] = settings.getVoiceServerPort();
+    doc["voiceDeviceId"] = settings.getVoiceDeviceId();
+    doc["voiceRoom"] = settings.getVoiceRoom();
+    doc["voiceGain"] = settings.getVoiceGain();
+    doc["voicePauseBrew"] = settings.isVoicePauseBrew();
+    doc["voicePauseGrind"] = settings.isVoicePauseGrind();
+#endif
     doc["heaterCoordinationEnabled"] = settings.isHeaterCoordinationEnabled();
     doc["heaterHandoverMs"] = settings.getHeaterHandoverMs();
     doc["pid"] = settings.getPid();
