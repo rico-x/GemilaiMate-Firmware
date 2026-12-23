@@ -1273,6 +1273,10 @@ msgid "Controller (GaggiMate)"
 msgstr "Controller (GaggiMate)"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Controller (GemilaiMate)"
+msgstr "Controller (GemilaiMate)"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Controller Connection"
 msgstr "Controller Connection"
 
@@ -2569,6 +2573,10 @@ msgstr "Gear pump add-on"
 msgid "GemilaiMate (GM)"
 msgstr "GemilaiMate (GM)"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GemilaiMate {version} is not offered for the controller: it uses another Bluetooth protocol. Update the display first."
+msgstr "GemilaiMate {version} is not offered for the controller: it uses another Bluetooth protocol. Update the display first."
+
 #: src/pages/SetupWizard/PluginsStep.jsx
 msgid "GemilaiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
 msgstr "GemilaiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
@@ -2958,8 +2966,24 @@ msgid "Install GaggiMate {version}"
 msgstr "Install GaggiMate {version}"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Install GaggiMate {version} on the controller"
+msgstr "Install GaggiMate {version} on the controller"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Install GemilaiMate {version} on the controller"
+msgstr "Install GemilaiMate {version} on the controller"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Installs GemilaiMate {version} on the controller through this display, no USB needed. It supports the stock NTC tap and the changeover relays, and the controller then updates from GemilaiMate. If the new version does not start or does not find the display, a power cycle brings the previous one back."
+msgstr "Installs GemilaiMate {version} on the controller through this display, no USB needed. It supports the stock NTC tap and the changeover relays, and the controller then updates from GemilaiMate. If the new version does not start or does not find the display, a power cycle brings the previous one back."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Installs the official GaggiMate {version} display firmware. Settings and profiles stay; the Russian display language and GemilaiMate updates go away. Coming back to GemilaiMate takes a USB flash."
 msgstr "Installs the official GaggiMate {version} display firmware. Settings and profiles stay; the Russian display language and GemilaiMate updates go away. Coming back to GemilaiMate takes a USB flash."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Installs the official GaggiMate {version} on the controller through this display, no USB needed. You can come back to GemilaiMate the same way."
+msgstr "Installs the official GaggiMate {version} on the controller through this display, no USB needed. You can come back to GemilaiMate the same way."
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgctxt "ramp style"
@@ -3565,6 +3589,14 @@ msgstr "Move {label} to bottom"
 msgid "Move {label} to top"
 msgstr "Move {label} to top"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Move the controller to GemilaiMate"
+msgstr "Move the controller to GemilaiMate"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Move the controller to GemilaiMate…"
+msgstr "Move the controller to GemilaiMate…"
+
 #: src/pages/ProfileList/index.jsx
 msgid "Move to bottom"
 msgstr "Move to bottom"
@@ -4011,6 +4043,10 @@ msgstr "On this network"
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "on: hand the loads to GemilaiMate"
 msgstr "on: hand the loads to GemilaiMate"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "One channel for both: the display and the controller update from GemilaiMate."
+msgstr "One channel for both: the display and the controller update from GemilaiMate."
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate builds whose Bluetooth protocol is verified for this display."
@@ -5200,6 +5236,14 @@ msgid "Retry automatic profile search"
 msgstr "Retry automatic profile search"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Return the controller to GaggiMate first: the official display cannot do it."
+msgstr "Return the controller to GaggiMate first: the official display cannot do it."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Return the controller to the official GaggiMate"
+msgstr "Return the controller to the official GaggiMate"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Return to the official GaggiMate"
 msgstr "Return to the official GaggiMate"
 
@@ -5218,6 +5262,10 @@ msgstr "Reworked with <0>{randomIcon}</0> in Russia — <1>GemilaiMate</1>"
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Roll back to GaggiMate…"
 msgstr "Roll back to GaggiMate…"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Roll the controller back to GaggiMate…"
+msgstr "Roll the controller back to GaggiMate…"
 
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "Rules are separated with <0>;</0>. Visual filters and DSL are combined with AND."
@@ -6793,6 +6841,10 @@ msgstr "The machine restarts and connects to your network. Connect this device t
 #: src/pages/Settings/tabs/ControllerPairingSection.jsx
 msgid "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
 msgstr "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "The official firmware does not know the stock NTC tap: the changeover relays stay off, the stock board runs the machine, and the coffee temperature is missing without a separate thermocouple."
+msgstr "The official firmware does not know the stock NTC tap: the changeover relays stay off, the stock board runs the machine, and the coffee temperature is missing without a separate thermocouple."
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The panel was used within the last minute: a stock cycle may be running."

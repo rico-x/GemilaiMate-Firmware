@@ -102,4 +102,3 @@
 
 - Форк CRM3007L.FW с регистрами v2. Для сборки нужен sdcc.
 - Профиль машины для `GemilaiMate Stock Board` в дисплее: `heaterCoordinationEnabled`, `momentaryButtons`, `defaultSteamMode`, PID пара.
-- Обновление контроллера по OTA из релизов GemilaiMate. Сейчас дисплей предлагает только проверенные сборки GaggiMate.

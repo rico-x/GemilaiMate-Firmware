@@ -15,6 +15,7 @@ export const RELEASE_SOURCES = {
     tagPrefix: 'gemilaimate-v',
     nightlyTag: 'gemilaimate-nightly',
   },
+  // For a controller on the GaggiMate build; one on the GemilaiMate build is released with the display.
   controller: { repo: 'jniebuhr/gaggimate', tagPrefix: 'v', nightlyTag: 'nightly' },
 };
 
@@ -189,7 +190,8 @@ function PatchNotesModal({ title, onClose, children }) {
   );
 }
 
-// components: [{ id: 'display' | 'controller', label, installedVersion, latestVersion }], one tab each.
+// components: [{ id: 'display' | 'controller', source?, label, installedVersion, latestVersion }], one tab each. source
+// names the RELEASE_SOURCES entry when it is not the component's own.
 export function PatchNotes({ channel, components }) {
   const { t } = useLingui();
   const [isOpen, setOpen] = useState(false);
@@ -199,14 +201,14 @@ export function PatchNotes({ channel, components }) {
   const [errors, setErrors] = useState({});
 
   const component = components.find(c => c.id === componentId) ?? components[0];
-  const source = RELEASE_SOURCES[component.id];
+  const source = RELEASE_SOURCES[component.source ?? component.id];
   const { installedVersion, latestVersion } = component;
   const nightly = channel === 'nightly';
   const key = isOpen && (nightly ? tab : 'stable');
   // The versions are part of the key: "Save channel and refresh" delivers a new latestVersion later.
   const cacheKey =
     key &&
-    `${component.id}:${key === 'pending' ? `pending:${installedVersion}:${latestVersion}` : key}`;
+    `${component.source ?? component.id}:${key === 'pending' ? `pending:${installedVersion}:${latestVersion}` : key}`;
 
   // Fetch only what is shown (and only once per key) so we don't burn the unauthenticated GitHub rate limit.
   useEffect(() => {

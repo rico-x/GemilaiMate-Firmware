@@ -1281,6 +1281,10 @@ msgid "Controller (GaggiMate)"
 msgstr "Controlador (GaggiMate)"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Controller (GemilaiMate)"
+msgstr ""
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Controller Connection"
 msgstr "Conexão com o controlador"
 
@@ -2577,6 +2581,10 @@ msgstr "Complemento de bomba de engrenagens"
 msgid "GemilaiMate (GM)"
 msgstr "GemilaiMate (GM)"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "GemilaiMate {version} is not offered for the controller: it uses another Bluetooth protocol. Update the display first."
+msgstr ""
+
 #: src/pages/SetupWizard/PluginsStep.jsx
 msgid "GemilaiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
 msgstr "O GemilaiMate pode se conectar à sua casa inteligente, ao moedor e muito mais. Ative o que você precisa agora; é possível mudar isso depois nas configurações."
@@ -2966,8 +2974,24 @@ msgid "Install GaggiMate {version}"
 msgstr "Instalar GaggiMate {version}"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Install GaggiMate {version} on the controller"
+msgstr ""
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Install GemilaiMate {version} on the controller"
+msgstr ""
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Installs GemilaiMate {version} on the controller through this display, no USB needed. It supports the stock NTC tap and the changeover relays, and the controller then updates from GemilaiMate. If the new version does not start or does not find the display, a power cycle brings the previous one back."
+msgstr ""
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Installs the official GaggiMate {version} display firmware. Settings and profiles stay; the Russian display language and GemilaiMate updates go away. Coming back to GemilaiMate takes a USB flash."
 msgstr "Instala no display o firmware oficial GaggiMate {version}. As definições e os perfis mantêm-se; o idioma russo do display e as atualizações GemilaiMate desaparecem. Voltar ao GemilaiMate exige gravação por USB."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Installs the official GaggiMate {version} on the controller through this display, no USB needed. You can come back to GemilaiMate the same way."
+msgstr ""
 
 #: src/pages/ProfileEdit/ExtendedPhase.jsx
 msgctxt "ramp style"
@@ -3573,6 +3597,14 @@ msgstr "Mover {label} para o fim"
 msgid "Move {label} to top"
 msgstr "Mover {label} para o início"
 
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Move the controller to GemilaiMate"
+msgstr ""
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Move the controller to GemilaiMate…"
+msgstr ""
+
 #: src/pages/ProfileList/index.jsx
 msgid "Move to bottom"
 msgstr "Mover para o fim"
@@ -4019,6 +4051,10 @@ msgstr "Nesta rede"
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "on: hand the loads to GemilaiMate"
 msgstr "on: hand the loads to GemilaiMate"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "One channel for both: the display and the controller update from GemilaiMate."
+msgstr ""
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "One channel for both: the display updates from GemilaiMate, the controller from GaggiMate builds whose Bluetooth protocol is verified for this display."
@@ -5208,6 +5244,14 @@ msgid "Retry automatic profile search"
 msgstr "Repetir busca automática de perfil"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Return the controller to GaggiMate first: the official display cannot do it."
+msgstr ""
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Return the controller to the official GaggiMate"
+msgstr ""
+
+#: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Return to the official GaggiMate"
 msgstr "Voltar ao GaggiMate oficial"
 
@@ -5226,6 +5270,10 @@ msgstr "Refeito com <0>{randomIcon}</0> na Rússia — <1>GemilaiMate</1>"
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Roll back to GaggiMate…"
 msgstr "Voltar ao GaggiMate…"
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "Roll the controller back to GaggiMate…"
+msgstr ""
 
 #: src/pages/Statistics/components/StatisticsSearchHelp.jsx
 msgid "Rules are separated with <0>;</0>. Visual filters and DSL are combined with AND."
@@ -6801,6 +6849,10 @@ msgstr "A máquina reinicia e se conecta à sua rede. Conecte também este dispo
 #: src/pages/Settings/tabs/ControllerPairingSection.jsx
 msgid "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
 msgstr "The machine stops responding to the display until another controller is found. A new controller is open for pairing until it gets its first display. The previous one keeps this display: to pair it with a different display, power the machine on with the steam switch on."
+
+#: src/pages/Settings/tabs/SystemTab.jsx
+msgid "The official firmware does not know the stock NTC tap: the changeover relays stay off, the stock board runs the machine, and the coffee temperature is missing without a separate thermocouple."
+msgstr ""
 
 #: src/pages/Settings/tabs/StockChangeoverSection.jsx
 msgid "The panel was used within the last minute: a stock cycle may be running."

@@ -39,11 +39,11 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - name: Build display firmware
+      - name: Build firmware
         run: |
           pip install platformio
           bash scripts/build_webui.sh
-          pio run -e display -e display-headless -e display-headless-8m -e display-guition-jc3636w518c -e compact-standalone
+          pio run -e display -e display-headless -e display-headless-8m -e display-guition-jc3636w518c -e compact-standalone -e controller
           python3 scripts/check_compact_standalone.py
           mkdir release
           cp .pio/build/display/firmware.bin release/gemilaimate-display-firmware.bin
@@ -51,6 +51,7 @@ jobs:
           cp .pio/build/display-headless-8m/firmware.bin release/gemilaimate-headless-8m-firmware.bin
           cp .pio/build/display-guition-jc3636w518c/firmware.bin release/gemilaimate-guition-jc3636w518c-firmware.bin
           cp .pio/build/compact-standalone/firmware.bin release/gemilaimate-compact-standalone-firmware.bin
+          cp .pio/build/controller/firmware.bin release/gemilaimate-controller-firmware.bin
           bash scripts/write_release_manifest.sh release
       - uses: actions/upload-artifact@v7
         with:
@@ -72,15 +73,15 @@ jobs:
           TAG: gemilaimate-nightly
         run: |
           version="$(cat version.txt)"
-          notes="Nightly display build ${version} from ${GITHUB_SHA::8}. Choose the Nightly channel in the WebUI to install it."
+          notes="Nightly display and controller build ${version} from ${GITHUB_SHA::8}. Choose the Nightly channel in the WebUI to install it."
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
               --title "GemilaiMate nightly" --notes "$notes"
           fi
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true
-          # Images first, then the manifest that pins them, then version.txt for older displays. A display that
+          # Images first, then the manifests that pin them, then version.txt for older displays. A display that
           # installs while this runs gets other bytes than its manifest lists, cancels and checks again.
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber ./*.bin
-          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber manifest.txt
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber manifest.txt controller-manifest.txt
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber version.txt
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "GemilaiMate nightly ${version}" --notes "$notes"
