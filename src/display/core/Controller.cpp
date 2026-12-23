@@ -24,6 +24,7 @@
 #include <display/plugins/SmartDosePlugin.h>
 #include <display/plugins/SmartGrindPlugin.h>
 #include <display/plugins/WebUIPlugin.h>
+#include <display/plugins/WifiStaWatchdogPlugin.h>
 #include <display/plugins/mahlkonig/MahlkonigPlugin.h>
 #include <display/util/FsUtil.h>
 #ifndef GAGGIMATE_SIM // network/BLE plugins are device-only
@@ -32,7 +33,6 @@
 #include <display/plugins/ImprovPlugin.h>
 #include <display/plugins/MQTTPlugin.h>
 #include <display/plugins/NetworkWatchdogPlugin.h>
-#include <display/plugins/WifiStaWatchdogPlugin.h>
 #include <display/plugins/mDNSPlugin.h>
 #endif
 #include <display/util/PsramAllocator.h>
@@ -114,9 +114,11 @@ void Controller::setup() {
     if (settings.isMahlkonigActive()) {
         pluginManager->registerPlugin(new MahlkonigPlugin());
     }
-#ifndef GAGGIMATE_SIM // WiFi watchdogs and BLE scales are device-only
+#ifndef GAGGIMATE_SIM // probing the gateway is device-only
     pluginManager->registerPlugin(new NetworkWatchdogPlugin());
+#endif
     pluginManager->registerPlugin(new WifiStaWatchdogPlugin());
+#ifndef GAGGIMATE_SIM // Improv and BLE scales are device-only
 #ifndef GM_COMPACT_STANDALONE
     pluginManager->registerPlugin(new ImprovPlugin());
 #endif
@@ -625,12 +627,7 @@ void Controller::setupWifi() {
         if (WiFi.status() == WL_CONNECTED) {
             ESP_LOGI(LOG_TAG, "Connected to %s with IP address %s", settings.getWifiSsid().c_str(),
                      WiFi.localIP().toString().c_str());
-            configTzTime(resolve_timezone(settings.getTimezone()), NTP_SERVER);
-            setenv("TZ", resolve_timezone(settings.getTimezone()), 1);
-            tzset();
-            sntp_set_sync_mode(SNTP_SYNC_MODE_SMOOTH);
-            sntp_setservername(0, NTP_SERVER);
-            sntp_init();
+            startTimeSync();
         } else {
             WiFi.disconnect(true, true);
             ESP_LOGI(LOG_TAG, "Timed out while connecting to WiFi");
@@ -642,7 +639,8 @@ void Controller::setupWifi() {
         const String apPassword = settings.getWifiApPassword();
         // WPA2 requires >= 8 chars; fall back to an open AP if somehow shorter.
         const bool secured = apPassword.length() >= WIFI_AP_PASSWORD_MIN_LENGTH;
-        // APSTA keeps an idle station for setup-wizard network scans; it never connects until the next boot
+        // APSTA keeps an idle station for setup-wizard network scans and for WifiStaWatchdogPlugin, which looks for the home
+        // network from time to time. Once it is back, loop() closes the access point.
         WiFi.setAutoReconnect(false);
         WiFi.mode(WIFI_AP_STA);
         WiFi.softAPConfig(WIFI_AP_IP, WIFI_AP_IP, WIFI_SUBNET_MASK);
@@ -672,15 +670,37 @@ void Controller::setupWifi() {
     }
 }
 
+void Controller::startTimeSync() {
+    configTzTime(resolve_timezone(settings.getTimezone()), NTP_SERVER);
+    setenv("TZ", resolve_timezone(settings.getTimezone()), 1);
+    tzset();
+    sntp_set_sync_mode(SNTP_SYNC_MODE_SMOOTH);
+    sntp_setservername(0, NTP_SERVER);
+    sntp_init();
+}
+
+// The home network came back while the device was running its own access point.
+void Controller::leaveAccessPoint() {
+    isApConnection = false;
+    WiFi.setAutoReconnect(true);
+    WiFi.mode(WIFI_STA); // closes the access point, the station stays connected
+    startTimeSync();
+    ESP_LOGI(LOG_TAG, "Home network is back, access point closed. IP address %s", WiFi.localIP().toString().c_str());
+}
+
 void Controller::loop() {
     // Act on WiFi link-state changes flagged by the (small-stack) event task here
     // on the main loop. Disconnect before connect so a flap is ordered correctly.
     if (wifiDisconnectedPending) {
         wifiDisconnectedPending = false;
-        pluginManager->trigger("controller:wifi:disconnect");
+        // Behind the access point it only means that the home network was not found: the web interface stays up
+        if (!isApConnection)
+            pluginManager->trigger("controller:wifi:disconnect");
     }
     if (wifiConnectedPending) {
         wifiConnectedPending = false;
+        if (isApConnection && WiFi.status() == WL_CONNECTED)
+            leaveAccessPoint();
         pluginManager->trigger("controller:wifi:connect", "AP", isApConnection ? 1 : 0);
     }
 
