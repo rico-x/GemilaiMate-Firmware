@@ -67,6 +67,10 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
         separateController);
     pluginManager->on("controller:wifi:connect", [this](Event const &event) {
         apMode = event.getInt("AP");
+        if (!apMode && dnsServer != nullptr) { // back in the home network: the captive portal went with the access point
+            dnsServer->stop();
+            dnsServer.reset();
+        }
         start();
     });
     // Intentionally do NOT stop the server on a WiFi disconnect: the listen
