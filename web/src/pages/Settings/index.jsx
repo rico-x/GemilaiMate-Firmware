@@ -435,7 +435,7 @@ export function Settings() {
         if (error.message !== DEVICE_BUSY)
           window.alert(
             error.message === 'compact_standby_required'
-              ? t`Settings were not saved. Put Compact in standby before restarting or choose Save.`
+              ? t`Settings were not saved. Put the machine in standby before restarting or choose Save.`
               : error.message,
           );
       } finally {

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "gemilai-3007z-pro-lego",
+  "name": "Gemilai 3007Z · Pro Lego",
+  "revision": 1,
+  "requires": {
+    "boards": ["GaggiMate Pro Lego Build"],
+    "pressure": true,
+    "dualBoiler": false
+  },
+  "settings": {
+    "altRelayFunction": 0,
+    "steamPumpPercentage": 0
+  }
+}

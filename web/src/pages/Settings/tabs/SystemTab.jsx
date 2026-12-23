@@ -654,7 +654,7 @@ export function SystemTab() {
     const updateReady = status.restartAllowed === true && status.system?.state !== 'error';
     return (
       <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
-        <Section title='Compact Standalone' className='h-full'>
+        <Section title='Standalone' className='h-full'>
           <div className='space-y-2'>
             <div>
               {formData.hardware} · {formData.displayVersion}
@@ -704,7 +704,7 @@ export function SystemTab() {
                 components={[
                   {
                     id: 'display',
-                    label: 'Compact Standalone',
+                    label: 'Standalone',
                     installedVersion: formData.displayVersion,
                     latestVersion: formData.latestDisplayVersion,
                   },
