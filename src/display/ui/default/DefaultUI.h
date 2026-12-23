@@ -9,6 +9,7 @@
 #include <display/models/profile.h>
 #include <display/ui/default/eez/screens.h>
 #include <display/ui/default/eez/structs.h>
+#include <display/util/VoiceProtocol.h>
 #include <mutex>
 
 class Controller;
@@ -91,7 +92,24 @@ class DefaultUI {
     void handleScreenChange();
     void updateAccessQrCode(lv_obj_t *qrcode);
     // Screen mounted upside down: a round "180" button on the standby and welcome screens turns the UI.
-    void addFlipButton(lv_obj_t *screen, lv_coord_t x, lv_coord_t y);
+#ifdef GM_VOICE_SATELLITE
+    void updateVoiceIndicator();
+    void updateVoiceButtons();
+    struct VoiceButton {
+        lv_obj_t *button = nullptr;
+        lv_obj_t *icon = nullptr;
+        lv_obj_t *slash = nullptr;
+    };
+    void addVoiceButton(VoiceButton &out, lv_obj_t *screen, lv_coord_t x, lv_coord_t y, bool large);
+    static void onVoiceButton(lv_event_t *e);
+    VoiceButton voiceButtons[2]; // standby and information screen
+    int voiceButtonsShown = -1;
+    lv_obj_t *standbyFlipButton = nullptr;
+    lv_obj_t *voiceIcon = nullptr;
+    gm_voice::State voiceShown = gm_voice::State::Off;
+    lv_coord_t voiceShownY = 0;
+#endif
+    lv_obj_t *addFlipButton(lv_obj_t *screen, lv_coord_t x, lv_coord_t y);
     static void onFlipButton(lv_event_t *e);
     static ScreensEnum screenForMode(int mode);
 

@@ -23,6 +23,7 @@
 #include <display/plugins/ShotHistoryPlugin.h>
 #include <display/plugins/SmartDosePlugin.h>
 #include <display/plugins/SmartGrindPlugin.h>
+#include <display/plugins/VoiceSatellitePlugin.h>
 #include <display/plugins/WebUIPlugin.h>
 #include <display/plugins/WifiStaWatchdogPlugin.h>
 #include <display/plugins/mahlkonig/MahlkonigPlugin.h>
@@ -130,6 +131,9 @@ void Controller::setup() {
     if (settings.isSmartDoseActive()) {
         pluginManager->registerPlugin(&SmartDose);
     }
+#ifdef GM_VOICE_SATELLITE
+    pluginManager->registerPlugin(&VoiceSatellite);
+#endif
     pluginManager->registerPlugin(new LedControlPlugin());
     pluginManager->registerPlugin(new AutoWakeupPlugin());
     pluginManager->registerPlugin(new CleaningSchedulePlugin());
