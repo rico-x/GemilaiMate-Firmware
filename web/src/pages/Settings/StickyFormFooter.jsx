@@ -30,7 +30,7 @@ export function StickyFormFooter({ submitting, onRestart, restartAllowed }) {
           {restartAllowed ? (
             <Trans>* Restart required for Wi-Fi, Timezone, or Plugin changes.</Trans>
           ) : (
-            <Trans>You can save now. Put Compact in standby to restart.</Trans>
+            <Trans>You can save now. Put the machine in standby to restart.</Trans>
           )}
         </div>
       </div>

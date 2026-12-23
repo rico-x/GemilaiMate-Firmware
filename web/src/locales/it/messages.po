@@ -1137,10 +1137,6 @@ msgctxt "panel view"
 msgid "Compact"
 msgstr "Compatta"
 
-#: src/components/DeviceNotices.jsx
-msgid "Compact board not recognized, all outputs are off"
-msgstr "Compact board not recognized, all outputs are off"
-
 #: src/pages/DashboardSettings/index.jsx
 msgid "Compact mode is on — click to show the full panel"
 msgstr "La modalità compatta è attiva: fai clic per mostrare il pannello completo"
@@ -1280,6 +1276,10 @@ msgstr "Controller (GaggiMate)"
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Controller (GemilaiMate)"
 msgstr ""
+
+#: src/components/DeviceNotices.jsx
+msgid "Controller board not recognized, all outputs are off"
+msgstr "Controller board not recognized, all outputs are off"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Controller Connection"
@@ -3925,8 +3925,8 @@ msgid "Not detected"
 msgstr "Non rilevato"
 
 #: src/components/DeviceNotices.jsx
-msgid "Not done: Compact writes its memory only between processes. Try again when the current one has finished."
-msgstr "Not done: Compact writes its memory only between processes. Try again when the current one has finished."
+msgid "Not done: the board writes its memory only between processes. Try again when the current one has finished."
+msgstr "Not done: the board writes its memory only between processes. Try again when the current one has finished."
 
 #: src/utils/pumpFlowCalibration.js
 msgid "Not enough samples for tp={targetPressure} bar (Measure phase). Was the valve closed enough to reach {targetPressure} bar?"
@@ -5712,8 +5712,8 @@ msgid "Settings saved. Temperature fault detected. Check the temperature sensor 
 msgstr "Impostazioni salvate. Rilevato un errore di temperatura. Controlla il sensore di temperatura e il suo collegamento. Riavvia il controller e riprova Applica preset."
 
 #: src/pages/Settings/index.jsx
-msgid "Settings were not saved. Put Compact in standby before restarting or choose Save."
-msgstr "Settings were not saved. Put Compact in standby before restarting or choose Save."
+msgid "Settings were not saved. Put the machine in standby before restarting or choose Save."
+msgstr "Settings were not saved. Put the machine in standby before restarting or choose Save."
 
 #: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
 msgid "Share"
@@ -6811,8 +6811,8 @@ msgid "The heater runs at full power for up to 10 seconds. The test passes as so
 msgstr "La resistenza funziona a piena potenza per un massimo di 10 secondi. Il test è superato non appena la temperatura della caldaia è salita di qualche grado, cosa che può richiedere fino a 30 secondi in più con una caldaia più grande."
 
 #: src/components/DeviceNotices.jsx
-msgid "The ID divider reads {millivolts} mV (ID {boardId}), ID 4 is expected. Disconnect power and check resistors R7 and R8 and the firmware variant."
-msgstr "The ID divider reads {millivolts} mV (ID {boardId}), ID 4 is expected. Disconnect power and check resistors R7 and R8 and the firmware variant."
+msgid "The ID divider reads {millivolts} mV (ID {boardId}), ID 3 (Pro Lego) or ID 4 (Compact) is expected. Disconnect power and check the ID resistors: R1 and R2 on the Shield, R7 and R8 on Compact."
+msgstr "The ID divider reads {millivolts} mV (ID {boardId}), ID 3 (Pro Lego) or ID 4 (Compact) is expected. Disconnect power and check the ID resistors: R1 and R2 on the Shield, R7 and R8 on Compact."
 
 #: src/app/appSettings.js
 msgid "The machine has been in steam mode for 5 minutes."
@@ -6884,8 +6884,8 @@ msgid "The relay contacts are not read back. With the JP1 jumper off or a failed
 msgstr "The relay contacts are not read back. With the JP1 jumper off or a failed relay the stock board keeps the loads even when the command is on: listen for the relay click."
 
 #: src/components/DeviceNotices.jsx
-msgid "The restart was refused. Put Compact in standby and try again."
-msgstr "The restart was refused. Put Compact in standby and try again."
+msgid "The restart was refused. Put the machine in standby and try again."
+msgstr "The restart was refused. Put the machine in standby and try again."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "The scale was found, but the Bluetooth connection failed. Try again or restart the scale."
@@ -7802,8 +7802,8 @@ msgid "You can run this wizard again any time from Settings → System."
 msgstr "Puoi eseguire di nuovo questa configurazione guidata in qualsiasi momento da Impostazioni → Sistema."
 
 #: src/pages/Settings/StickyFormFooter.jsx
-msgid "You can save now. Put Compact in standby to restart."
-msgstr "You can save now. Put Compact in standby to restart."
+msgid "You can save now. Put the machine in standby to restart."
+msgstr "You can save now. Put the machine in standby to restart."
 
 #: src/utils/machineProfiles.js
 msgid "Your {currentBoard} board is not compatible with the {profileName} dual boiler machine. You will need a GaggiMate Max board."

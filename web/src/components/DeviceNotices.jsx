@@ -28,8 +28,8 @@ function OutputStopAlert({ stop, restartAllowed }) {
   const seconds = ((stop.silentMs || 0) / 1000).toFixed(1);
   const texts = {
     board: [
-      t`Compact board not recognized, all outputs are off`,
-      t`The ID divider reads ${millivolts} mV (ID ${boardId}), ID 4 is expected. Disconnect power and check resistors R7 and R8 and the firmware variant.`,
+      t`Controller board not recognized, all outputs are off`,
+      t`The ID divider reads ${millivolts} mV (ID ${boardId}), ID 3 (Pro Lego) or ID 4 (Compact) is expected. Disconnect power and check the ID resistors: R1 and R2 on the Shield, R7 and R8 on Compact.`,
     ],
     stall: [
       t`Pump, valves and heaters were switched off`,
@@ -52,7 +52,7 @@ function OutputStopAlert({ stop, restartAllowed }) {
         <p className='text-sm'>{text}</p>
         {failed && (
           <p className='mt-1 text-sm'>
-            <Trans>The restart was refused. Put Compact in standby and try again.</Trans>
+            <Trans>The restart was refused. Put the machine in standby and try again.</Trans>
           </p>
         )}
       </div>
@@ -85,8 +85,8 @@ function BusyToast() {
     <div className='toast toast-top toast-center z-50 w-full max-w-md'>
       <div role='status' className='alert alert-warning whitespace-normal'>
         <Trans>
-          Not done: Compact writes its memory only between processes. Try again when the current one
-          has finished.
+          Not done: the board writes its memory only between processes. Try again when the current
+          one has finished.
         </Trans>
       </div>
     </div>

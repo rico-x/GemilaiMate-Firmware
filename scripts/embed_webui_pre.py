@@ -25,7 +25,7 @@ manifest = os.path.join(out_dir, "web_ui_manifest.h")
 packer = os.path.join(project_dir, "scripts", "embed_webui.py")
 blob_bin = os.path.join(out_dir, "web_ui.bin")
 
-if env["PIOENV"] == "compact-standalone" and (
+if env["PIOENV"].startswith("compact-standalone") and (
     not os.path.isfile(manifest) or not os.path.isfile(blob_bin) or os.path.getsize(blob_bin) < 1024
 ):
     sys.exit("Compact Standalone needs a complete WebUI. Run bash scripts/build_webui.sh first.")

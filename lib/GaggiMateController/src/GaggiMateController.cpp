@@ -96,7 +96,10 @@ GaggiMateController::GaggiMateController(String version) : _version(std::move(ve
     configs.push_back(GM_PRO_REV_11);
     configs.push_back(GM_MAX_REV10);
 #else
-    configs.push_back(GM_PRO_REV_11); // reject other divider IDs before configuring any loads
+    // Compact and Pro Lego: the same pins on an ESP32-S3 with PSRAM. Other divider IDs are rejected before any load is
+    // configured.
+    configs.push_back(GM_PRO_LEGO);
+    configs.push_back(GM_PRO_REV_11);
 #endif
 }
 
