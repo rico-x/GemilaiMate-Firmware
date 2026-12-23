@@ -279,6 +279,7 @@ bool GaggiMateController::setup() {
         capabilities.addons[capabilities.addons_count].type = type;
         capabilities.addons_count++;
     };
+    addAddon(gm_proto::ADDON_GEMILAIMATE_BUILD); // with the three below this fills the list (max_count 4)
     if (this->gearpumpAddon != nullptr) {
         addAddon(ADDON_GEARPUMP);
     }
@@ -556,6 +557,11 @@ bool GaggiMateController::setup() {
     enableLoopWDT();
     ESP_LOGI(LOG_TAG, "Initialization done");
     return true;
+}
+
+bool GaggiMateController::idleWithDisplay() const {
+    return _comms.isConnected() && !gate.pingOverdue(millis()) && pump && *pump->getPumpPowerPtr() < 0.01f && valve &&
+           !valve->getState();
 }
 
 void GaggiMateController::loop() {

@@ -27,6 +27,10 @@ static constexpr const char *LEGACY_ERROR_CHAR_UUID = "d6676ec7-820c-41de-820d-9
 // Update controller and display together.
 static constexpr uint32_t PROTOCOL_VERSION = 16;
 
+// Capabilities.addons entry of every GemilaiMate controller build. The board ID and the protocol are the same as GaggiMate's,
+// so this is how the display knows whose updates the controller gets. Other displays skip add-ons they do not know.
+static constexpr uint32_t ADDON_GEMILAIMATE_BUILD = 102;
+
 // Outbound priorities (higher wins in the queue).
 enum Priority : uint8_t {
     PRIO_LOW = 50,      // telemetry: sensor / volumetric / tof

@@ -1,6 +1,8 @@
+#include "ChunkReader.h"
 #include "DisplayImageTarget.h"
 #include "GitHubReleaseList.h"
 #include "ReleaseChannel.h"
+#include <algorithm>
 #include <cstring>
 #include <unity.h>
 
@@ -130,6 +132,61 @@ void parses_github_release_list() {
     TEST_ASSERT_FALSE(gm_ota::parseReleaseList(std::string("[{")).has_value());
 }
 
+// A connection that delivers its body in bursts, with nothing to read for a while before each of them.
+struct BurstSource {
+    std::string body;
+    size_t burst;
+    uint32_t silence;       // reads of available() without data before each burst
+    bool staysOpen = false; // a stalled connection: no more data, but no end either
+    size_t sent = 0, ready = 0;
+    uint32_t waited = 0;
+
+    int available() {
+        if (ready == 0 && sent < body.size() && ++waited > silence) {
+            ready = std::min(burst, body.size() - sent);
+            waited = 0;
+        }
+        return static_cast<int>(ready);
+    }
+    int read(uint8_t *out, size_t length) {
+        const size_t count = std::min(length, ready);
+        memcpy(out, body.data() + sent, count);
+        sent += count;
+        ready -= count;
+        return static_cast<int>(count);
+    }
+    bool connected() const { return staysOpen || sent < body.size(); }
+};
+
+void reads_release_list_in_chunks_with_pauses() {
+    const std::string notes(20000, 'x');
+    const std::string body = R"([{"tag_name":"v1.10.1","draft":false,"prerelease":false,"body":")" + notes +
+                             R"(","assets":[{"name":"display-firmware.bin"}]}])";
+    uint32_t pauses = 0;
+    BurstSource source{body, 1300, 3};
+    gm_ota::ChunkReader reader(source, [&pauses] { ++pauses; });
+    const auto releases = gm_ota::parseReleaseList(reader);
+    TEST_ASSERT_TRUE(releases.has_value());
+    TEST_ASSERT_EQUAL_UINT32(1, releases->size());
+    TEST_ASSERT_EQUAL_STRING("display-firmware.bin", (*releases)[0].assets[0].c_str());
+    TEST_ASSERT_GREATER_THAN_UINT32(body.size() / 512, pauses); // the core is given away at least once per chunk
+}
+
+void release_list_that_stops_halfway_is_not_used() {
+    const std::string half = R"([{"tag_name":"v1.10.1","draft":false,)";
+    uint32_t pauses = 0;
+    const auto pause = [&pauses] { ++pauses; };
+    BurstSource closed{half, 10, 0};
+    gm_ota::ChunkReader fromClosed(closed, pause);
+    TEST_ASSERT_FALSE(gm_ota::parseReleaseList(fromClosed).has_value());
+
+    pauses = 0;
+    BurstSource stalled{half, 10, 0, true};
+    gm_ota::ChunkReader fromStalled(stalled, pause);
+    TEST_ASSERT_FALSE(gm_ota::parseReleaseList(fromStalled).has_value());
+    TEST_ASSERT_LESS_THAN_UINT32(2 * decltype(fromStalled)::MAX_IDLE_PAUSES, pauses); // gives up, never waits forever
+}
+
 constexpr char SHA_A[] = "a3c1f0d2e4b5968778695a4b3c2d1e0f0123456789abcdef0123456789abcdef";
 constexpr char SHA_B[] = "0f1e2d3c4b5a69788796a5b4c3d2e1f0fedcba9876543210fedcba9876543210";
 
@@ -175,6 +232,44 @@ void rejects_malformed_manifests() {
              "version v1.0.0/../x\n" + file,                                     // unsafe version
          })
         TEST_ASSERT_FALSE_MESSAGE(gm_ota::manifestEntry(manifest, "a.bin").has_value(), manifest.c_str());
+}
+
+// The GemilaiMate controller build has its own manifest: a protocol line in manifest.txt would take the updates away from
+// displays up to v1.10.3, which refuse unknown lines.
+void own_controller_needs_a_manifest_with_a_protocol() {
+    const std::string file = std::string("file gemilaimate-controller-firmware.bin 759712 ") + SHA_A + "\n";
+    const auto stable = gm_ota::ownControllerOffer("version v1.10.4\nprotocol 16\n" + file, false, "1.10.4");
+    TEST_ASSERT_TRUE(stable.has_value());
+    TEST_ASSERT_EQUAL_STRING("1.10.4", stable->version.c_str());
+    TEST_ASSERT_EQUAL_STRING(SHA_A, stable->sha256.c_str());
+    TEST_ASSERT_EQUAL_UINT32(16, *stable->protocol);
+    const auto nightly = gm_ota::ownControllerOffer("version v1.10.3-30-gaaaaaaaa\nprotocol 17\n" + file, true, "");
+    TEST_ASSERT_TRUE(nightly.has_value()); // read, but the display does not install another protocol
+    TEST_ASSERT_NOT_EQUAL(gm_ota::controllerProtocol, *nightly->protocol);
+
+    TEST_ASSERT_FALSE(gm_ota::ownControllerOffer("", false, "1.10.3").has_value()); // a release without a controller
+    TEST_ASSERT_FALSE(gm_ota::ownControllerOffer("version v1.10.4\n" + file, false, "1.10.4").has_value());
+    TEST_ASSERT_FALSE(gm_ota::ownControllerOffer("version v1.10.4\nprotocol 16\n" + file, false, "1.10.5").has_value());
+    for (const char *protocol : {"protocol", "protocol ", "protocol x", "protocol 16 17", "protocol 99999", "protocol 16\nprotocol 16"})
+        TEST_ASSERT_FALSE_MESSAGE(
+            gm_ota::ownControllerOffer(std::string("version v1.10.4\n") + protocol + "\n" + file, false, "1.10.4").has_value(),
+            protocol);
+    TEST_ASSERT_FALSE(gm_ota::manifestEntry("version v1.10.4\n" + file, "gemilaimate-controller-firmware.bin")->protocol.has_value());
+}
+
+void controller_goes_back_to_the_newest_listed_release() {
+    using gm_ota::VerifiedController;
+    const VerifiedController list[] = {
+        {"1.10.0", 16, SHA_A}, {"1.10.10", 16, SHA_B}, {"1.10.2", 16, SHA_A}, {"1.10.11-3-gaaaaaaaa", 16, SHA_A}, {"1.11.0", 17, SHA_A}};
+    const auto *best = gm_ota::officialControllerRelease(std::begin(list), std::end(list));
+    TEST_ASSERT_NOT_NULL(best); // no nightly (its image is gone after the next build) and no other protocol
+    TEST_ASSERT_TRUE(best->version == "1.10.10");
+    TEST_ASSERT_NULL(gm_ota::officialControllerRelease(std::begin(list) + 3, std::end(list)));
+    // The list this display ships with always leaves a way back.
+    const auto *shipped = gm_ota::officialControllerRelease();
+    TEST_ASSERT_NOT_NULL(shipped);
+    TEST_ASSERT_TRUE(gm_ota::compatibleController(shipped->version));
+    TEST_ASSERT_TRUE(gm_ota::isSha256(shipped->sha256));
 }
 
 void installs_only_the_offer_chosen() {
@@ -303,9 +398,13 @@ int main() {
     RUN_TEST(vanilla_rollback_targets_supported_gaggimate_release);
     RUN_TEST(vanilla_rollback_picks_newest_release_of_the_series);
     RUN_TEST(parses_github_release_list);
+    RUN_TEST(reads_release_list_in_chunks_with_pauses);
+    RUN_TEST(release_list_that_stops_halfway_is_not_used);
     RUN_TEST(reads_display_manifest);
     RUN_TEST(offers_display_only_with_a_checked_manifest);
     RUN_TEST(rejects_malformed_manifests);
+    RUN_TEST(own_controller_needs_a_manifest_with_a_protocol);
+    RUN_TEST(controller_goes_back_to_the_newest_listed_release);
     RUN_TEST(installs_only_the_offer_chosen);
     RUN_TEST(follows_github_next_page_links);
     RUN_TEST(vanilla_rollback_reads_every_page);

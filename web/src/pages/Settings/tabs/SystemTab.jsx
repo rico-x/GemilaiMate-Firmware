@@ -270,8 +270,7 @@ function MaintenanceSection({
   );
 }
 
-// Rolls the display back to the official GaggiMate firmware of the supported series; two clicks, as it is one-way.
-// Why the display does not offer a newer GaggiMate controller (WebUIPlugin::updateOTAStatus).
+// Why the display does not offer a newer controller build (WebUIPlugin::updateOTAStatus).
 function ControllerBlocked({ status }) {
   const { t } = useLingui();
   const version = status.latestControllerVersion;
@@ -281,30 +280,25 @@ function ControllerBlocked({ status }) {
   const protocol = status.controllerBlockedProtocol;
   const expected = status.controllerProtocol;
   let text;
-  if (reason === 'series') {
+  if (status.controllerBuild === 'gemilaimate') {
+    text = t`GemilaiMate ${version} is not offered for the controller: it uses another Bluetooth protocol. Update the display first.`;
+  } else if (reason === 'series') {
     text = t`GaggiMate ${version} is not offered: this display supports the ${series} series.`;
   } else if (reason === 'protocol-mismatch') {
     text = t`GaggiMate ${version} is not offered: it uses Bluetooth protocol ${protocol}, this display needs ${expected}.`;
   } else {
     text = t`GaggiMate ${version} is not offered: its Bluetooth protocol is not verified for this display.`;
   }
-  return <p className='text-warning text-xs'>{text}</p>;
+  return <p className='text-xs'>{text}</p>;
 }
 
-function VanillaRollback({ version, disabled, onInstall }) {
+// A firmware change that is not an update: a heading, what it does, and a button that asks once more.
+function FirmwareChange({ title, start, install, disabled, onInstall, children }) {
   const [confirming, setConfirming] = useState(false);
   return (
     <div className='border-base-content/5 mt-6 border-t pt-6'>
-      <h3 className='text-sm font-medium'>
-        <Trans>Return to the official GaggiMate</Trans>
-      </h3>
-      <p className='text-base-content/70 mt-1 text-xs'>
-        <Trans>
-          Installs the official GaggiMate {version} display firmware. Settings and profiles stay;
-          the Russian display language and GemilaiMate updates go away. Coming back to GemilaiMate
-          takes a USB flash.
-        </Trans>
-      </p>
+      <h3 className='text-sm font-medium'>{title}</h3>
+      <div className='text-base-content/70 mt-1 space-y-1 text-xs'>{children}</div>
       {confirming ? (
         <div className='mt-3 flex flex-wrap gap-2'>
           <button
@@ -316,7 +310,7 @@ function VanillaRollback({ version, disabled, onInstall }) {
               onInstall();
             }}
           >
-            <Trans>Install GaggiMate {version}</Trans>
+            {install}
           </button>
           <button
             type='button'
@@ -333,10 +327,98 @@ function VanillaRollback({ version, disabled, onInstall }) {
           disabled={disabled}
           onClick={() => setConfirming(true)}
         >
-          <Trans>Roll back to GaggiMate…</Trans>
+          {start}
         </button>
       )}
     </div>
+  );
+}
+
+// Rolls the display back to the official GaggiMate firmware of the supported series; one-way without USB.
+function VanillaRollback({ version, ownController, disabled, onInstall }) {
+  const { t } = useLingui();
+  return (
+    <FirmwareChange
+      title={t`Return to the official GaggiMate`}
+      start={t`Roll back to GaggiMate…`}
+      install={t`Install GaggiMate ${version}`}
+      disabled={disabled}
+      onInstall={onInstall}
+    >
+      <p>
+        <Trans>
+          Installs the official GaggiMate {version} display firmware. Settings and profiles stay;
+          the Russian display language and GemilaiMate updates go away. Coming back to GemilaiMate
+          takes a USB flash.
+        </Trans>
+      </p>
+      {ownController && (
+        <p className='alert alert-warning text-xs'>
+          <Trans>
+            Return the controller to GaggiMate first: the official display cannot do it.
+          </Trans>
+        </p>
+      )}
+    </FirmwareChange>
+  );
+}
+
+// Moves the controller between the GaggiMate and the GemilaiMate build over the display link, no USB needed.
+function ControllerSwitch({ status, disabled, onInstall }) {
+  const { t } = useLingui();
+  const version = status.controllerSwitchVersion ?? status.controllerSwitchBlocked;
+  if (!version) return null;
+  if (status.controllerBuild === 'gemilaimate') {
+    return (
+      <FirmwareChange
+        title={t`Return the controller to the official GaggiMate`}
+        start={t`Roll the controller back to GaggiMate…`}
+        install={t`Install GaggiMate ${version} on the controller`}
+        disabled={disabled}
+        onInstall={onInstall}
+      >
+        <p>
+          <Trans>
+            Installs the official GaggiMate {version} on the controller through this display, no USB
+            needed. You can come back to GemilaiMate the same way.
+          </Trans>
+        </p>
+        {machine.value.capabilities.stockChangeover && (
+          <p className='alert alert-warning text-xs'>
+            <Trans>
+              The official firmware does not know the stock NTC tap: the changeover relays stay off,
+              the stock board runs the machine, and the coffee temperature is missing without a
+              separate thermocouple.
+            </Trans>
+          </p>
+        )}
+      </FirmwareChange>
+    );
+  }
+  if (status.controllerSwitchBlocked) {
+    return (
+      <p className='mt-6 text-xs'>
+        {t`GemilaiMate ${version} is not offered for the controller: it uses another Bluetooth protocol. Update the display first.`}
+      </p>
+    );
+  }
+  return (
+    <FirmwareChange
+      title={t`Move the controller to GemilaiMate`}
+      start={t`Move the controller to GemilaiMate…`}
+      install={t`Install GemilaiMate ${version} on the controller`}
+      disabled={disabled}
+      onInstall={onInstall}
+    >
+      <p>
+        <Trans>
+          Installs GemilaiMate {version} on the controller through this display, no USB needed. It
+          supports the stock NTC tap and the changeover relays, and the controller then updates from
+          GemilaiMate. If the new version does not start or does not find the display, a power cycle
+          brings the previous one back.
+        </Trans>
+      </p>
+    </FirmwareChange>
   );
 }
 
@@ -457,6 +539,7 @@ export function SystemTab() {
       const offers = {
         display: [formData.latestDisplayVersion, formData.latestDisplaySha256],
         controller: [formData.latestControllerVersion, formData.latestControllerSha256],
+        'controller-switch': [formData.controllerSwitchVersion, formData.controllerSwitchSha256],
         'vanilla-display': [formData.vanillaDisplayVersion, ''],
       };
       const [version = '', sha256 = ''] = offers[component] ?? [];
@@ -495,6 +578,7 @@ export function SystemTab() {
   }
 
   const { splitChannels, latestVersion } = formData;
+  const ownController = formData.controllerBuild === 'gemilaimate';
   const controllerVersion = splitChannels ? formData.latestControllerVersion : latestVersion;
   const displayVersion = splitChannels ? formData.latestDisplayVersion : latestVersion;
 
@@ -537,10 +621,16 @@ export function SystemTab() {
         </div>
         {splitChannels && (
           <p className='text-base-content/60 text-xs'>
-            <Trans>
-              One channel for both: the display updates from GemilaiMate, the controller from
-              GaggiMate builds whose Bluetooth protocol is verified for this display.
-            </Trans>
+            {ownController ? (
+              <Trans>
+                One channel for both: the display and the controller update from GemilaiMate.
+              </Trans>
+            ) : (
+              <Trans>
+                One channel for both: the display updates from GemilaiMate, the controller from
+                GaggiMate builds whose Bluetooth protocol is verified for this display.
+              </Trans>
+            )}
           </p>
         )}
       </div>
@@ -753,7 +843,10 @@ export function SystemTab() {
                       },
                       {
                         id: 'controller',
-                        label: t`Controller (GaggiMate)`,
+                        source: ownController ? 'display' : 'controller',
+                        label: ownController
+                          ? t`Controller (GemilaiMate)`
+                          : t`Controller (GaggiMate)`,
                         installedVersion: formData.controllerVersion,
                         latestVersion: controllerVersion,
                       },
@@ -805,9 +898,16 @@ export function SystemTab() {
           )}
         </div>
 
+        <ControllerSwitch
+          status={formData}
+          disabled={submitting}
+          onInstall={() => onUpdate('controller-switch')}
+        />
+
         {formData.vanillaDisplayVersion && (
           <VanillaRollback
             version={formData.vanillaDisplayVersion}
+            ownController={ownController}
             disabled={submitting}
             onInstall={() => onUpdate('vanilla-display')}
           />

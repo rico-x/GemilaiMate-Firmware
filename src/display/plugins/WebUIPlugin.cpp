@@ -77,9 +77,12 @@ void WebUIPlugin::setup(Controller *_controller, PluginManager *_pluginManager) 
         wsHandler.cleanupClients(); // drop dead websocket clients; keep the listener up
     });
 #ifndef GM_COMPACT_STANDALONE
-    pluginManager->on("controller:ready", [this](Event const &) {
-        ota->setControllerVersion(controller->getSystemInfo().version);
-        ota->init();
+    pluginManager->on("controller:ready", [this](Event const &) { ota->init(); });
+    // On every connection, not only the first: another controller can be paired without a display restart, and the
+    // update on offer depends on the version it runs.
+    pluginManager->on("controller:bluetooth:connect", [this](Event const &) {
+        const auto system = controller->getSystemInfo();
+        ota->setControllerVersion(system.version, system.capabilities.hasAddon(gm_proto::ADDON_GEMILAIMATE_BUILD));
     });
 #endif
     wsHandler.setup(controller, pluginManager);
@@ -101,7 +104,8 @@ bool WebUIPlugin::updateAllowed() const {
 void WebUIPlugin::loop() {
     const auto pendingUpdate = updateComponent.load();
     if (pendingUpdate != UpdateComponent::None) {
-        const bool updateController = pendingUpdate == UpdateComponent::Controller;
+        const bool switchController = pendingUpdate == UpdateComponent::ControllerSwitch;
+        const bool updateController = pendingUpdate == UpdateComponent::Controller || switchController;
         if (!updateAllowed()) {
             updateOTAProgress(PHASE_FAILED, 0);
         } else {
@@ -117,6 +121,8 @@ void WebUIPlugin::loop() {
 #endif
             if (pendingUpdate == UpdateComponent::VanillaDisplay)
                 ota->installVanillaDisplay(version);
+            else if (switchController)
+                ota->switchController(controller->getClientController()->getOtaSender(), version, sha256);
             else
                 ota->update(updateController, controller->getClientController()->getOtaSender(), version, sha256);
 #ifdef GM_COMPACT_STANDALONE
@@ -366,12 +372,14 @@ void WebUIPlugin::handleOTAStart(JsonDocument &request) {
     const String sha256 = request["sha256"] | "";
 #ifdef GM_COMPACT_STANDALONE
     constexpr bool updateController = false; // one image: an old client asking for the controller is refused below
+    constexpr bool switchController = false;
     constexpr bool vanilla = false;
 #else
     const bool updateController = component == "controller";
+    const bool switchController = component == "controller-switch";
     const bool vanilla = component == "vanilla-display";
 #endif
-    if ((!updateController && !vanilla && component != "display") || !updateAllowed()) {
+    if ((!updateController && !switchController && !vanilla && component != "display") || !updateAllowed()) {
         if (updateComponent.load() == UpdateComponent::None)
             updateOTAProgress(PHASE_FAILED, 0);
         return;
@@ -381,7 +389,7 @@ void WebUIPlugin::handleOTAStart(JsonDocument &request) {
         const auto release = ota->getVanillaRelease();
         offered = release.available && release.version == version && sha256.isEmpty();
     } else {
-        const auto release = ota->getRelease(updateController);
+        const auto release = switchController ? ota->getControllerSwitch() : ota->getRelease(updateController);
         offered = release.available &&
                   gm_ota::sameOffer(release.version.c_str(), release.sha256.c_str(), version.c_str(), sha256.c_str());
     }
@@ -397,7 +405,8 @@ void WebUIPlugin::handleOTAStart(JsonDocument &request) {
         return; // one update at a time
     updateVersion = version;
     updateSha256 = sha256;
-    updateComponent.store(vanilla             ? UpdateComponent::VanillaDisplay
+    updateComponent.store(vanilla            ? UpdateComponent::VanillaDisplay
+                          : switchController ? UpdateComponent::ControllerSwitch
                           : updateController ? UpdateComponent::Controller
                                              : UpdateComponent::Display);
 }
@@ -1085,7 +1094,7 @@ void WebUIPlugin::updateOTAStatus() {
     if (controllerRelease.sha256.length())
         doc["latestControllerSha256"] = controllerRelease.sha256;
     if (controllerRelease.blocked) {
-        // Why a newer GaggiMate controller is not offered: the WebUI explains it next to the controller version.
+        // Why a newer controller build is not offered: the WebUI explains it next to the controller version.
         switch (static_cast<gm_ota::ControllerCheck>(controllerRelease.check)) {
         case gm_ota::ControllerCheck::OutsideSeries:
             doc["controllerBlocked"] = "series";
@@ -1093,14 +1102,24 @@ void WebUIPlugin::updateOTAStatus() {
             break;
         case gm_ota::ControllerCheck::OtherProtocol:
             doc["controllerBlocked"] = "protocol-mismatch";
-            if (const auto *verified = gm_ota::findVerifiedController(controllerRelease.version.c_str()))
-                doc["controllerBlockedProtocol"] = verified->protocol;
+            doc["controllerBlockedProtocol"] = controllerRelease.protocol;
             break;
         default:
             doc["controllerBlocked"] = "protocol-unknown";
             break;
         }
         doc["controllerProtocol"] = gm_ota::controllerProtocol;
+    }
+    // The build the connected controller runs, and the other one it can go over to (req:ota-start "controller-switch").
+    if (controller->getSystemInfo().version.length())
+        doc["controllerBuild"] =
+            controller->getSystemInfo().capabilities.hasAddon(gm_proto::ADDON_GEMILAIMATE_BUILD) ? "gemilaimate" : "gaggimate";
+    const auto controllerSwitch = ota->getControllerSwitch();
+    if (controllerSwitch.available) {
+        doc["controllerSwitchVersion"] = controllerSwitch.version;
+        doc["controllerSwitchSha256"] = controllerSwitch.sha256;
+    } else if (controllerSwitch.blocked) { // only the GemilaiMate build: this display speaks another protocol
+        doc["controllerSwitchBlocked"] = controllerSwitch.version;
     }
 #else
     const auto release = ota->getRelease(false);

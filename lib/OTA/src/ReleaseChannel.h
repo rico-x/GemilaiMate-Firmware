@@ -16,6 +16,17 @@ inline constexpr std::string_view displayTagPrefix = "gemilaimate-v";
 inline constexpr std::string_view displayNightlyTag = "gemilaimate-nightly";
 inline constexpr std::string_view controllerNightlyTag = "nightly";
 
+// Two builds exist for the same controller boards: GaggiMate's and GemilaiMate's own (env:controller), published next to
+// the display images. The controller gets updates of the build it runs; going over to the other one is a separate
+// choice. The own build has a manifest of its own, as displays up to v1.10.3 refuse a manifest.txt with a line they do
+// not know:
+//   version v1.10.4
+//   protocol 16
+//   file gemilaimate-controller-firmware.bin 759712 <64 hex digits SHA-256>
+inline constexpr std::string_view officialControllerAsset = "board-firmware.bin";
+inline constexpr std::string_view ownControllerAsset = "gemilaimate-controller-firmware.bin";
+inline constexpr std::string_view ownControllerManifest = "controller-manifest.txt";
+
 inline std::string nightlyDirectory(bool controller) {
     return std::string(controller ? controllerReleases : displayReleases) + "download/" +
            std::string(controller ? controllerNightlyTag : displayNightlyTag) + "/";
@@ -109,6 +120,19 @@ inline std::optional<std::array<uint32_t, 3>> parseVersionCore(std::string_view 
     return fields;
 }
 
+// Taking a controller back from the GemilaiMate build: the newest listed GaggiMate release with this display's protocol.
+// Releases only: a listed nightly image is gone as soon as GaggiMate builds the next one.
+inline const VerifiedController *officialControllerRelease(const VerifiedController *first = std::begin(verifiedControllers),
+                                                           const VerifiedController *last = std::end(verifiedControllers)) {
+    const VerifiedController *best = nullptr;
+    for (auto it = first; it != last; ++it) {
+        const auto core = parseVersionCore(it->version);
+        if (core && it->protocol == controllerProtocol && (!best || *core > *parseVersionCore(best->version)))
+            best = it;
+    }
+    return best;
+}
+
 // GM-307: the controller holds a gear pump at the minimum power from PumpSettings field 13. Official 1.10.0 skips the
 // field. GaggiMate master has it from 459b16fc, which git describe names 1.10.0-11; master is linear, so later nightly
 // builds and every release after 1.10.0 keep it. Unknown version formats (a simulator, a custom build) count as missing.
@@ -182,6 +206,7 @@ struct ManifestEntry {
     std::string version; // without the leading "v"
     uint32_t size = 0;
     std::string sha256;
+    std::optional<uint32_t> protocol; // controller-manifest.txt only
 };
 
 inline bool isSha256(std::string_view hex) {
@@ -190,6 +215,7 @@ inline bool isSha256(std::string_view hex) {
 
 inline std::optional<ManifestEntry> manifestEntry(std::string_view text, std::string_view asset) {
     std::optional<std::string> version;
+    std::optional<uint32_t> protocol;
     std::optional<ManifestEntry> file;
     while (!text.empty()) {
         const auto end = text.find('\n');
@@ -208,6 +234,10 @@ inline std::optional<ManifestEntry> manifestEntry(std::string_view text, std::st
                     std::string_view::npos)
                 return std::nullopt;
             version = std::string(value.substr(1));
+        } else if (key == "protocol") {
+            if (protocol || value.empty() || value.size() > 4 || value.find_first_not_of("0123456789") != std::string_view::npos)
+                return std::nullopt;
+            protocol = static_cast<uint32_t>(std::stoul(std::string(value)));
         } else if (key == "file") {
             const auto first = value.find(' ');
             const auto second = first == std::string_view::npos ? first : value.find(' ', first + 1);
@@ -231,6 +261,7 @@ inline std::optional<ManifestEntry> manifestEntry(std::string_view text, std::st
     if (!version || !file)
         return std::nullopt;
     file->version = *version;
+    file->protocol = protocol;
     return file;
 }
 
@@ -241,6 +272,15 @@ inline std::optional<ManifestEntry> displayOffer(std::string_view manifest, std:
                                                  std::string_view releaseVersion) {
     auto entry = manifestEntry(manifest, asset);
     if (!entry || (!nightly && entry->version != releaseVersion))
+        return std::nullopt;
+    return entry;
+}
+
+// The GemilaiMate controller build next to that display release, from its controller-manifest.txt, under the same rules.
+// Without a protocol it is no offer: nothing would tell whether the display can still talk to the controller after it.
+inline std::optional<ManifestEntry> ownControllerOffer(std::string_view manifest, bool nightly, std::string_view releaseVersion) {
+    auto entry = displayOffer(manifest, ownControllerAsset, nightly, releaseVersion);
+    if (!entry || !entry->protocol)
         return std::nullopt;
     return entry;
 }
