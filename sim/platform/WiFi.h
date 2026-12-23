@@ -5,6 +5,8 @@
 
 #include "IPAddress.h"
 #include "WString.h"
+#include "esp32-hal.h"
+#include <cstdlib>
 #include <cstring>
 #include <functional>
 #include <stdint.h>
@@ -110,6 +112,13 @@ class WiFiClass {
     bool begin(const char *ssid, const char *pass = nullptr) {
         (void)ssid;
         (void)pass;
+        // GM_SIM_WIFI_AFTER=<seconds>: the home network appears only then, like a router starting after a power cut
+        const char *after = std::getenv("GM_SIM_WIFI_AFTER");
+        if (after && millis() < std::strtoul(after, nullptr, 10) * 1000) {
+            _status = WL_NO_SSID_AVAIL;
+            fireDisconnect();
+            return false;
+        }
         _status = WL_CONNECTED;
         _ip = IPAddress(192, 168, 1, 123);
         fireConnect();
@@ -167,6 +176,14 @@ class WiFiClass {
         for (auto &c : _cbs)
             if (c.first == ARDUINO_EVENT_WIFI_STA_GOT_IP)
                 c.second(ARDUINO_EVENT_WIFI_STA_GOT_IP, info);
+    }
+
+    void fireDisconnect() {
+        WiFiEventInfo_t info;
+        memset(&info, 0, sizeof(info));
+        for (auto &c : _cbs)
+            if (c.first == ARDUINO_EVENT_WIFI_STA_DISCONNECTED)
+                c.second(ARDUINO_EVENT_WIFI_STA_DISCONNECTED, info);
     }
 
     struct ScanResult {

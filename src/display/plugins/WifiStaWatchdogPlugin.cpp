@@ -27,12 +27,16 @@ void WifiStaWatchdogPlugin::loop() {
     if (!armed || updating)
         return;
 
-    // AP-fallback mode (AP or APSTA, whose station only scans) is its own world; skip rather than thrash WiFi.begin().
+    const unsigned long now = millis();
     const wifi_mode_t mode = WiFi.getMode();
-    if (mode == WIFI_MODE_AP || mode == WIFI_MODE_APSTA || mode == WIFI_MODE_NULL)
+    if (mode == WIFI_MODE_APSTA) {
+        searchHomeNetwork(now);
+        return;
+    }
+    behindAccessPoint = false;
+    if (mode == WIFI_MODE_AP || mode == WIFI_MODE_NULL)
         return;
 
-    const unsigned long now = millis();
     if (WiFi.status() == WL_CONNECTED) {
         lastConnectedMs = now;
         return;
@@ -45,6 +49,24 @@ void WifiStaWatchdogPlugin::loop() {
 
     forceReassoc();
     lastReassocMs = now;
+}
+
+void WifiStaWatchdogPlugin::searchHomeNetwork(unsigned long now) {
+    lastConnectedMs = now; // the grace period starts when the access point is closed
+    if (!behindAccessPoint) {
+        behindAccessPoint = true;
+        homeSearch = HomeNetworkSearch(now);
+    }
+    if (!homeSearch.elapsed(now))
+        return;
+    // An attempt takes the radio away from the access point and the controller link, and a successful one closes the access
+    // point. Not under a connected phone, during its network scan, or while the machine is working.
+    const bool busy = WiFi.softAPgetStationNum() > 0 || WiFi.scanComplete() == WIFI_SCAN_RUNNING || controller->isActive() ||
+                      controller->isAutotuning();
+    if (!homeSearch.next(now, busy, WiFi.status() != WL_NO_SSID_AVAIL))
+        return;
+    ESP_LOGI(LOG_TAG, "Looking for the home network from the access point");
+    WiFi.begin(ssid.c_str(), pass.c_str()); // Controller::loop() takes over once there is an IP address
 }
 
 void WifiStaWatchdogPlugin::forceReassoc() {

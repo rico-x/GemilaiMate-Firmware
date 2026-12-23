@@ -1,6 +1,7 @@
 #ifndef WIFISTAWATCHDOGPLUGIN_H
 #define WIFISTAWATCHDOGPLUGIN_H
 
+#include "../core/HomeNetworkSearch.h"
 #include "../core/Plugin.h"
 #include <Arduino.h>
 
@@ -10,7 +11,7 @@ struct Event;
 // _isReconnectableReason() ignores vendor codes (UniFi 81, 168) and several
 // 802.11 reasons, so the SDK can leave STA "disconnected" indefinitely.
 // NetworkWatchdog only acts after WiFi is up; this covers the never-comes-back
-// case.
+// case. Behind the fallback access point it looks for the home network again.
 class WifiStaWatchdogPlugin : public Plugin {
   public:
     void setup(Controller *controller, PluginManager *pluginManager) override;
@@ -27,8 +28,11 @@ class WifiStaWatchdogPlugin : public Plugin {
     unsigned long lastReassocMs = 0;
     bool armed = false;
     bool updating = false;
+    bool behindAccessPoint = false;
+    HomeNetworkSearch homeSearch;
 
     void forceReassoc();
+    void searchHomeNetwork(unsigned long now);
 };
 
 #endif // WIFISTAWATCHDOGPLUGIN_H
