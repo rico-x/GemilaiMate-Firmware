@@ -26,3 +26,4 @@ web/store
 # Local Python environment and macOS metadata
 .venv/
 .DS_Store
+CLAUDE.md
